@@ -40,7 +40,23 @@
         <div class="col-sm-6 col-lg-4 product-item" data-category="{{ $product->category->slug ?? '' }}">
             <div class="product-card">
                 <div class="product-img-wrapper">
-                    <img src="{{ $product->image_url }}" alt="{{ $product->name }}" loading="lazy">
+                    @if($product->image)
+                        {{-- Uploaded image: use the hashed storage path --}}
+                        <img src="{{ asset('storage/' . $product->image) }}"
+                             alt="{{ $product->name }}" loading="lazy">
+                    @else
+                        {{-- CSS/SVG branded placeholder — no external file dependency --}}
+                        <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg"
+                             style="width:100%;height:100%;display:block;"
+                             aria-label="{{ $product->name }}" role="img">
+                            <rect width="400" height="300" fill="#1E3A8A"/>
+                            <text x="200" y="128" text-anchor="middle"
+                                  font-size="72" fill="#C9A84C" font-family="serif">☕</text>
+                            <text x="200" y="172" text-anchor="middle"
+                                  font-size="15" fill="#F7F4EB" font-family="sans-serif"
+                                  letter-spacing="3">FINGAN</text>
+                        </svg>
+                    @endif
                     @if($product->is_featured)
                         <span class="product-badge">{{ __('Featured') }}</span>
                     @endif

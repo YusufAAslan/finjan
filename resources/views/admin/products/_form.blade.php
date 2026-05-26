@@ -79,7 +79,7 @@
                 <label class="form-label">{{ __('Image') }}</label>
                 <div class="text-center mb-3">
                     <img id="imagePreview"
-                         src="{{ isset($product) && $product->image ? asset('storage/'.$product->image) : asset('images/product-placeholder.jpg') }}"
+                         src="{{ isset($product) && $product->image ? asset('storage/'.$product->image) : asset('images/product-placeholder.png') }}"
                          alt="preview"
                          style="width:100%;height:160px;object-fit:cover;border-radius:.75rem;">
                 </div>
