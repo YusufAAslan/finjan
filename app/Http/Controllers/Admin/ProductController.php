@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class ProductController extends Controller
@@ -45,7 +46,9 @@ class ProductController extends Controller
         $product = Product::create($data);
 
         if ($request->hasFile('image')) {
-            $path = $request->file('image')->store('products', 'public');
+            // storeAs with hashName() gives an explicit, collision-safe hashed filename
+            $file = $request->file('image');
+            $path = $file->storeAs('products', $file->hashName(), 'public');
             $product->update(['image' => $path]);
         }
 
@@ -65,7 +68,13 @@ class ProductController extends Controller
         $product->update($data);
 
         if ($request->hasFile('image')) {
-            $path = $request->file('image')->store('products', 'public');
+            // Remove the previous image from disk before writing the replacement
+            if ($product->image) {
+                Storage::disk('public')->delete($product->image);
+            }
+
+            $file = $request->file('image');
+            $path = $file->storeAs('products', $file->hashName(), 'public');
             $product->update(['image' => $path]);
         }
 
@@ -75,7 +84,13 @@ class ProductController extends Controller
 
     public function destroy(Product $product): RedirectResponse
     {
+        // Purge the stored image file before removing the DB record
+        if ($product->image) {
+            Storage::disk('public')->delete($product->image);
+        }
+
         $product->delete();
+
         return redirect()->route('admin.products.index')
                          ->with('success', __('messages.deleted'));
     }
@@ -93,7 +108,7 @@ class ProductController extends Controller
             'sort_order'     => ['nullable', 'integer', 'min:0'],
             'is_featured'    => ['boolean'],
             'is_active'      => ['boolean'],
-            'image'          => ['nullable', 'image', 'max:2048'],
+            'image'          => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
         ]);
 
         $validated['is_featured'] = $request->boolean('is_featured');
