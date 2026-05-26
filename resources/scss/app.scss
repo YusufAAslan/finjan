@@ -161,71 +161,314 @@ h1, h2, h3, h4, h5, h6 { font-weight: 700; }
   }
 }
 
-// ─── Hero Section ─────────────────────────────────────────────────────────────
-.hero-section {
-  min-height: 92vh;
-  background: linear-gradient(135deg, var(--fg-dark) 0%, var(--fg-blue) 60%, #2B4FBE 100%);
-  position: relative;
-  overflow: hidden;
-  display: flex;
+// ─── Hero Badge (global — used across hero, about, and club sections) ─────────
+.hero-badge {
+  display: inline-flex;
   align-items: center;
+  gap: 6px;
+  background: rgba(201,168,76,.15);
+  border: 1px solid rgba(201,168,76,.3);
+  color: var(--fg-gold);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.35rem 0.9rem;
+  border-radius: 50px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
 
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23C9A84C' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat;
-    opacity: 0.5;
+// ─── Hero Carousel Section ─────────────────────────────────────────────────────
+.hero-carousel-section {
+  position: relative;
+  height: 92vh;
+  min-height: 560px;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--fg-dark) 0%, var(--fg-blue) 60%, #2B4FBE 100%);
+}
+
+// Persistent oriental geometric pattern — 5% opacity, behind all slides
+.hero-geo-pattern {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  // SVG: interlocking octagonal star / arabesqe tile at gold 5% opacity
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='%23C9A84C' fill-opacity='0.05'%3E%3Cpath d='M40 0L49.28 14.4H66.56L55.64 25.6L60.92 40L46.6 34.4L40 46.4L33.4 34.4L19.08 40L24.36 25.6L13.44 14.4H30.72L40 0zM40 80L49.28 65.6H66.56L55.64 54.4L60.92 40L46.6 45.6L40 33.6L33.4 45.6L19.08 40L24.36 54.4L13.44 65.6H30.72L40 80z'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 80px 80px;
+  opacity: 1; // opacity is already baked into the SVG fill-opacity at 5%
+}
+
+// Bootstrap carousel reset for full-height context
+#heroCarousel,
+#heroCarousel .carousel-inner,
+#heroCarousel .carousel-item {
+  height: 100%;
+}
+
+// Silky smooth slide transition (overrides Bootstrap default)
+#heroCarousel .carousel-item {
+  transition: transform 0.65s ease-in-out;
+}
+
+// ── Individual Slide ──────────────────────────────────────────────────────────
+.hero-slide {
+  position: relative;
+  height: 100%;
+}
+
+// Full-bleed background image layer
+.hero-slide-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  z-index: 0;
+  // Subtle Ken-Burns scale on active slide
+  transform: scale(1.04);
+  transition: transform 6s ease-out;
+
+  .carousel-item.active & {
+    transform: scale(1);
+  }
+}
+
+// Dark blue gradient overlay — keeps text perfectly legible
+.hero-slide-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    110deg,
+    rgba(15, 30, 74, 0.82) 0%,
+    rgba(30, 58, 138, 0.65) 55%,
+    rgba(15, 30, 74, 0.30) 100%
+  );
+
+  // Variant for espresso slide — slightly lighter center
+  &--mid {
+    background: linear-gradient(
+      110deg,
+      rgba(15, 30, 74, 0.88) 0%,
+      rgba(30, 58, 138, 0.60) 50%,
+      rgba(15, 30, 74, 0.25) 100%
+    );
   }
 
-  .hero-content {
-    position: relative;
-    z-index: 2;
+  // Variant for sweets slide — warm amber tint on the dark side
+  &--warm {
+    background: linear-gradient(
+      110deg,
+      rgba(20, 14, 10, 0.86) 0%,
+      rgba(30, 58, 138, 0.62) 55%,
+      rgba(20, 14, 10, 0.20) 100%
+    );
   }
+}
+
+// Container must sit above both bg image and overlay
+.hero-slide .container {
+  position: relative;
+  z-index: 2;
+}
+
+// ── Content Box (glass-morphism card) ────────────────────────────────────────
+.hero-content-box {
+  background: rgba(10, 20, 58, 0.45);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(201, 168, 76, 0.18);
+  border-radius: 16px;
+  padding: 2.75rem 2.5rem;
+  max-width: 620px;
 
   .hero-tagline {
-    font-size: clamp(2.8rem, 6vw, 5rem);
+    font-size: clamp(2.4rem, 5.5vw, 4.4rem);
     font-weight: 800;
     color: var(--fg-cream);
-    line-height: 1.15;
-    margin-bottom: 1.2rem;
+    line-height: 1.12;
+    margin-bottom: 1rem;
   }
 
   .hero-subtitle {
-    font-size: clamp(1rem, 2vw, 1.25rem);
-    color: rgba(247,244,235,.75);
-    max-width: 560px;
-    line-height: 1.8;
-    margin-bottom: 2.5rem;
+    font-size: clamp(0.95rem, 1.8vw, 1.18rem);
+    color: rgba(247, 244, 235, 0.78);
+    max-width: 520px;
+    line-height: 1.85;
+    margin-bottom: 2rem;
   }
 
-  .hero-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: rgba(201,168,76,.15);
-    border: 1px solid rgba(201,168,76,.3);
-    color: var(--fg-gold);
-    font-size: 0.8rem;
-    font-weight: 600;
-    padding: 0.35rem 0.9rem;
-    border-radius: 50px;
-    margin-bottom: 1.5rem;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+  // Re-scope hero-badge inside the box (already global, just ensure margin)
+  .hero-badge { margin-bottom: 1.2rem; }
+}
+
+// Slide-in animation on content box (class toggled via JS on each transition)
+@keyframes heroContentIn {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-content-box.slide-animate {
+  animation: heroContentIn 0.65s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+// ── Stats Row ─────────────────────────────────────────────────────────────────
+.hero-stats {
+  border-top: 1px solid rgba(247, 244, 235, 0.12);
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.hero-stat-num {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--fg-gold);
+  line-height: 1.1;
+}
+
+.hero-stat-lbl {
+  font-size: 0.75rem;
+  color: rgba(247, 244, 235, 0.58);
+  margin-top: 2px;
+}
+
+.hero-stat-div {
+  width: 1px;
+  height: 32px;
+  background: rgba(247, 244, 235, 0.15);
+  flex-shrink: 0;
+}
+
+// ── Navigation Controls ───────────────────────────────────────────────────────
+.hero-nav-btn {
+  width: 72px;
+  opacity: 1;
+  z-index: 10;
+  transition: opacity var(--fg-transition);
+
+  // Override Bootstrap's default background
+  &.carousel-control-prev,
+  &.carousel-control-next {
+    background: none;
+  }
+}
+
+.hero-nav-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(247, 244, 235, 0.55);
+  transition: color 0.3s ease, transform 0.25s ease;
+
+  svg circle {
+    transition: stroke 0.3s ease, opacity 0.3s ease;
+  }
+}
+
+.hero-nav-btn:hover .hero-nav-icon,
+.hero-nav-btn:focus .hero-nav-icon {
+  color: var(--fg-gold);
+  transform: scale(1.08);
+
+  svg circle {
+    opacity: 0.85;
+  }
+}
+
+// RTL: flip arrow icons so prev → right, next → left
+html[dir="rtl"] {
+  .hero-nav-btn .hero-nav-icon {
+    transform: scaleX(-1);
+  }
+  .hero-nav-btn:hover .hero-nav-icon,
+  .hero-nav-btn:focus .hero-nav-icon {
+    transform: scaleX(-1) scale(1.08);
+  }
+}
+
+// ── Carousel Indicators (custom gold style) ───────────────────────────────────
+.hero-indicators {
+  bottom: 1.75rem;
+  gap: 6px;
+  margin: 0;
+
+  button {
+    width: 28px;
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(247, 244, 235, 0.35);
+    border: none;
+    transition: background 0.35s ease, width 0.35s ease;
+    opacity: 1;
+
+    &.active {
+      width: 48px;
+      background: var(--fg-gold);
+    }
+
+    &:hover:not(.active) {
+      background: rgba(201, 168, 76, 0.55);
+    }
+  }
+}
+
+// ── Outline Cream Button (used in hero carousel CTAs) ────────────────────────
+.btn-outline-cream {
+  background: transparent;
+  color: var(--fg-cream);
+  border: 2px solid rgba(247, 244, 235, 0.55);
+  font-weight: 600;
+  padding: 0.55rem 1.6rem;
+  border-radius: 50px;
+  transition: all var(--fg-transition);
+
+  &:hover, &:focus {
+    background: rgba(247, 244, 235, 0.12);
+    border-color: var(--fg-cream);
+    color: var(--fg-cream);
+    transform: translateY(-1px);
+  }
+}
+
+// ── Responsive ────────────────────────────────────────────────────────────────
+@media (max-width: 767.98px) {
+  .hero-carousel-section {
+    height: auto;
+    min-height: 100svh;
   }
 
-  .hero-coffee-icon {
-    font-size: clamp(6rem, 14vw, 12rem);
-    opacity: 0.12;
-    position: absolute;
-    right: -2rem;
-    bottom: -1rem;
-    z-index: 1;
-    line-height: 1;
-    pointer-events: none;
-    html[dir="rtl"] & { left: -2rem; right: auto; }
+  #heroCarousel,
+  #heroCarousel .carousel-inner,
+  #heroCarousel .carousel-item {
+    height: auto;
+    min-height: 100svh;
   }
+
+  .hero-slide .container {
+    padding-top: 5rem;
+    padding-bottom: 5rem;
+  }
+
+  .hero-content-box {
+    padding: 1.75rem 1.5rem;
+    border-radius: 12px;
+  }
+
+  .hero-nav-btn {
+    width: 50px;
+    top: auto;
+    bottom: 4.5rem;
+    transform: none;
+  }
+
+  .hero-indicators { bottom: 1.25rem; }
 }
 
 // ─── Section styles ────────────────────────────────────────────────────────────
