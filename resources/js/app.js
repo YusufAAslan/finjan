@@ -18,17 +18,29 @@ $(function () {
     }, 5000);
 
     // ── Product tabs on Menu page (data-tab-filter) ───────────────────────────
+    // Filter logic (show/hide by category slug) is intentionally untouched.
+    // Enhancement: newly revealed cards animate in with a staggered entrance.
     $(document).on('click', '[data-tab-filter]', function () {
         const target = $(this).data('tab-filter');
         $('[data-tab-filter]').removeClass('active btn-brand').addClass('btn-outline-brand');
         $(this).removeClass('btn-outline-brand').addClass('active btn-brand');
 
+        // Determine which items to reveal (same logic as before)
+        let $toShow;
         if (target === 'all') {
-            $('.product-item').show().addClass('animate-fadeup');
+            $toShow = $('.product-item').show();
         } else {
             $('.product-item').hide();
-            $(`.product-item[data-category="${target}"]`).show().addClass('animate-fadeup');
+            $toShow = $(`.product-item[data-category="${target}"]`).show();
         }
+
+        // Staggered cardFadeScaleIn: remove then re-add .tab-enter per item
+        $toShow.removeClass('tab-enter').each(function (i) {
+            const $el = $(this);
+            // Force reflow so removing + re-adding the class re-triggers CSS animation
+            void $el[0].offsetWidth;
+            $el.css('animation-delay', (i * 0.055) + 's').addClass('tab-enter');
+        });
     });
 
     // ── Admin sidebar toggle (mobile) ─────────────────────────────────────────

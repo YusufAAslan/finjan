@@ -502,20 +502,43 @@ html[dir="rtl"] {
 }
 
 // ─── Product Cards ─────────────────────────────────────────────────────────────
+// Upgraded with luxury easing profile and gold ambient backlight aura on hover.
 .product-card {
   background: #fff;
   border-radius: var(--fg-radius-lg);
   overflow: hidden;
-  transition: all var(--fg-transition);
+  // Premium spring easing — feels instant yet physically grounded
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   box-shadow: var(--fg-shadow);
   height: 100%;
 
   &:hover {
-    transform: translateY(-6px);
-    box-shadow: var(--fg-shadow-lg);
+    // Smooth elevation lift
+    transform: translateY(-8px);
+    // Coffee-gold ambient backlight aura layered over standard depth shadow
+    box-shadow:
+      0 15px 35px rgba(201, 168, 76, 0.14),
+      0 8px 40px rgba(30, 58, 138, 0.16);
 
+    // Real image scale
     .product-img-wrapper img {
       transform: scale(1.05);
+    }
+
+    // SVG placeholder: magnify slightly and let internal animations run faster
+    .product-placeholder {
+      transform: scale(1.08);
+    }
+    .steam-wisp {
+      animation-duration: 0.85s !important;
+    }
+    .ice-cube {
+      animation-duration: 0.7s !important;
+    }
+
+    // Price tag transitions to brand gold on hover — converts attention to value
+    .product-price {
+      color: var(--fg-gold);
     }
   }
 
@@ -531,6 +554,7 @@ html[dir="rtl"] {
       transition: transform 0.4s ease;
     }
 
+    // Legacy .product-badge kept for backward-compatibility; new ribbon below
     .product-badge {
       position: absolute;
       top: 12px;
@@ -577,10 +601,12 @@ html[dir="rtl"] {
       overflow: hidden;
     }
 
+    // Price transitions to gold on card hover (transition defined on parent)
     .product-price {
       font-size: 1.15rem;
       font-weight: 800;
       color: var(--fg-blue);
+      transition: color 0.4s cubic-bezier(0.16, 1, 0.3, 1);
     }
   }
 }
@@ -996,3 +1022,127 @@ html[dir="rtl"] {
 ::-webkit-scrollbar       { width: 7px; height: 7px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: rgba(30,58,138,.25); border-radius: 10px; }
+
+// ─── Menu Page — SVG Placeholders, Animations & Ribbon ───────────────────────
+
+// ── SVG placeholder fills the image slot and transitions smoothly on hover ───
+.product-placeholder {
+  width: 100%;
+  height: 100%;
+  display: block;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+// ── Steam wisp animation (dallah + espresso) ─────────────────────────────────
+// Three staggered wisps create a natural, non-mechanical rising-steam effect.
+@keyframes smoothSteam {
+  0%   { stroke-dashoffset: 60; opacity: 0; }
+  20%  { opacity: 0.8; }
+  80%  { opacity: 0.4; }
+  100% { stroke-dashoffset: -60; opacity: 0; }
+}
+
+.steam-wisp {
+  stroke-dasharray: 30 60;
+  stroke-dashoffset: 60;
+  animation: smoothSteam 2.2s ease-in-out infinite;
+}
+.steam-1 { animation-delay: 0s;     animation-duration: 2.2s; }
+.steam-2 { animation-delay: 0.55s;  animation-duration: 2.6s; }
+.steam-3 { animation-delay: 1.1s;   animation-duration: 2.0s; }
+
+// ── Ice-cube micro-particle drift (cold drinks) ───────────────────────────────
+// Slight vertical bob + gentle tilt gives the impression of ice floating.
+@keyframes iceDrift {
+  0%   { transform-origin: center; transform: translateY(0)   rotate(var(--ice-rot,  0deg)); }
+  50%  { transform-origin: center; transform: translateY(-5px) rotate(var(--ice-rot, 4deg)); }
+  100% { transform-origin: center; transform: translateY(0)   rotate(var(--ice-rot,  0deg)); }
+}
+
+.ice-cube {
+  animation: iceDrift 3.5s ease-in-out infinite;
+  --ice-rot: 0deg;
+}
+.ice-1 { animation-delay: 0s;    animation-duration: 3.4s; --ice-rot: -16deg; }
+.ice-2 { animation-delay: 0.6s;  animation-duration: 4.0s; --ice-rot:  11deg; }
+.ice-3 { animation-delay: 1.1s;  animation-duration: 3.2s; --ice-rot:  22deg; }
+.ice-4 { animation-delay: 1.7s;  animation-duration: 3.8s; --ice-rot:  -9deg; }
+
+// ── Premium diagonal "Featured / مميز" ribbon ─────────────────────────────────
+// Replaces the flat badge with a metallic gold diagonal corner ribbon.
+// Requires .product-img-wrapper to have overflow:hidden (already set above).
+.product-ribbon {
+  position: absolute;
+  top: 22px;
+  right: -34px;
+  width: 136px;
+  padding: 6px 0;
+  text-align: center;
+  font-size: 0.60rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fg-dark);
+  // Metallic gold gradient with a subtle warm shimmer
+  background: linear-gradient(
+    90deg,
+    #9A7030 0%,
+    #C9A84C 28%,
+    #EDD87A 52%,
+    #C9A84C 74%,
+    #9A7030 100%
+  );
+  transform: rotate(45deg);
+  transform-origin: center;
+  box-shadow:
+    0 3px 12px rgba(201, 168, 76, 0.50),
+    inset 0 1px 0 rgba(255, 242, 168, 0.40),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.18);
+  z-index: 10;
+  overflow: hidden;
+
+  // Microscopic gold-leaf shimmer pass — drives conversion on featured items
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      110deg,
+      transparent 20%,
+      rgba(255, 255, 255, 0.30) 50%,
+      transparent 80%
+    );
+    animation: ribbonShimmer 3.8s ease-in-out infinite;
+  }
+
+  // RTL: mirror to top-left corner
+  html[dir="rtl"] & {
+    right: auto;
+    left: -34px;
+    transform: rotate(-45deg);
+  }
+}
+
+@keyframes ribbonShimmer {
+  0%, 100% { opacity: 0; transform: translateX(-120%); }
+  50%       { opacity: 1; transform: translateX(120%); }
+}
+
+// ── Category tab card entrance animation ──────────────────────────────────────
+// Applied programmatically via JS on newly revealed product-item elements.
+// Staggered delay is injected inline as `animation-delay` by the JS handler.
+@keyframes cardFadeScaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.90) translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.product-item.tab-enter {
+  animation: cardFadeScaleIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
