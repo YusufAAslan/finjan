@@ -345,39 +345,179 @@ h1, h2, h3, h4, h5, h6 { font-weight: 700; }
 // ─── Club Tier Cards ──────────────────────────────────────────────────────────
 .tier-card {
   border-radius: var(--fg-radius-lg);
-  padding: 2rem 1.75rem;
+  padding: 2.25rem 2rem;
   height: 100%;
-  transition: all var(--fg-transition);
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   position: relative;
   overflow: hidden;
+  // Glassmorphism stroke shared by all tiers
+  border: 1px solid rgba(255, 255, 255, 0.15);
 
-  &.tier-bronze { background: linear-gradient(135deg, #8B5E3C, #C1834A); }
-  &.tier-silver { background: linear-gradient(135deg, #475569, #8B9DB5); }
-  &.tier-gold   { background: linear-gradient(135deg, var(--fg-blue), #2B4FBE); border: 2px solid var(--fg-gold); }
+  // ── Bronze: brushed copper metallic gradient ──────────────────────────────
+  &.tier-bronze {
+    background: linear-gradient(
+      145deg,
+      #4A1E08 0%,
+      #8B4A1A 22%,
+      #C47A3A 50%,
+      #9C5E28 76%,
+      #4A1E08 100%
+    );
+    box-shadow:
+      0 8px 32px rgba(74, 30, 8, 0.40),
+      inset 0 1px 0 rgba(255, 210, 140, 0.20),
+      inset 0 -2px 0 rgba(0, 0, 0, 0.28);
 
-  &:hover { transform: translateY(-5px); box-shadow: var(--fg-shadow-lg); }
+    &:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow:
+        0 22px 52px rgba(130, 74, 26, 0.52),
+        0 0 32px rgba(196, 122, 58, 0.32),
+        inset 0 1px 0 rgba(255, 210, 140, 0.24);
+    }
+  }
 
-  .tier-icon { font-size: 2.5rem; margin-bottom: 1rem; }
-  .tier-name { font-size: 1.4rem; font-weight: 800; color: #fff; margin-bottom: 0.3rem; }
-  .tier-pts  { font-size: 0.85rem; color: rgba(255,255,255,.7); margin-bottom: 1.5rem; }
-  .tier-perks { list-style: none; padding: 0; margin: 0;
+  // ── Silver: clean reflective metallic gradient ────────────────────────────
+  &.tier-silver {
+    background: linear-gradient(
+      145deg,
+      #2E3A4A 0%,
+      #5A6B80 22%,
+      #B0BEC8 50%,
+      #5A6B80 78%,
+      #2E3A4A 100%
+    );
+    box-shadow:
+      0 8px 32px rgba(46, 58, 74, 0.35),
+      inset 0 1px 0 rgba(255, 255, 255, 0.30),
+      inset 0 -2px 0 rgba(0, 0, 0, 0.22);
+
+    &:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow:
+        0 22px 52px rgba(46, 58, 74, 0.52),
+        0 0 30px rgba(176, 190, 200, 0.38),
+        inset 0 1px 0 rgba(255, 255, 255, 0.34);
+    }
+  }
+
+  // ── Gold: rich warm brand-gold gradient — elevated & slightly larger ───────
+  &.tier-gold {
+    background: linear-gradient(
+      145deg,
+      #6B420A 0%,
+      #C9A84C 28%,
+      #E8CC7A 52%,
+      #C9A84C 76%,
+      #6B420A 100%
+    );
+    border: 2px solid rgba(255, 255, 255, 0.24);
+    transform: scale(1.035);
+    z-index: 2;
+    box-shadow:
+      0 14px 44px rgba(201, 168, 76, 0.45),
+      inset 0 1px 0 rgba(255, 242, 168, 0.35),
+      inset 0 -2px 0 rgba(0, 0, 0, 0.20);
+
+    &:hover {
+      transform: translateY(-8px) scale(1.055) !important;
+      box-shadow:
+        0 30px 64px rgba(201, 168, 76, 0.62),
+        0 0 48px rgba(232, 204, 122, 0.48),
+        inset 0 1px 0 rgba(255, 242, 168, 0.40);
+    }
+
+    // Pulsing badge — gamified "premium" signal
+    .tier-popular {
+      animation: tierBadgePulse 2.2s ease-in-out infinite;
+    }
+  }
+
+  .tier-icon {
+    font-size: 2.75rem;
+    margin-bottom: 0.85rem;
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.28));
+  }
+
+  .tier-name {
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 0.25rem;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.30);
+  }
+
+  .tier-pts {
+    font-size: 0.82rem;
+    color: rgba(255, 255, 255, 0.72);
+    margin-bottom: 1.5rem;
+    letter-spacing: 0.04em;
+    font-weight: 500;
+  }
+
+  .tier-perks {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+
     li {
-      color: rgba(255,255,255,.9);
-      font-size: 0.88rem;
-      padding: 0.3rem 0;
-      display: flex; align-items: center; gap: 8px;
-      &::before { content: '✓'; color: var(--fg-gold); font-weight: 700; }
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 0.875rem;
+      padding: 0.45rem 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+
+      &:last-child { border-bottom: none; }
+
+      // Gold-tinted checkmark in a glass circle
+      &::before {
+        content: '✓';
+        flex-shrink: 0;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.16);
+        border: 1px solid rgba(255, 255, 255, 0.26);
+        color: rgba(255, 242, 140, 1);
+        font-size: 0.70rem;
+        font-weight: 900;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        line-height: 1;
+        flex-basis: 20px;
+      }
+
       html[dir="rtl"] & { flex-direction: row-reverse; justify-content: flex-end; }
     }
   }
+
   .tier-popular {
-    position: absolute; top: 1rem;
-    background: var(--fg-gold); color: var(--fg-dark);
-    font-size: 0.7rem; font-weight: 700; padding: 0.2rem 0.6rem;
-    border-radius: 4px; text-transform: uppercase; letter-spacing: 0.05em;
+    position: absolute;
+    top: 1rem;
+    background: rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #fff;
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 0.28rem 0.85rem;
+    border-radius: 50px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    border: 1px solid rgba(255, 255, 255, 0.32);
+
     html[dir="ltr"] & { right: 1rem; }
     html[dir="rtl"] & { left: 1rem; }
   }
+}
+
+// Gold tier "popular" badge pulse — draws the eye without being garish
+@keyframes tierBadgePulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.55); }
+     50%   { box-shadow: 0 0 0 7px rgba(255, 255, 255, 0); }
 }
 
 // ─── Admin Sidebar ────────────────────────────────────────────────────────────
