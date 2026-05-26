@@ -1206,3 +1206,124 @@ html[dir="rtl"] .btn-discover:hover .btn-discover-icon,
 html[dir="rtl"] .btn-discover:focus-visible .btn-discover-icon {
   transform: scaleX(-1) translateX(5px);
 }
+
+// ─── About / Brand Story Section — "قصة فنجان" ───────────────────────────────
+
+// ── Section wrapper: asymmetric warm ivory gradient ───────────────────────────
+// Two radial warmth pools at opposing corners keep the layout organic and fresh.
+.story-section {
+  background:
+    radial-gradient(ellipse 70% 55% at 8% 48%,  #FDFBF7 0%, transparent 72%),
+    radial-gradient(ellipse 55% 70% at 92% 82%,  #FDF8F1 0%, transparent 68%),
+    #FEFEFE;
+  padding: 5rem 0;
+  position: relative;
+  overflow: hidden;
+}
+
+// ── Canvas wrapper: rounded card with gold-tinted border ──────────────────────
+.story-canvas-wrapper {
+  border-radius: 1.5rem;
+  overflow: hidden;
+  box-shadow:
+    0 12px 48px rgba(15, 30, 74, 0.16),
+    0 2px 8px  rgba(15, 30, 74, 0.08);
+  border: 1px solid rgba(201, 168, 76, 0.14);
+}
+
+// ── SVG canvas: full-width, smooth perspective warp on row hover ──────────────
+.story-canvas-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+// Micro-depth perspective lift when the user hovers anywhere on the story row
+.story-row:hover .story-canvas-svg {
+  transform: scale(1.02) translateY(-4px);
+}
+
+// ── Ambient steam animation — storySteam (story-scoped, avoids menu conflict) ─
+// Uses stroke-dashoffset travel: wisps materialise at base, drift upward, fade.
+@keyframes storySteam {
+  0%   { stroke-dashoffset: 85;  opacity: 0;    }
+  16%  { opacity: 0.72; }
+  78%  { opacity: 0.32; }
+  100% { stroke-dashoffset: -85; opacity: 0;    }
+}
+
+.story-steam {
+  stroke-dasharray: 42 85;
+  stroke-dashoffset: 85;
+  animation: storySteam 2.9s ease-in-out infinite;
+}
+.story-steam-1 { animation-delay: 0s;    animation-duration: 2.9s; }
+.story-steam-2 { animation-delay: 0.72s; animation-duration: 3.4s; }
+.story-steam-3 { animation-delay: 1.45s; animation-duration: 2.6s; }
+
+// On row hover — steam velocity increases for a subtle "more heat" effect
+.story-row:hover .story-steam {
+  animation-duration: 1.5s !important;
+}
+
+// ── Damascene jasmine leaf drift ──────────────────────────────────────────────
+// Gentle bob + slight tilt gives the impression of a warm evening breeze.
+@keyframes leafDrift {
+  0%, 100% { transform: translateY(0)   rotate(0deg); }
+  50%       { transform: translateY(-6px) rotate(5deg); }
+}
+
+.jasmine-leaf {
+  animation: leafDrift 4.2s ease-in-out infinite;
+  transform-origin: 50% 100%; // pivot from the stem attachment point
+}
+.leaf-1 { animation-delay: 0s;    animation-duration: 4.3s; }
+.leaf-2 { animation-delay: 0.9s;  animation-duration: 3.9s; }
+.leaf-3 { animation-delay: 1.9s;  animation-duration: 4.6s; }
+.leaf-4 { animation-delay: 2.8s;  animation-duration: 3.7s; }
+
+// ── Story badge: refined warm ivory-gold pill ─────────────────────────────────
+// Replaces the generic .hero-badge on this section for culturally warmer tone.
+.story-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(201, 168, 76, 0.09);
+  border: 1px solid rgba(201, 168, 76, 0.26);
+  color: var(--fg-gold);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.38rem 1.05rem;
+  border-radius: 30px; // rounder than the global hero-badge (50px caps out, 30px = pillowy)
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+// ── Story wave accent under the section heading ───────────────────────────────
+// Overrides the straight bar of .section-title::after with a gold sine wave.
+// The SVG data-URI draws two full wave cycles across 150px × 9px.
+.story-section .section-title::after {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='9' viewBox='0 0 150 9'%3E%3Cpath d='M0 5 Q18.75 1 37.5 5 Q56.25 9 75 5 Q93.75 1 112.5 5 Q131.25 9 150 5' fill='none' stroke='%23C9A84C' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E")
+    no-repeat left center;
+  background-size: contain;
+  width: 150px;
+  height: 9px;
+  border-radius: 0;
+  margin-top: 0.65rem;
+}
+
+html[dir="rtl"] .story-section .section-title::after {
+  background-position: right center;
+}
+
+// ── Story prose: luxury readability standard ──────────────────────────────────
+.story-prose {
+  line-height: 1.9;
+  font-weight: 400;
+  color: #2E3A4A;
+  font-size: 1.05rem;
+  max-width: 540px;
+}
