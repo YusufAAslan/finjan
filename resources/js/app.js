@@ -1,1 +1,112 @@
-//
+// ─────────────────────────────────────────────────────────────────────────────
+// Fingan – Main JS entry point
+// Imports: Bootstrap 5 + jQuery (global)
+// ─────────────────────────────────────────────────────────────────────────────
+
+import * as bootstrap from 'bootstrap';
+import $ from 'jquery';
+
+// Make jQuery available globally (for inline scripts and Blade templates)
+window.$ = window.jQuery = $;
+window.bootstrap = bootstrap;
+
+$(function () {
+
+    // ── Auto-dismiss flash alerts after 5 seconds ─────────────────────────────
+    setTimeout(function () {
+        $('.alert-auto-dismiss').fadeOut('slow', function () { $(this).remove(); });
+    }, 5000);
+
+    // ── Product tabs on Menu page (data-tab-filter) ───────────────────────────
+    $(document).on('click', '[data-tab-filter]', function () {
+        const target = $(this).data('tab-filter');
+        $('[data-tab-filter]').removeClass('active btn-brand').addClass('btn-outline-brand');
+        $(this).removeClass('btn-outline-brand').addClass('active btn-brand');
+
+        if (target === 'all') {
+            $('.product-item').show().addClass('animate-fadeup');
+        } else {
+            $('.product-item').hide();
+            $(`.product-item[data-category="${target}"]`).show().addClass('animate-fadeup');
+        }
+    });
+
+    // ── Admin sidebar toggle (mobile) ─────────────────────────────────────────
+    $('#sidebarToggle').on('click', function () {
+        $('#adminSidebar').toggleClass('open');
+        $('#sidebarOverlay').toggleClass('active');
+    });
+
+    $('#sidebarOverlay').on('click', function () {
+        $('#adminSidebar').removeClass('open');
+        $(this).removeClass('active');
+    });
+
+    // ── Delete confirmation modal (admin tables) ──────────────────────────────
+    $(document).on('click', '[data-confirm-delete]', function (e) {
+        e.preventDefault();
+        const form = $(this).closest('form');
+        // Use Bootstrap modal for confirmation
+        const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+        $('#deleteConfirmBtn').off('click').on('click', function () {
+            modal.hide();
+            form[0].submit();
+        });
+        modal.show();
+    });
+
+    // ── Animate stat counters on admin dashboard ──────────────────────────────
+    $('.stat-value[data-count]').each(function () {
+        const $el  = $(this);
+        const end  = parseInt($el.data('count'), 10);
+        const dur  = 1000;
+        const step = Math.ceil(end / (dur / 16));
+        let current = 0;
+
+        const timer = setInterval(function () {
+            current = Math.min(current + step, end);
+            $el.text(current.toLocaleString());
+            if (current >= end) clearInterval(timer);
+        }, 16);
+    });
+
+    // ── Product image preview before upload ───────────────────────────────────
+    $(document).on('change', '#productImage', function () {
+        const file = this.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (e) {
+            $('#imagePreview').attr('src', e.target.result).removeClass('d-none');
+        };
+        reader.readAsDataURL(file);
+    });
+
+    // ── Admin points adjustment form – live balance preview ───────────────────
+    $(document).on('input', '#pointsInput', function () {
+        const op      = $('input[name="operation"]:checked').val();
+        const current = parseInt($('#currentBalance').val() || 0, 10);
+        const delta   = parseInt($(this).val() || 0, 10);
+        const preview = op === 'add' ? current + delta : current - delta;
+        $('#balancePreview').text(Math.max(preview, 0));
+    });
+
+    $(document).on('change', 'input[name="operation"]', function () {
+        $('#pointsInput').trigger('input');
+    });
+
+    // ── Smooth scroll for anchor links ────────────────────────────────────────
+    $('a[href^="#"]').on('click', function (e) {
+        const target = $(this.getAttribute('href'));
+        if (target.length) {
+            e.preventDefault();
+            $('html, body').animate({ scrollTop: target.offset().top - 80 }, 450);
+        }
+    });
+
+    // ── Navbar active link highlighting ───────────────────────────────────────
+    const path = window.location.pathname;
+    $('.navbar-fingan .nav-link').each(function () {
+        if ($(this).attr('href') === path) $(this).addClass('active');
+    });
+
+});

@@ -2,31 +2,55 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Database\Factories\UserFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 
-#[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
-    /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
+    protected $fillable = [
+        'name', 'email', 'phone', 'password', 'role',
+        'points_balance', 'member_card_number', 'is_active',
+    ];
+
+    protected $hidden = ['password', 'remember_token'];
+
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
-            'password' => 'hashed',
+            'password'          => 'hashed',
+            'is_active'         => 'boolean',
         ];
+    }
+
+    // ─── Role helpers ────────────────────────────────────────────────────────
+
+    public function isAdmin(): bool   { return $this->role === 'admin'; }
+    public function isStaff(): bool   { return $this->role === 'staff'; }
+    public function isMember(): bool  { return $this->role === 'member'; }
+
+    // ─── Membership card ─────────────────────────────────────────────────────
+
+    /**
+     * Generate a unique FNG-prefixed member card number on creation.
+     */
+    public static function generateCardNumber(): string
+    {
+        do {
+            $number = 'FNG-' . strtoupper(Str::random(8));
+        } while (self::where('member_card_number', $number)->exists());
+
+        return $number;
+    }
+
+    // ─── Relationships ────────────────────────────────────────────────────────
+
+    public function loyaltyHistory()
+    {
+        return $this->hasMany(LoyaltyPointsHistory::class);
     }
 }

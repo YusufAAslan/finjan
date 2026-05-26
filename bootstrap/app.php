@@ -1,5 +1,9 @@
 <?php
 
+use App\Http\Middleware\IsAdmin;
+use App\Http\Middleware\IsMember;
+use App\Http\Middleware\IsStaff;
+use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -11,7 +15,15 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Apply locale detection to every web request
+        $middleware->web(append: [SetLocale::class]);
+
+        // Named middleware aliases for use in routes
+        $middleware->alias([
+            'admin'  => IsAdmin::class,
+            'staff'  => IsStaff::class,
+            'member' => IsMember::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
