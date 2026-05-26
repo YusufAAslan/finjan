@@ -515,10 +515,10 @@ html[dir="rtl"] {
   &:hover {
     // Smooth elevation lift
     transform: translateY(-8px);
-    // Coffee-gold ambient backlight aura layered over standard depth shadow
+    // Coffee-gold ambient backlight aura — warm spotlight that signals premium quality
     box-shadow:
-      0 15px 35px rgba(201, 168, 76, 0.14),
-      0 8px 40px rgba(30, 58, 138, 0.16);
+      0 20px 40px rgba(201, 168, 76, 0.16),
+      0 8px 40px rgba(30, 58, 138, 0.14);
 
     // Real image scale
     .product-img-wrapper img {
@@ -536,10 +536,9 @@ html[dir="rtl"] {
       animation-duration: 0.7s !important;
     }
 
-    // Price tag transitions to brand gold on hover — converts attention to value
-    .product-price {
-      color: var(--fg-gold);
-    }
+    // Title + price shift to brand gold — guides the eye from name to value
+    .product-name  { color: var(--fg-gold); }
+    .product-price { color: var(--fg-gold); }
   }
 
   .product-img-wrapper {
@@ -588,6 +587,7 @@ html[dir="rtl"] {
       font-weight: 700;
       color: var(--fg-blue);
       margin-bottom: 0.4rem;
+      transition: color 0.4s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .product-desc {
@@ -1145,4 +1145,64 @@ html[dir="rtl"] {
 
 .product-item.tab-enter {
   animation: cardFadeScaleIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+// ─── Featured Products Section ────────────────────────────────────────────────
+.featured-section {
+  background: #fff;
+  padding: 5rem 0;
+}
+
+// ─── "Discover More / اكتشف المزيد" Premium CTA Button ───────────────────────
+// High-end capsule button with a directional sliding-arrow micro-interaction.
+.btn-discover {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  background: linear-gradient(135deg, var(--fg-blue) 0%, var(--fg-blue-light) 100%);
+  color: var(--fg-cream);
+  border: none;
+  font-weight: 700;
+  font-size: 1rem;
+  padding: 0.85rem 2.5rem;
+  border-radius: 50px;
+  text-decoration: none;
+  letter-spacing: 0.02em;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  // Subtle inner top highlight — adds premium dimensionality
+  box-shadow:
+    0 4px 20px rgba(30, 58, 138, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+
+  // ── Arrow icon — independent transition so lift and slide are decoupled ──
+  .btn-discover-icon {
+    flex-shrink: 0;
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  &:hover,
+  &:focus-visible {
+    background: linear-gradient(135deg, var(--fg-blue-light) 0%, #3A64D8 100%);
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow:
+      0 10px 30px rgba(30, 58, 138, 0.32),
+      inset 0 1px 0 rgba(255, 255, 255, 0.18);
+
+    // LTR: arrow slides forward (right) — psychological "pull" toward the menu
+    .btn-discover-icon {
+      transform: translateX(5px);
+    }
+  }
+}
+
+// RTL: flip the arrow icon to point left (forward direction in RTL layouts)
+html[dir="rtl"] .btn-discover .btn-discover-icon {
+  transform: scaleX(-1);
+}
+
+// RTL hover: scaleX(-1) + translateX(5px) = visual translateX(-5px) → slides left
+html[dir="rtl"] .btn-discover:hover .btn-discover-icon,
+html[dir="rtl"] .btn-discover:focus-visible .btn-discover-icon {
+  transform: scaleX(-1) translateX(5px);
 }
