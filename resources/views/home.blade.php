@@ -131,7 +131,7 @@
             ══════════════════════════════════════════════════════ --}}
             <div class="carousel-item hero-slide">
                 <div class="hero-slide-bg"
-                     style="background-image:url('https://images.unsplash.com/photo-1571066811602-716837d681de?w=1920&q=80&auto=format&fit=crop');"
+                     style="background-image:url('https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=1920&q=80&auto=format&fit=crop');"
                      role="img"
                      aria-label="{{ app()->getLocale() === 'ar' ? 'حلويات سورية تقليدية مع فنجان قهوة' : 'Traditional Syrian sweets served with coffee' }}">
                 </div>

@@ -84,7 +84,9 @@ class MemberController extends Controller
                 'points'        => $delta,
                 'type'          => $data['operation'] === 'add' ? 'earned' : 'redeemed',
                 'description'   => $data['description']
-                                    ?? ($data['operation'] === 'add' ? 'تعديل يدوي – إضافة' : 'تعديل يدوي – خصم'),
+                                    ?? ($data['operation'] === 'add'
+                                        ? __('messages.adjust_add')
+                                        : __('messages.adjust_deduct')),
                 'balance_after' => $newBalance,
                 'created_by'    => auth()->id(),
             ]);
@@ -93,10 +95,12 @@ class MemberController extends Controller
         } catch (\Throwable $e) {
             DB::rollBack();
 
-            return back()->with('error', __('An unexpected error occurred. Please try again.'));
+            return back()->with('error', __('messages.error_occurred'));
         }
 
-        return back()->with('success', __('messages.points_added'));
+        return back()->with('success', $data['operation'] === 'add'
+            ? __('messages.points_added')
+            : __('messages.points_deducted'));
     }
 
     public function destroy(User $member): RedirectResponse

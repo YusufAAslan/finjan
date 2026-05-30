@@ -77,12 +77,18 @@
     "points": "pts",
     "SAR": "SAR",
 
-    "messages.welcome_member": "Welcome to Fingan Club! Your account is ready.",
-    "messages.unauthorized": "You are not authorized to access this page.",
-    "messages.created": "Created successfully.",
-    "messages.updated": "Updated successfully.",
-    "messages.deleted": "Deleted successfully.",
-    "messages.points_added": "Points added successfully.",
+    "messages.welcome_member": "Welcome to Fingan Club! Your account is ready. Start earning points with your first order.",
+    "messages.unauthorized": "You do not have permission to access this page. Please contact an administrator if you believe this is a mistake.",
+    "messages.created": "The item was created successfully.",
+    "messages.updated": "Your changes have been saved successfully.",
+    "messages.deleted": "The item was permanently deleted.",
+    "messages.points_added": "Points have been added to the member's balance successfully.",
+    "messages.points_deducted": "Points have been deducted from the member's balance successfully.",
+    "messages.profile_updated": "Your profile information has been updated successfully.",
+    "messages.password_updated": "Your password has been changed successfully. Please use your new password next time you log in.",
+    "messages.error_occurred": "An unexpected error occurred and your request could not be completed. Please try again — if the problem persists, contact support.",
+    "messages.adjust_add": "Manual adjustment — points added by admin",
+    "messages.adjust_deduct": "Manual adjustment — points deducted by admin",
 
     "hero.tagline": "Every Cup, a Story",
     "hero.subtitle": "Where the aroma of authentic Syrian coffee meets the elegance of the modern moment.",
@@ -110,8 +116,9 @@
     "club.perk_early_access": "Early access to new products",
     "club.perk_birthday": "Birthday surprise",
 
-    "auth.failed": "These credentials do not match our records.",
-    "auth.throttle": "Too many login attempts. Please try again in :seconds seconds.",
+    "auth.failed": "The email address or password you entered is incorrect. Please check your details and try again.",
+    "auth.throttle": "Too many failed login attempts. For your security, please wait :seconds seconds before trying again.",
+    "auth.password": "The current password you entered is incorrect. Please double-check it and try again.",
 
     "nav.toggle": "Toggle navigation"
 }

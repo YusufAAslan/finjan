@@ -162,28 +162,91 @@ return [
     */
 
     'custom' => [
+
+        // ── Registration & profile ─────────────────────────────────────────
         'name' => [
             'required' => 'Your full name is required — please enter it to continue.',
             'max'      => 'Your name is too long. Please keep it under 255 characters.',
-            'regex'    => 'Your name may only contain letters, spaces, and numbers — no special characters.',
+            'regex'    => 'Your name may only contain letters, spaces, and numbers — no special characters or symbols.',
         ],
         'email' => [
             'required' => 'Your email address is required — we need it to create your account.',
             'email'    => 'Please enter a valid email address (e.g. you@example.com).',
-            'max'      => 'Your email address is too long. Please use a shorter one.',
-            'unique'   => 'This email address is already registered. Try logging in instead.',
+            'max'      => 'Your email address is too long. Please use a shorter one (max 255 characters).',
+            'unique'   => 'This email address is already registered. Please log in instead, or use a different email.',
         ],
         'phone' => [
             'required' => 'A phone number is required to complete your registration.',
-            'min'      => 'Your phone number must be at least 10 digits.',
-            'max'      => 'Your phone number cannot exceed 20 characters.',
-            'regex'    => 'Please enter a valid phone number (digits, spaces, +, -, and parentheses only).',
+            'min'      => 'Your phone number is too short — it must contain at least 10 digits.',
+            'max'      => 'Your phone number is too long — it cannot exceed 20 characters.',
+            'regex'    => 'Please enter a valid phone number. Only digits, spaces, +, -, and parentheses are allowed (e.g. +963 912 345 678).',
         ],
         'password' => [
             'required'  => 'A password is required to secure your account.',
-            'confirmed' => 'The passwords you entered do not match — please try again.',
-            'min'       => 'Your password must be at least 8 characters long.',
+            'confirmed' => 'The passwords you entered do not match — please retype them carefully.',
+            'min'       => 'Your password must be at least 8 characters long. Please choose a stronger password.',
         ],
+        'current_password' => [
+            'required' => 'Please enter your current password to authorise this change.',
+        ],
+
+        // ── Product form ───────────────────────────────────────────────────
+        'category_id' => [
+            'required' => 'Please select a category for this product.',
+            'exists'   => 'The selected category does not exist. Please refresh the page and try again.',
+        ],
+        'name_ar' => [
+            'required' => 'The Arabic product name is required.',
+            'max'      => 'The Arabic product name is too long — it cannot exceed 150 characters.',
+            'string'   => 'The Arabic product name must be a text value.',
+        ],
+        'name_en' => [
+            'required' => 'The English product name is required.',
+            'max'      => 'The English product name is too long — it cannot exceed 150 characters.',
+            'string'   => 'The English product name must be a text value.',
+        ],
+        'description_ar' => [
+            'string' => 'The Arabic description must be plain text.',
+        ],
+        'description_en' => [
+            'string' => 'The English description must be plain text.',
+        ],
+        'price' => [
+            'required' => 'A price is required for this product.',
+            'numeric'  => 'The price must be a valid number (e.g. 25 or 12.50).',
+            'min'      => 'The price cannot be a negative value.',
+        ],
+        'sort_order' => [
+            'integer' => 'The display order must be a whole number (e.g. 1, 2, 3).',
+            'min'     => 'The display order cannot be a negative number.',
+        ],
+        'image' => [
+            'image'  => 'The uploaded file must be a valid image.',
+            'mimes'  => 'Only JPEG, PNG, JPG, and WebP image formats are accepted.',
+            'max'    => 'The image file size must not exceed 2 MB. Please compress or resize the image and try again.',
+            'uploaded' => 'The image could not be uploaded. Please check the file and try again.',
+        ],
+
+        // ── Points adjustment ──────────────────────────────────────────────
+        'points' => [
+            'required' => 'Please enter the number of points you want to adjust.',
+            'integer'  => 'The points value must be a whole number — decimals are not allowed.',
+            'min'      => 'You must adjust at least 1 point.',
+        ],
+        'operation' => [
+            'required' => 'Please select an operation: add points or deduct points.',
+            'in'       => 'The operation must be either "add" or "deduct".',
+        ],
+        'description' => [
+            'max'    => 'The description is too long — please keep it under 255 characters.',
+            'string' => 'The description must be plain text.',
+        ],
+
+        // ── Member status ──────────────────────────────────────────────────
+        'is_active' => [
+            'boolean' => 'The status value is invalid — it must be either active or inactive.',
+        ],
+
     ],
 
     /*
@@ -198,6 +261,20 @@ return [
         'phone'                 => 'phone number',
         'password'              => 'password',
         'password_confirmation' => 'password confirmation',
+        'current_password'      => 'current password',
+        'category_id'           => 'category',
+        'name_ar'               => 'Arabic name',
+        'name_en'               => 'English name',
+        'description_ar'        => 'Arabic description',
+        'description_en'        => 'English description',
+        'price'                 => 'price',
+        'sort_order'            => 'display order',
+        'image'                 => 'product image',
+        'is_featured'           => 'featured status',
+        'is_active'             => 'status',
+        'points'                => 'points',
+        'operation'             => 'operation',
+        'description'           => 'description',
     ],
 
 ];
