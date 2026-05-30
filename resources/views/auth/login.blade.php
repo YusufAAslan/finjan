@@ -2,6 +2,46 @@
 
 @section('title', __('Login'))
 
+@push('styles')
+<style>
+    .field-error {
+        display: flex;
+        align-items: flex-start;
+        gap: .35rem;
+        margin-top: .35rem;
+        font-size: .8125rem;
+        color: #dc3545;
+        line-height: 1.4;
+        animation: fadeInError .18s ease-out;
+    }
+    .field-error svg { flex-shrink: 0; margin-top: .05rem; }
+    @keyframes fadeInError {
+        from { opacity: 0; transform: translateY(-4px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+    .form-control.is-invalid {
+        border-color: #dc3545;
+        box-shadow: 0 0 0 .18rem rgba(220,53,69,.15);
+        background-image: none;
+    }
+    .auth-card .form-control {
+        padding: .6rem .9rem;
+        border-radius: .45rem;
+        font-size: .9rem;
+        transition: border-color .15s, box-shadow .15s;
+    }
+    .auth-card .form-control:focus {
+        border-color: var(--fg-blue, #2a6dd9);
+        box-shadow: 0 0 0 .2rem rgba(42,109,217,.18);
+    }
+    .auth-card .form-label {
+        font-size: .85rem;
+        font-weight: 600;
+        margin-bottom: .3rem;
+    }
+</style>
+@endpush
+
 @section('content')
 <div style="min-height:80vh;background:linear-gradient(135deg,var(--fg-dark),var(--fg-blue));
             display:flex;align-items:center;justify-content:center;padding:3rem 1rem;">
@@ -31,7 +71,16 @@
                            value="{{ old('email') }}" required autofocus autocomplete="email"
                            placeholder="{{ app()->getLocale() === 'ar' ? 'بريدك الإلكتروني' : 'your@email.com' }}">
                     @error('email')
-                        <div class="invalid-feedback">{{ $message }}</div>
+                        <div class="field-error" role="alert" aria-live="polite">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                                 fill="none" stroke="currentColor" stroke-width="2.2"
+                                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                                <line x1="12" y1="9" x2="12" y2="13"/>
+                                <line x1="12" y1="17" x2="12.01" y2="17"/>
+                            </svg>
+                            <span>{{ $message }}</span>
+                        </div>
                     @enderror
                 </div>
 
@@ -42,7 +91,16 @@
                            required autocomplete="current-password"
                            placeholder="••••••••">
                     @error('password')
-                        <div class="invalid-feedback">{{ $message }}</div>
+                        <div class="field-error" role="alert" aria-live="polite">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                                 fill="none" stroke="currentColor" stroke-width="2.2"
+                                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                                <line x1="12" y1="9" x2="12" y2="13"/>
+                                <line x1="12" y1="17" x2="12.01" y2="17"/>
+                            </svg>
+                            <span>{{ $message }}</span>
+                        </div>
                     @enderror
                 </div>
 
