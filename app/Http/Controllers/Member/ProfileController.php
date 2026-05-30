@@ -30,7 +30,7 @@ class ProfileController extends Controller
 
         $user->update($data);
 
-        return back()->with('success', __('messages.updated'));
+        return back()->with('success', __('messages.profile_updated'));
     }
 
     public function updatePassword(Request $request): RedirectResponse
@@ -41,11 +41,11 @@ class ProfileController extends Controller
         ]);
 
         if (! Hash::check($request->current_password, auth()->user()->password)) {
-            return back()->withErrors(['current_password' => __('auth.failed')]);
+            return back()->withErrors(['current_password' => __('auth.password')]);
         }
 
         auth()->user()->update(['password' => $request->password]);
 
-        return back()->with('success', __('messages.updated'));
+        return back()->with('success', __('messages.password_updated'));
     }
 }
