@@ -32,6 +32,8 @@
                             <label class="form-label">{{ __('Phone') }}</label>
                             <input type="text" name="phone"
                                    class="form-control @error('phone') is-invalid @enderror"
+                                   dir="ltr"
+                                   style="direction:ltr;unicode-bidi:plaintext;text-align:left;"
                                    value="{{ old('phone', $member->phone) }}"
                                    placeholder="+963 9xx xxx xxx">
                             @error('phone')

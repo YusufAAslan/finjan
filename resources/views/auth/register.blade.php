@@ -128,6 +128,8 @@
                     <label class="form-label">{{ __('Phone') }}<span class="req-star" aria-hidden="true">*</span></label>
                     <input type="text" name="phone"
                            class="form-control @error('phone') is-invalid @enderror"
+                           dir="ltr"
+                           style="direction:ltr;unicode-bidi:plaintext;text-align:left;"
                            value="{{ old('phone') }}"
                            required autocomplete="tel"
                            placeholder="+963 9xx xxx xxx">
