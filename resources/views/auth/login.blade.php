@@ -124,16 +124,6 @@
                    style="color:var(--fg-blue);">{{ __('Register') }}</a>
             </div>
 
-            {{-- Demo credentials helper --}}
-            <div class="mt-4 p-3 rounded-3" style="background:#f8f9ff;border:1px solid #e2e8f0;">
-                <p class="mb-2 fw-600" style="font-size:.75rem;color:var(--fg-blue);">
-                    🔑 {{ app()->getLocale() === 'ar' ? 'حسابات تجريبية' : 'Demo Accounts' }}
-                </p>
-                <div style="font-size:.72rem;color:#6b7280;line-height:1.9;">
-                    Admin: admin@fingan.com / password<br>
-                    Member: member@finjan.com / password
-                </div>
-            </div>
         </div>
     </div>
 </div>
