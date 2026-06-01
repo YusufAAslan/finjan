@@ -47,6 +47,32 @@
                                 <label class="form-check-label fw-600" for="is_active">{{ __('Active') }}</label>
                             </div>
                         </div>
+
+                        {{-- ── Role Management — admin only ──────────────────── --}}
+                        @can('manage-users')
+                        <div class="col-12">
+                            <hr class="my-1">
+                            <label class="form-label fw-700" style="color:var(--fg-blue);">
+                                🛡 {{ __('Role Management') }}
+                            </label>
+                            <select name="role"
+                                    class="form-select @error('role') is-invalid @enderror"
+                                    style="max-width:240px;">
+                                @foreach($roles as $role)
+                                    <option value="{{ $role->name }}"
+                                        @selected($member->hasRole($role->name))>
+                                        {{ __(ucfirst($role->name)) }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            @error('role')
+                                <div class="invalid-feedback d-block">{{ $message }}</div>
+                            @enderror
+                            <div class="form-text text-muted" style="font-size:.75rem;">
+                                {{ __('role.change_hint') }}
+                            </div>
+                        </div>
+                        @endcan
                         <div class="col-12 d-flex gap-2">
                             <button type="submit" class="btn btn-brand rounded-pill px-5">{{ __('Save') }}</button>
                             <a href="{{ route('admin.members.index') }}" class="btn btn-outline-secondary rounded-pill px-4">
@@ -73,7 +99,7 @@
                     </div>
                     <div>
                         <p class="text-muted mb-0" style="font-size:.85rem;">
-                            {{ app()->getLocale() === 'ar' ? 'يمكنك إضافة أو خصم نقاط من رصيد العضو.' : 'You can add or deduct points from the member\'s balance.' }}
+                            {{ __('Points Hint') }}
                         </p>
                     </div>
                 </div>
@@ -108,19 +134,17 @@
                             @error('points') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">
-                                {{ app()->getLocale() === 'ar' ? 'الرصيد بعد التعديل' : 'Balance After' }}
-                            </label>
+                            <label class="form-label">{{ __('Balance After') }}</label>
                             <div class="form-control" style="background:#f8f9ff;font-weight:700;color:var(--fg-blue);">
                                 <span id="balancePreview">{{ $member->points_balance }}</span>
                             </div>
                         </div>
                         <div class="col-12">
                             <label class="form-label">{{ __('Description') }}
-                                <small class="text-muted fw-400">({{ app()->getLocale() === 'ar' ? 'اختياري' : 'optional' }})</small>
+                                <small class="text-muted fw-400">({{ __('optional') }})</small>
                             </label>
                             <input type="text" name="description" class="form-control"
-                                   placeholder="{{ app()->getLocale() === 'ar' ? 'سبب التعديل...' : 'Reason for adjustment...' }}">
+                                   placeholder="{{ __('Reason for adjustment') }}">
                         </div>
                         <div class="col-12">
                             <button type="submit" class="btn btn-brand rounded-pill px-5">

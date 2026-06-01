@@ -77,8 +77,26 @@
     "points": "نقطة",
     "SAR": "ر.س",
 
+    "Add Member": "إضافة عضو",
+    "New Member": "عضو جديد",
+    "Set Password": "تعيين كلمة المرور",
+    "Initial Points": "نقاط ابتدائية",
+    "Initial Points Hint": "رصيد النقاط الابتدائي لهذا العضو (اتركه 0 إن لم تكن هناك نقاط).",
+    "member_created": "تم إنشاء حساب العضو الجديد بنجاح.",
+    "View Site": "مشاهدة الموقع",
+    "Are you sure? This cannot be undone.": "هل أنت متأكد؟ لا يمكن التراجع عن هذه العملية.",
+    "Role Management": "تعديل الصلاحيات",
+    "Change Role": "تغيير الدور",
+    "Select Role": "اختر الدور",
+    "messages.role_updated": "تم تحديث دور العضو بنجاح.",
+    "debug.panel_title": "DEV — مدقق الأدوار",
+    "debug.roles": "الأدوار",
+    "debug.permissions": "الصلاحيات",
+    "debug.warning": "لوحة التشخيص — غير مرئية في الإنتاج",
+    "messages.member_created": "تم إنشاء حساب العضو الجديد بنجاح.",
+
     "messages.welcome_member": "مرحباً بك في نادي فنجان! حسابك جاهز. ابدأ بكسب النقاط مع أول طلب لك.",
-    "messages.unauthorized": "ليس لديك صلاحية للوصول إلى هذه الصفحة. إذا كنت تعتقد أن ذلك خطأ، يرجى التواصل مع المسؤول.",
+    "messages.unauthorized": "ليس لديك صلاحية للوصول لهذه الصفحة.",
     "messages.created": "تمت إضافة العنصر بنجاح.",
     "messages.updated": "تم حفظ التغييرات بنجاح.",
     "messages.deleted": "تم حذف العنصر نهائياً.",
@@ -120,5 +138,14 @@
     "auth.throttle": "لقد تجاوزت عدد محاولات تسجيل الدخول المسموح بها. لحماية حسابك، يرجى الانتظار :seconds ثانية قبل المحاولة مجدداً.",
     "auth.password": "كلمة المرور الحالية التي أدخلتها غير صحيحة. يرجى التأكد منها والمحاولة مرة أخرى.",
 
-    "nav.toggle": "فتح القائمة"
+    "nav.toggle": "فتح القائمة",
+
+    "Recent Members": "أحدث الأعضاء",
+    "My Profile": "ملفي الشخصي",
+    "optional": "اختياري",
+    "Points Hint": "يمكنك إضافة أو خصم نقاط من رصيد العضو.",
+    "Balance After": "الرصيد بعد التعديل",
+    "Reason for adjustment": "سبب التعديل...",
+    "role.change_hint": "تغيير الدور يؤثر فوراً على صلاحيات الوصول للعضو.",
+    "search.members_placeholder": "بحث بالاسم أو البريد..."
 }

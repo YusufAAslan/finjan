@@ -13,14 +13,14 @@ class DashboardController extends Controller
     public function index(): View
     {
         $stats = [
-            'total_members'  => User::where('role', 'member')->count(),
+            'total_members'  => User::role('member')->count(),
             'active_rewards' => Reward::where('is_active', true)->count(),
             'total_products' => Product::where('is_active', true)->count(),
-            'total_points'   => User::where('role', 'member')->sum('points_balance'),
+            'total_points'   => User::role('member')->sum('points_balance'),
         ];
 
         // Most recent 5 members for quick overview
-        $recent_members = User::where('role', 'member')
+        $recent_members = User::role('member')
                                ->latest()
                                ->take(5)
                                ->get();

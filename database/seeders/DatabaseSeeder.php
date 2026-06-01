@@ -13,6 +13,7 @@ class DatabaseSeeder extends Seeder
             ProductSeeder::class,
             UserSeeder::class,
             RewardSeeder::class,
+            RoleAndPermissionSeeder::class,  // must run after UserSeeder
         ]);
     }
 }

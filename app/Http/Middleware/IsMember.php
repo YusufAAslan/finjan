@@ -10,7 +10,10 @@ class IsMember
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (! auth()->check() || auth()->user()->role !== 'member') {
+        if (! auth()->check() || ! auth()->user()->hasRole('member')) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => __('messages.unauthorized')], 403);
+            }
             abort(403, __('messages.unauthorized'));
         }
 

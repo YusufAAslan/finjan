@@ -10,9 +10,9 @@ class IsAdmin
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (! auth()->check() || ! auth()->user()->isAdmin()) {
+        if (! auth()->check() || ! auth()->user()->hasAnyRole(['admin', 'staff'])) {
             if ($request->expectsJson()) {
-                return response()->json(['message' => 'Unauthorized'], 403);
+                return response()->json(['message' => __('messages.unauthorized')], 403);
             }
             abort(403, __('messages.unauthorized'));
         }

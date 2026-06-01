@@ -16,6 +16,8 @@
 
     {{-- ════ Sidebar ════ --}}
     <aside class="admin-sidebar" id="adminSidebar">
+
+        {{-- Brand --}}
         <div class="sidebar-header">
             <a href="{{ route('admin.dashboard') }}" class="text-decoration-none">
                 <span class="brand-text">☕ {{ __('Fingan') }}</span>
@@ -23,7 +25,11 @@
             </a>
         </div>
 
+        {{-- ── Navigation ─────────────────────────────────────────────────────── --}}
         <nav class="sidebar-nav">
+
+            {{-- Dashboard — admin & staff ──────────────────────────────────── --}}
+            @hasanyrole('admin|staff')
             <span class="nav-section-label">{{ __('Dashboard') }}</span>
             <ul class="list-unstyled mb-0">
                 <li class="nav-item">
@@ -33,17 +39,33 @@
                     </a>
                 </li>
             </ul>
+            @endhasanyrole
 
+            {{-- Members — admin & staff see the list / edit
+                 Add Member sub-link — admin only (manage-users permission) ──── --}}
+            @can('manage-members')
             <span class="nav-section-label">{{ __('Members') }}</span>
             <ul class="list-unstyled mb-0">
                 <li class="nav-item">
                     <a href="{{ route('admin.members.index') }}"
-                       class="{{ request()->routeIs('admin.members.*') ? 'active' : '' }}">
+                       class="{{ request()->routeIs('admin.members.index') ? 'active' : '' }}">
                         <span class="nav-icon">👥</span> {{ __('Members') }}
                     </a>
                 </li>
-            </ul>
 
+                @can('manage-users')
+                <li class="nav-item">
+                    <a href="{{ route('admin.members.create') }}"
+                       class="{{ request()->routeIs('admin.members.create') ? 'active' : '' }}">
+                        <span class="nav-icon">➕</span> {{ __('Add Member') }}
+                    </a>
+                </li>
+                @endcan
+            </ul>
+            @endcan
+
+            {{-- Products — admin & staff ──────────────────────────────────── --}}
+            @can('manage-products')
             <span class="nav-section-label">{{ __('Menu') }}</span>
             <ul class="list-unstyled mb-0">
                 <li class="nav-item">
@@ -52,13 +74,23 @@
                         <span class="nav-icon">☕</span> {{ __('Products') }}
                     </a>
                 </li>
+                @role('admin')
+                <li class="nav-item">
+                    <a href="{{ route('admin.products.create') }}"
+                       class="{{ request()->routeIs('admin.products.create') ? 'active' : '' }}">
+                        <span class="nav-icon">➕</span> {{ __('Add') }} {{ __('Products') }}
+                    </a>
+                </li>
+                @endrole
             </ul>
+            @endcan
 
+            {{-- Settings — all authenticated users in admin area ───────────── --}}
             <span class="nav-section-label">{{ __('Settings') }}</span>
             <ul class="list-unstyled mb-0">
                 <li class="nav-item">
                     <a href="{{ route('home') }}" target="_blank">
-                        <span class="nav-icon">🌐</span> مشاهدة الموقع
+                        <span class="nav-icon">🌐</span> {{ __('View Site') }}
                     </a>
                 </li>
                 <li class="nav-item">
@@ -70,8 +102,10 @@
                     </form>
                 </li>
             </ul>
+
         </nav>
 
+        {{-- ── Logged-in user strip ───────────────────────────────────────────── --}}
         <div class="sidebar-user">
             <div class="user-avatar">{{ mb_substr(auth()->user()->name, 0, 1) }}</div>
             <div>
@@ -79,6 +113,61 @@
                 <div class="user-role">{{ __(ucfirst(auth()->user()->role)) }}</div>
             </div>
         </div>
+
+        {{-- ── DEV: Role & Permission Inspector ──────────────────────────────── --}}
+        @if(config('app.debug'))
+        <div style="margin:1rem .75rem 0;padding:.85rem;border-radius:.75rem;
+                    background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.1);
+                    font-size:.72rem;color:rgba(247,244,235,.8);">
+
+            {{-- Header --}}
+            <div style="font-weight:700;letter-spacing:.04em;color:#fbbf24;margin-bottom:.6rem;
+                        display:flex;align-items:center;gap:.4rem;">
+                🔍 {{ __('debug.panel_title') }}
+            </div>
+
+            {{-- Roles --}}
+            <div style="margin-bottom:.5rem;">
+                <span style="opacity:.6;font-size:.68rem;text-transform:uppercase;
+                             letter-spacing:.06em;">{{ __('debug.roles') }}</span>
+                <div style="margin-top:.3rem;display:flex;flex-wrap:wrap;gap:.3rem;">
+                    @forelse(auth()->user()->getRoleNames() as $role)
+                        <span style="padding:.15rem .5rem;border-radius:999px;font-size:.68rem;font-weight:600;
+                            background:{{ $role === 'admin' ? '#dc2626' : ($role === 'staff' ? '#d97706' : '#2563eb') }};
+                            color:#fff;">
+                            {{ $role }}
+                        </span>
+                    @empty
+                        <span style="color:#f87171;font-size:.68rem;">— no roles assigned —</span>
+                    @endforelse
+                </div>
+            </div>
+
+            {{-- Permissions (collapsible) --}}
+            <div>
+                <span style="opacity:.6;font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;">
+                    {{ __('debug.permissions') }}
+                    ({{ auth()->user()->getAllPermissions()->count() }})
+                </span>
+                <div style="margin-top:.3rem;display:flex;flex-wrap:wrap;gap:.25rem;">
+                    @foreach(auth()->user()->getAllPermissions()->pluck('name') as $perm)
+                        <span style="padding:.1rem .4rem;border-radius:.3rem;font-size:.65rem;
+                                     background:rgba(255,255,255,.1);color:rgba(247,244,235,.9);">
+                            {{ $perm }}
+                        </span>
+                    @endforeach
+                </div>
+            </div>
+
+            {{-- Warning --}}
+            <div style="margin-top:.65rem;padding-top:.5rem;border-top:1px solid rgba(255,255,255,.1);
+                        font-size:.65rem;color:#fca5a5;font-style:italic;">
+                ⚠ {{ __('debug.warning') }}
+            </div>
+        </div>
+        @endif
+        {{-- ── end DEV panel ─────────────────────────────────────────────────── --}}
+
     </aside>
 
     {{-- ════ Overlay (mobile) ════ --}}
@@ -133,7 +222,7 @@
             <div class="modal-body text-center p-4">
                 <div style="font-size:2.5rem;margin-bottom:.75rem;">🗑️</div>
                 <h6 class="fw-bold mb-2">{{ __('Are you sure?') }}</h6>
-                <p class="text-muted small mb-3">لا يمكن التراجع عن هذه العملية.</p>
+                <p class="text-muted small mb-3">{{ __('Are you sure? This cannot be undone.') }}</p>
                 <div class="d-flex gap-2 justify-content-center">
                     <button type="button" class="btn btn-sm btn-secondary rounded-pill px-4"
                             data-bs-dismiss="modal">{{ __('Cancel') }}</button>

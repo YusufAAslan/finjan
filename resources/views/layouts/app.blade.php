@@ -57,13 +57,13 @@
                 </a>
 
                 @auth
-                    @if(auth()->user()->isAdmin() || auth()->user()->isStaff())
+                    @if(auth()->user()->hasAnyRole(['admin', 'staff']))
                         <a href="{{ route('admin.dashboard') }}" class="btn btn-sm btn-gold rounded-pill px-3">
                             {{ __('Dashboard') }}
                         </a>
                     @else
                         <a href="{{ route('member.dashboard') }}" class="btn btn-sm btn-gold rounded-pill px-3">
-                            {{ __('Dashboard') }}
+                            {{ __('My Profile') }}
                         </a>
                     @endif
                     <form method="POST" action="{{ route('logout') }}" class="d-inline">

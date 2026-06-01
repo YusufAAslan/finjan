@@ -11,7 +11,7 @@
         <form method="GET" action="{{ route('admin.members.index') }}" class="d-flex gap-2 flex-wrap">
             <input type="text" name="search" class="form-control" style="max-width:320px;"
                    value="{{ request('search') }}"
-                   placeholder="{{ app()->getLocale() === 'ar' ? 'بحث بالاسم أو البريد...' : 'Search by name or email...' }}">
+                   placeholder="{{ __('search.members_placeholder') }}">
             <button type="submit" class="btn btn-brand rounded-pill px-4">{{ __('Search') }}</button>
             @if(request('search'))
                 <a href="{{ route('admin.members.index') }}" class="btn btn-outline-secondary rounded-pill px-4">
@@ -32,6 +32,11 @@
                 {{ $members->total() }}
             </span>
         </h6>
+        @can('manage-users')
+        <a href="{{ route('admin.members.create') }}" class="btn btn-brand rounded-pill px-4" style="font-size:.82rem;">
+            + {{ __('Add Member') }}
+        </a>
+        @endcan
     </div>
     <div class="card-body p-0">
         <div class="table-responsive">
@@ -44,6 +49,7 @@
                         <th>{{ __('Phone') }}</th>
                         <th>{{ __('Points Balance') }}</th>
                         <th>{{ __('Member Card') }}</th>
+                        <th>{{ __('Role') }}</th>
                         <th>{{ __('Status') }}</th>
                         <th>{{ __('Actions') }}</th>
                     </tr>
@@ -78,6 +84,29 @@
                         <td>
                             <code style="font-size:.75rem;color:var(--fg-blue);">{{ $member->member_card_number ?? '—' }}</code>
                         </td>
+                        {{-- Role badge ─────────────────────────────────────── --}}
+                        <td>
+                            @php $roleName = $member->getRoleNames()->first(); @endphp
+                            @if($roleName === 'admin')
+                                <span class="badge rounded-pill px-3"
+                                      style="font-size:.72rem;background:#dc2626;color:#fff;">
+                                    {{ __(ucfirst($roleName)) }}
+                                </span>
+                            @elseif($roleName === 'staff')
+                                <span class="badge rounded-pill px-3"
+                                      style="font-size:.72rem;background:#d97706;color:#fff;">
+                                    {{ __(ucfirst($roleName)) }}
+                                </span>
+                            @elseif($roleName === 'member')
+                                <span class="badge rounded-pill px-3"
+                                      style="font-size:.72rem;background:var(--fg-blue);color:#fff;">
+                                    {{ __(ucfirst($roleName)) }}
+                                </span>
+                            @else
+                                <span class="badge bg-secondary-subtle text-secondary rounded-pill px-3"
+                                      style="font-size:.72rem;">—</span>
+                            @endif
+                        </td>
                         <td>
                             @if($member->is_active)
                                 <span class="badge bg-success-subtle text-success rounded-pill px-3" style="font-size:.72rem;">{{ __('Active') }}</span>
@@ -87,10 +116,13 @@
                         </td>
                         <td>
                             <div class="d-flex gap-1">
+                                @can('manage-members')
                                 <a href="{{ route('admin.members.edit', $member) }}"
                                    class="btn btn-sm btn-outline-secondary rounded-pill px-3" style="font-size:.75rem;">
                                     {{ __('Edit') }}
                                 </a>
+                                @endcan
+                                @can('manage-users')
                                 <form method="POST" action="{{ route('admin.members.destroy', $member) }}">
                                     @csrf @method('DELETE')
                                     <button type="button" data-confirm-delete
@@ -98,11 +130,12 @@
                                         {{ __('Delete') }}
                                     </button>
                                 </form>
+                                @endcan
                             </div>
                         </td>
                     </tr>
                     @empty
-                    <tr><td colspan="8" class="text-center py-5 text-muted">{{ __('No records found') }}</td></tr>
+                    <tr><td colspan="9" class="text-center py-5 text-muted">{{ __('No records found') }}</td></tr>
                     @endforelse
                 </tbody>
             </table>

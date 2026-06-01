@@ -29,21 +29,31 @@ Route::middleware('auth')->group(function () {
 });
 
 // ─── Admin Routes ─────────────────────────────────────────────────────────────
-Route::middleware(['auth', 'admin'])
+//
+//  Access matrix:
+//  ┌───────────────────────────────────────┬───────┬───────┐
+//  │ Route                                 │ admin │ staff │
+//  ├───────────────────────────────────────┼───────┼───────┤
+//  │ Dashboard                             │  ✓    │  ✓    │
+//  │ Members – list / edit / adjust points │  ✓    │  ✓    │
+//  │ Products – full CRUD                  │  ✓    │  ✓    │
+//  │ Members – create / delete             │  ✓    │  ✗    │
+//  └───────────────────────────────────────┴───────┴───────┘
+
+Route::middleware(['auth', 'role:admin|staff'])
      ->prefix('admin')
      ->name('admin.')
      ->group(function () {
 
+    // ── Shared: admin & staff ──────────────────────────────────────────────
+
     Route::get('/', [AdminDashboard::class, 'index'])->name('dashboard');
 
-    // Members CRUD
-    Route::get('/members',              [AdminMember::class, 'index'])->name('members.index');
-    Route::get('/members/{member}/edit',[AdminMember::class, 'edit'])->name('members.edit');
-    Route::put('/members/{member}',     [AdminMember::class, 'update'])->name('members.update');
-    Route::post('/members/{member}/points', [AdminMember::class, 'adjustPoints'])->name('members.points');
-    Route::delete('/members/{member}',  [AdminMember::class, 'destroy'])->name('members.destroy');
+    Route::get('/members',                   [AdminMember::class, 'index'])->name('members.index');
+    Route::get('/members/{member}/edit',     [AdminMember::class, 'edit'])->name('members.edit');
+    Route::put('/members/{member}',          [AdminMember::class, 'update'])->name('members.update');
+    Route::post('/members/{member}/points',  [AdminMember::class, 'adjustPoints'])->name('members.points');
 
-    // Products CRUD
     Route::resource('products', AdminProduct::class)
          ->except(['show'])
          ->names([
@@ -54,10 +64,22 @@ Route::middleware(['auth', 'admin'])
              'update'  => 'products.update',
              'destroy' => 'products.destroy',
          ]);
+
+    // ── Admin only: user account management ───────────────────────────────
+    Route::middleware('role:admin')->group(function () {
+        Route::get('/members/create',    [AdminMember::class, 'create'])->name('members.create');
+        Route::post('/members',          [AdminMember::class, 'store'])->name('members.store');
+        Route::delete('/members/{member}', [AdminMember::class, 'destroy'])->name('members.destroy');
+    });
 });
 
 // ─── Member Routes ────────────────────────────────────────────────────────────
-Route::middleware(['auth', 'member'])
+//
+//  Protected by `auth` only. Admin/staff users who somehow land here are
+//  redirected to their own dashboard from within the controller, so we don't
+//  need Spatie's `role:member` middleware here — it would cause a hard 403
+//  for any user whose Spatie role assignment ever failed.
+Route::middleware('auth')
      ->prefix('member')
      ->name('member.')
      ->group(function () {

@@ -10,8 +10,10 @@ class IsStaff
 {
     public function handle(Request $request, Closure $next): Response
     {
-        // Admins also have staff-level access
-        if (! auth()->check() || (! auth()->user()->isStaff() && ! auth()->user()->isAdmin())) {
+        if (! auth()->check() || ! auth()->user()->hasAnyRole(['admin', 'staff'])) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => __('messages.unauthorized')], 403);
+            }
             abort(403, __('messages.unauthorized'));
         }
 

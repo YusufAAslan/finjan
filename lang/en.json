@@ -77,8 +77,26 @@
     "points": "pts",
     "SAR": "SAR",
 
+    "Add Member": "Add Member",
+    "New Member": "New Member",
+    "Set Password": "Set Password",
+    "Initial Points": "Initial Points",
+    "Initial Points Hint": "Starting points balance for this member (leave 0 if none).",
+    "member_created": "The new member account has been created successfully.",
+    "View Site": "View Site",
+    "Are you sure? This cannot be undone.": "Are you sure? This cannot be undone.",
+    "Role Management": "Role Management",
+    "Change Role": "Change Role",
+    "Select Role": "Select Role",
+    "messages.role_updated": "The member's role has been updated successfully.",
+    "debug.panel_title": "DEV — Role Inspector",
+    "debug.roles": "Roles",
+    "debug.permissions": "Permissions",
+    "debug.warning": "Debug panel — not visible in production",
+    "messages.member_created": "The new member account has been created successfully.",
+
     "messages.welcome_member": "Welcome to Fingan Club! Your account is ready. Start earning points with your first order.",
-    "messages.unauthorized": "You do not have permission to access this page. Please contact an administrator if you believe this is a mistake.",
+    "messages.unauthorized": "You do not have permission to access this page.",
     "messages.created": "The item was created successfully.",
     "messages.updated": "Your changes have been saved successfully.",
     "messages.deleted": "The item was permanently deleted.",
@@ -120,5 +138,13 @@
     "auth.throttle": "Too many failed login attempts. For your security, please wait :seconds seconds before trying again.",
     "auth.password": "The current password you entered is incorrect. Please double-check it and try again.",
 
-    "nav.toggle": "Toggle navigation"
+    "nav.toggle": "Toggle navigation",
+
+    "Recent Members": "Recent Members",
+    "optional": "optional",
+    "Points Hint": "You can add or deduct points from the member's balance.",
+    "Balance After": "Balance After",
+    "Reason for adjustment": "Reason for adjustment...",
+    "role.change_hint": "Changing the role immediately affects this member's access permissions.",
+    "search.members_placeholder": "Search by name or email..."
 }

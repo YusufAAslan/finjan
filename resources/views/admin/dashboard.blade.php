@@ -38,7 +38,7 @@
     <div class="card-header bg-white border-0 d-flex align-items-center justify-content-between py-3 px-4"
          style="border-radius:1rem 1rem 0 0;">
         <h6 class="fw-700 mb-0" style="color:var(--fg-blue);">
-            👥 {{ app()->getLocale() === 'ar' ? 'أحدث الأعضاء' : 'Recent Members' }}
+            👥 {{ __('Recent Members') }}
         </h6>
         <a href="{{ route('admin.members.index') }}" class="btn btn-sm btn-brand rounded-pill px-4">
             {{ __('View') }} {{ __('Members') }}
@@ -89,10 +89,12 @@
                             @endif
                         </td>
                         <td>
+                            @can('manage-members')
                             <a href="{{ route('admin.members.edit', $member) }}"
                                class="btn btn-sm btn-outline-secondary rounded-pill px-3" style="font-size:.75rem;">
                                 {{ __('Edit') }}
                             </a>
+                            @endcan
                         </td>
                     </tr>
                     @empty

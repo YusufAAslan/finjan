@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Spatie\Permission\PermissionRegistrar;
 
 class AuthController extends Controller
 {
@@ -45,6 +46,13 @@ class AuthController extends Controller
             'role'               => 'member',
             'member_card_number' => User::generateCardNumber(),
         ]);
+
+        // Assign Spatie role. Flush the cache first so the fresh user object
+        // doesn't inherit a stale empty-permission snapshot, then flush again
+        // after assignment so the very next request sees the correct role.
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+        $user->assignRole('member');
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
 
         auth()->login($user);
 
