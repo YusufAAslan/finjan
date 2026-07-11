@@ -91,6 +91,7 @@
                                    class="btn btn-sm btn-outline-secondary rounded-pill px-3" style="font-size:.75rem;">
                                     {{ __('Edit') }}
                                 </a>
+                                @if(auth()->user()->isAdmin())
                                 <form method="POST" action="{{ route('admin.members.destroy', $member) }}">
                                     @csrf @method('DELETE')
                                     <button type="button" data-confirm-delete
@@ -98,6 +99,7 @@
                                         {{ __('Delete') }}
                                     </button>
                                 </form>
+                                @endif
                             </div>
                         </td>
                     </tr>

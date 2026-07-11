@@ -19,41 +19,47 @@ Route::get('/membership',[MembershipController::class, 'index'])->name('membersh
 // ─── Auth Routes ──────────────────────────────────────────────────────────────
 Route::middleware('guest')->group(function () {
     Route::get('/login',    [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login',   [AuthController::class, 'login']);
+    Route::post('/login',   [AuthController::class, 'login'])
+         ->middleware('throttle:5,1');
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-    Route::post('/register',[AuthController::class, 'register']);
+    Route::post('/register',[AuthController::class, 'register'])
+         ->middleware('throttle:5,1');
 });
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 });
 
-// ─── Admin Routes ─────────────────────────────────────────────────────────────
-Route::middleware(['auth', 'admin'])
+// ─── Admin / Staff Routes ─────────────────────────────────────────────────────
+// `staff` middleware allows both staff and admin (see IsStaff).
+Route::middleware(['auth', 'staff'])
      ->prefix('admin')
      ->name('admin.')
      ->group(function () {
 
     Route::get('/', [AdminDashboard::class, 'index'])->name('dashboard');
 
-    // Members CRUD
+    // Members — staff can manage; only admin may delete
     Route::get('/members',              [AdminMember::class, 'index'])->name('members.index');
     Route::get('/members/{member}/edit',[AdminMember::class, 'edit'])->name('members.edit');
     Route::put('/members/{member}',     [AdminMember::class, 'update'])->name('members.update');
     Route::post('/members/{member}/points', [AdminMember::class, 'adjustPoints'])->name('members.points');
-    Route::delete('/members/{member}',  [AdminMember::class, 'destroy'])->name('members.destroy');
 
-    // Products CRUD
+    // Products — staff can create/update; destroy is admin-only (below)
     Route::resource('products', AdminProduct::class)
-         ->except(['show'])
+         ->except(['show', 'destroy'])
          ->names([
-             'index'   => 'products.index',
-             'create'  => 'products.create',
-             'store'   => 'products.store',
-             'edit'    => 'products.edit',
-             'update'  => 'products.update',
-             'destroy' => 'products.destroy',
+             'index'  => 'products.index',
+             'create' => 'products.create',
+             'store'  => 'products.store',
+             'edit'   => 'products.edit',
+             'update' => 'products.update',
          ]);
+
+    Route::middleware('admin')->group(function () {
+        Route::delete('/members/{member}', [AdminMember::class, 'destroy'])->name('members.destroy');
+        Route::delete('/products/{product}', [AdminProduct::class, 'destroy'])->name('products.destroy');
+    });
 });
 
 // ─── Member Routes ────────────────────────────────────────────────────────────

@@ -12,40 +12,37 @@ class UserSeeder extends Seeder
     public function run(): void
     {
         // ── Admin account ──────────────────────────────────────────────────────
-        $admin = User::updateOrCreate(
-            ['email' => 'admin@fingan.com'],
-            [
-                'name'     => 'مدير فنجان',
-                'password' => Hash::make('password'),
-                'role'     => 'admin',
-                'is_active' => true,
-            ]
-        );
+        $admin = User::firstOrNew(['email' => 'admin@fingan.com']);
+        $admin->fill([
+            'name'     => 'مدير فنجان',
+            'password' => Hash::make('password'),
+        ]);
+        $admin->role      = 'admin';
+        $admin->is_active = true;
+        $admin->save();
 
         // ── Staff account ──────────────────────────────────────────────────────
-        User::updateOrCreate(
-            ['email' => 'staff@fingan.com'],
-            [
-                'name'     => 'موظف فنجان',
-                'password' => Hash::make('password'),
-                'role'     => 'staff',
-                'is_active' => true,
-            ]
-        );
+        $staff = User::firstOrNew(['email' => 'staff@fingan.com']);
+        $staff->fill([
+            'name'     => 'موظف فنجان',
+            'password' => Hash::make('password'),
+        ]);
+        $staff->role      = 'staff';
+        $staff->is_active = true;
+        $staff->save();
 
         // ── Member account (with sample loyalty history) ───────────────────────
-        $member = User::updateOrCreate(
-            ['email' => 'member@finjan.com'],
-            [
-                'name'               => 'أحمد الشامي',
-                'phone'              => '+963 912 345 678',
-                'password'           => Hash::make('password'),
-                'role'               => 'member',
-                'points_balance'     => 320,
-                'member_card_number' => 'FNG-DEMO0001',
-                'is_active'          => true,
-            ]
-        );
+        $member = User::firstOrNew(['email' => 'member@finjan.com']);
+        $member->fill([
+            'name'     => 'أحمد الشامي',
+            'phone'    => '+963 912 345 678',
+            'password' => Hash::make('password'),
+        ]);
+        $member->role               = 'member';
+        $member->points_balance     = 320;
+        $member->member_card_number = 'FNG-DEMO0001';
+        $member->is_active          = true;
+        $member->save();
 
         // Seed sample points history for the demo member
         if ($member->loyaltyHistory()->count() === 0) {

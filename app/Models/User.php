@@ -11,9 +11,12 @@ class User extends Authenticatable
 {
     use HasFactory, Notifiable;
 
+    /**
+     * Mass-assignable fields only. Privileged attributes (role, points_balance,
+     * member_card_number, is_active) must be set via explicit assignment.
+     */
     protected $fillable = [
-        'name', 'email', 'phone', 'password', 'role',
-        'points_balance', 'member_card_number', 'is_active',
+        'name', 'email', 'phone', 'password',
     ];
 
     protected $hidden = ['password', 'remember_token'];

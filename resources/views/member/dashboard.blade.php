@@ -55,10 +55,17 @@
         </p>
         <div style="display:inline-flex;align-items:center;justify-content:center;
                      background:var(--fg-blue);padding:1rem;border-radius:1rem;">
-            {!! QrCode::size(140)->color(247, 244, 235)->generate($user->member_card_number ?? 'FNG-DEMO') !!}
+            {{-- SVG must be unescaped; payload is restricted to FNG card format only --}}
+            @php
+                $cardNumber = (string) ($user->member_card_number ?? 'FNG-DEMO0000');
+                $safeCardNumber = preg_match('/^FNG-[A-Z0-9]{4,16}$/', $cardNumber)
+                    ? $cardNumber
+                    : 'FNG-DEMO0000';
+            @endphp
+            {!! \SimpleSoftwareIO\QrCode\Facades\QrCode::size(140)->color(247, 244, 235)->generate($safeCardNumber) !!}
         </div>
         <p class="text-muted mt-3 mb-0" style="font-size:.8rem;">
-            {{ $user->member_card_number ?? 'FNG-XXXXXXXX' }}
+            {{ $safeCardNumber }}
         </p>
     </div>
 </div>

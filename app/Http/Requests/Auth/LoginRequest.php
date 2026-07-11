@@ -2,9 +2,11 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\User;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -26,8 +28,27 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+        $credentials = [
+            ...$this->only('email', 'password'),
+            'is_active' => true,
+        ];
+
+        if (! Auth::attempt($credentials, $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
+
+            // Distinguish deactivated accounts (valid password) from bad credentials
+            $user = User::where('email', $this->string('email'))->first();
+
+            if (
+                $user
+                && ! $user->is_active
+                && Hash::check($this->input('password'), $user->password)
+            ) {
+                throw ValidationException::withMessages([
+                    'email' => __('auth.inactive'),
+                ]);
+            }
+
             throw ValidationException::withMessages([
                 'email' => __('auth.failed'),
             ]);

@@ -37,14 +37,17 @@ class AuthController extends Controller
 
     public function register(RegisterRequest $request): RedirectResponse
     {
-        $user = User::create([
-            'name'               => $request->name,
-            'email'              => $request->email,
-            'phone'              => $request->phone,
-            'password'           => $request->password, // hashed via cast
-            'role'               => 'member',
-            'member_card_number' => User::generateCardNumber(),
+        $user = new User;
+        $user->fill([
+            'name'     => $request->name,
+            'email'    => $request->email,
+            'phone'    => $request->phone,
+            'password' => $request->password, // hashed via cast
         ]);
+        // Privileged fields — explicit assignment (not mass-assignable)
+        $user->role               = 'member';
+        $user->member_card_number = User::generateCardNumber();
+        $user->save();
 
         auth()->login($user);
 

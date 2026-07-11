@@ -47,17 +47,19 @@ class MemberController extends Controller
             'is_active' => ['boolean'],
         ]);
 
-        $member->update([
-            'name'      => $data['name'],
-            'email'     => $data['email'],
-            'phone'     => $data['phone'] ?? null,
-            'is_active' => $request->boolean('is_active'),
+        $member->fill([
+            'name'  => $data['name'],
+            'email' => $data['email'],
+            'phone' => $data['phone'] ?? null,
         ]);
+        // Privileged field — explicit assignment (not mass-assignable)
+        $member->is_active = $request->boolean('is_active');
+        $member->save();
 
         return back()->with('success', __('messages.updated'));
     }
 
-    /** Adjust loyalty points balance for a member (atomic). */
+    /** Adjust loyalty points balance for a member (atomic + row-locked). */
     public function adjustPoints(Request $request, User $member): RedirectResponse
     {
         $data = $request->validate([
@@ -67,34 +69,30 @@ class MemberController extends Controller
         ]);
 
         try {
-            DB::beginTransaction();
+            DB::transaction(function () use ($data, $member) {
+                // Pessimistic lock prevents concurrent double-spend / lost updates
+                $locked = User::whereKey($member->id)->lockForUpdate()->firstOrFail();
 
-            $delta = $data['operation'] === 'add' ? $data['points'] : -$data['points'];
+                $delta = $data['operation'] === 'add' ? $data['points'] : -$data['points'];
+                $newBalance = max(0, $locked->points_balance + $delta);
 
-            // Re-read the balance inside the transaction to avoid race conditions
-            $freshBalance = $member->fresh()->points_balance;
-            $newBalance   = max(0, $freshBalance + $delta);
+                // Privileged field — explicit assignment (not mass-assignable)
+                $locked->points_balance = $newBalance;
+                $locked->save();
 
-            // Update balance on the user record
-            $member->update(['points_balance' => $newBalance]);
-
-            // Record the transaction history entry atomically with the balance update
-            LoyaltyPointsHistory::create([
-                'user_id'       => $member->id,
-                'points'        => $delta,
-                'type'          => $data['operation'] === 'add' ? 'earned' : 'redeemed',
-                'description'   => $data['description']
-                                    ?? ($data['operation'] === 'add'
-                                        ? __('messages.adjust_add')
-                                        : __('messages.adjust_deduct')),
-                'balance_after' => $newBalance,
-                'created_by'    => auth()->id(),
-            ]);
-
-            DB::commit();
+                LoyaltyPointsHistory::create([
+                    'user_id'       => $locked->id,
+                    'points'        => $delta,
+                    'type'          => $data['operation'] === 'add' ? 'earned' : 'redeemed',
+                    'description'   => $data['description']
+                                        ?? ($data['operation'] === 'add'
+                                            ? __('messages.adjust_add')
+                                            : __('messages.adjust_deduct')),
+                    'balance_after' => $newBalance,
+                    'created_by'    => auth()->id(),
+                ]);
+            });
         } catch (\Throwable $e) {
-            DB::rollBack();
-
             return back()->with('error', __('messages.error_occurred'));
         }
 
