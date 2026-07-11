@@ -42,6 +42,7 @@
                         <th>{{ __('Name') }}</th>
                         <th>{{ __('Email') }}</th>
                         <th>{{ __('Phone') }}</th>
+                        <th>{{ __('Role') }}</th>
                         <th>{{ __('Points Balance') }}</th>
                         <th>{{ __('Member Card') }}</th>
                         <th>{{ __('Status') }}</th>
@@ -71,12 +72,27 @@
                         <td class="text-muted" style="font-size:.85rem;">{{ $member->email }}</td>
                         <td class="text-muted" style="font-size:.85rem;">{{ $member->phone ?? '—' }}</td>
                         <td>
-                            <span style="font-weight:700;color:var(--fg-blue);font-size:.95rem;">
-                                {{ number_format($member->points_balance) }}
+                            <span class="badge rounded-pill px-3"
+                                  style="font-size:.72rem;background:{{ $member->isStaff() ? 'rgba(201,168,76,.15)' : 'rgba(30,58,138,.1)' }};
+                                         color:{{ $member->isStaff() ? 'var(--fg-gold)' : 'var(--fg-blue)' }};">
+                                {{ __(ucfirst($member->role)) }}
                             </span>
                         </td>
                         <td>
+                            @if($member->isMember())
+                            <span style="font-weight:700;color:var(--fg-blue);font-size:.95rem;">
+                                {{ number_format($member->points_balance) }}
+                            </span>
+                            @else
+                            <span class="text-muted">—</span>
+                            @endif
+                        </td>
+                        <td>
+                            @if($member->isMember())
                             <code style="font-size:.75rem;color:var(--fg-blue);">{{ $member->member_card_number ?? '—' }}</code>
+                            @else
+                            <span class="text-muted">—</span>
+                            @endif
                         </td>
                         <td>
                             @if($member->is_active)
@@ -104,7 +120,7 @@
                         </td>
                     </tr>
                     @empty
-                    <tr><td colspan="8" class="text-center py-5 text-muted">{{ __('No records found') }}</td></tr>
+                    <tr><td colspan="9" class="text-center py-5 text-muted">{{ __('No records found') }}</td></tr>
                     @endforelse
                 </tbody>
             </table>

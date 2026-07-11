@@ -14,9 +14,11 @@ class MemberController extends Controller
 {
     public function index(Request $request): View
     {
-        $query = User::where('role', 'member');
+        // Admins manage members + staff; staff only manage loyalty members
+        $query = auth()->user()->isAdmin()
+            ? User::whereIn('role', ['member', 'staff'])
+            : User::where('role', 'member');
 
-        // Search by name or email
         if ($search = $request->get('search')) {
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
@@ -62,6 +64,11 @@ class MemberController extends Controller
     /** Adjust loyalty points balance for a member (atomic + row-locked). */
     public function adjustPoints(Request $request, User $member): RedirectResponse
     {
+        // Loyalty points apply to club members only
+        if (! $member->isMember()) {
+            abort(404);
+        }
+
         $data = $request->validate([
             'points'      => ['required', 'integer', 'min:1'],
             'operation'   => ['required', 'in:add,deduct'],
