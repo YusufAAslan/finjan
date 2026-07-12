@@ -16,9 +16,9 @@ class AppServiceProvider extends ServiceProvider
         // Use Bootstrap 5 pagination views across the app
         Paginator::useBootstrap();
 
-        // Only users with role=member resolve for {member} route params (blocks admin/staff IDOR)
+        // Members and staff may be managed via {member}; admins never resolve (blocks IDOR)
         Route::bind('member', function (string $value): User {
-            return User::where('role', 'member')->findOrFail($value);
+            return User::whereIn('role', ['member', 'staff'])->findOrFail($value);
         });
     }
 }

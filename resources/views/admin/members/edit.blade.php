@@ -58,7 +58,8 @@
             </div>
         </div>
 
-        {{-- ── Adjust Points ── --}}
+        {{-- ── Adjust Points (loyalty members only) ── --}}
+        @if($member->isMember())
         <div class="card border-0 shadow-sm" style="border-radius:1rem;">
             <div class="card-header bg-white border-0 py-3 px-4">
                 <h6 class="fw-700 mb-0" style="color:var(--fg-blue);">⭐ {{ __('Points') }}</h6>
@@ -131,9 +132,11 @@
                 </form>
             </div>
         </div>
+        @endif
     </div>
 
-    {{-- ── Points History ── --}}
+    {{-- ── Points History (loyalty members only) ── --}}
+    @if($member->isMember())
     <div class="col-lg-5">
         <div class="card border-0 shadow-sm" style="border-radius:1rem;">
             <div class="card-header bg-white border-0 py-3 px-4">
@@ -169,6 +172,7 @@
             </div>
         </div>
     </div>
+    @endif
 
 </div>
 @endsection

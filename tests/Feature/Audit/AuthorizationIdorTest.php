@@ -116,12 +116,12 @@ class AuthorizationIdorTest extends AuditTestCase
         $this->assertSame('victim@test.com', $victim->fresh()->email);
     }
 
-    public function test_admin_member_route_rejects_non_member_user_binding(): void
+    public function test_admin_member_route_rejects_admin_user_binding(): void
     {
         $admin = $this->makeUser(['role' => 'admin']);
         $otherAdmin = $this->makeUser(['role' => 'admin', 'email' => 'otheradmin@test.com']);
 
-        // Scoped binding: non-members must 404
+        // Scoped binding: admins must still 404
         $this->actingAs($admin)
             ->get(route('admin.members.edit', $otherAdmin))
             ->assertNotFound();
@@ -133,6 +133,33 @@ class AuthorizationIdorTest extends AuditTestCase
         ])->assertNotFound();
 
         $this->assertTrue($otherAdmin->fresh()->is_active);
+    }
+
+    public function test_admin_sees_members_and_staff_in_list(): void
+    {
+        $admin = $this->makeUser(['role' => 'admin', 'email' => 'listadmin@test.com']);
+        $staff = $this->makeUser(['role' => 'staff', 'email' => 'liststaff@test.com']);
+        $member = $this->makeUser(['role' => 'member', 'email' => 'listmember@test.com']);
+
+        $html = $this->actingAs($admin)->get(route('admin.members.index'))->assertOk()->getContent();
+
+        $this->assertStringContainsString('liststaff@test.com', $html);
+        $this->assertStringContainsString('listmember@test.com', $html);
+        $this->assertStringNotContainsString('listadmin@test.com', $html);
+
+        $this->actingAs($admin)->get(route('admin.members.edit', $staff))->assertOk();
+    }
+
+    public function test_staff_list_shows_members_only(): void
+    {
+        $viewer = $this->makeUser(['role' => 'staff', 'email' => 'viewer@test.com']);
+        $otherStaff = $this->makeUser(['role' => 'staff', 'email' => 'otherstaff@test.com']);
+        $member = $this->makeUser(['role' => 'member', 'email' => 'onlymember@test.com']);
+
+        $html = $this->actingAs($viewer)->get(route('admin.members.index'))->assertOk()->getContent();
+
+        $this->assertStringContainsString('onlymember@test.com', $html);
+        $this->assertStringNotContainsString('otherstaff@test.com', $html);
     }
 
     public function test_member_profile_update_only_affects_self(): void
