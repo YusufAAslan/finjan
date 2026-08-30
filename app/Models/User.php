@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
@@ -55,5 +56,15 @@ class User extends Authenticatable
     public function loyaltyHistory()
     {
         return $this->hasMany(LoyaltyPointsHistory::class);
+    }
+
+    public function sales(): HasMany
+    {
+        return $this->hasMany(Order::class, 'employee_id');
+    }
+
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class, 'customer_id');
     }
 }

@@ -19,7 +19,7 @@
         <div class="sidebar-header">
             <a href="{{ route('admin.dashboard') }}" class="text-decoration-none">
                 <span class="brand-text">☕ {{ __('Fingan') }}</span>
-                <span class="brand-sub">لوحة الإدارة</span>
+                <span class="brand-sub">{{ __('Admin Panel') }}</span>
             </a>
         </div>
 
@@ -32,6 +32,26 @@
                         <span class="nav-icon">📊</span> {{ __('Dashboard') }}
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a href="{{ route('admin.checkout.index') }}"
+                       class="{{ request()->routeIs('admin.checkout.*') ? 'active' : '' }}">
+                        <span class="nav-icon">🧾</span> {{ __('checkout.navigation') }}
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ route('admin.refunds.index') }}"
+                       class="{{ request()->routeIs('admin.refunds.*') ? 'active' : '' }}">
+                        <span class="nav-icon">↩️</span> {{ __('refunds.navigation') }}
+                    </a>
+                </li>
+                @if(auth()->user()->isAdmin())
+                <li class="nav-item">
+                    <a href="{{ route('admin.reports.index') }}"
+                       class="{{ request()->routeIs('admin.reports.*') ? 'active' : '' }}">
+                        <span class="nav-icon">📈</span> {{ __('reports.navigation') }}
+                    </a>
+                </li>
+                @endif
             </ul>
 
             <span class="nav-section-label">{{ __('Members') }}</span>
@@ -42,6 +62,14 @@
                         <span class="nav-icon">👥</span> {{ __('Members') }}
                     </a>
                 </li>
+                @if(auth()->user()->isAdmin())
+                <li class="nav-item">
+                    <a href="{{ route('admin.staff.index') }}"
+                       class="{{ request()->routeIs('admin.staff.*') ? 'active' : '' }}">
+                        <span class="nav-icon">🧑‍💼</span> {{ __('staff.navigation') }}
+                    </a>
+                </li>
+                @endif
             </ul>
 
             <span class="nav-section-label">{{ __('Menu') }}</span>
@@ -58,7 +86,7 @@
             <ul class="list-unstyled mb-0">
                 <li class="nav-item">
                     <a href="{{ route('home') }}" target="_blank">
-                        <span class="nav-icon">🌐</span> مشاهدة الموقع
+                        <span class="nav-icon">🌐</span> {{ __('View Site') }}
                     </a>
                 </li>
                 <li class="nav-item">
@@ -133,7 +161,7 @@
             <div class="modal-body text-center p-4">
                 <div style="font-size:2.5rem;margin-bottom:.75rem;">🗑️</div>
                 <h6 class="fw-bold mb-2">{{ __('Are you sure?') }}</h6>
-                <p class="text-muted small mb-3">لا يمكن التراجع عن هذه العملية.</p>
+                <p class="text-muted small mb-3">{{ __('This action cannot be undone.') }}</p>
                 <div class="d-flex gap-2 justify-content-center">
                     <button type="button" class="btn btn-sm btn-secondary rounded-pill px-4"
                             data-bs-dismiss="modal">{{ __('Cancel') }}</button>

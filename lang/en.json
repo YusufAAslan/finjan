@@ -72,6 +72,9 @@
     "No records found": "No records found",
     "Are you sure?": "Are you sure?",
     "Yes, Delete": "Yes, Delete",
+    "Admin Panel": "Admin Panel",
+    "View Site": "View Site",
+    "This action cannot be undone.": "This action cannot be undone.",
     "Upload Image": "Upload Image",
     "SYP": "SYP",
     "points": "pts",
@@ -121,5 +124,7 @@
     "auth.throttle": "Too many failed login attempts. For your security, please wait :seconds seconds before trying again.",
     "auth.password": "The current password you entered is incorrect. Please double-check it and try again.",
 
-    "nav.toggle": "Toggle navigation"
+    "nav.toggle": "Toggle navigation",
+
+    "validation.summary_title": "Please fix the following errors:"
 }

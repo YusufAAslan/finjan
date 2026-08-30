@@ -1,8 +1,12 @@
 <?php
 
 use App\Http\Controllers\Admin\DashboardController as AdminDashboard;
+use App\Http\Controllers\Admin\CheckoutController as AdminCheckout;
 use App\Http\Controllers\Admin\MemberController as AdminMember;
 use App\Http\Controllers\Admin\ProductController as AdminProduct;
+use App\Http\Controllers\Admin\StaffController as AdminStaff;
+use App\Http\Controllers\Admin\RefundController as AdminRefund;
+use App\Http\Controllers\Admin\ReportsController as AdminReports;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Member\DashboardController as MemberDashboard;
@@ -38,6 +42,12 @@ Route::middleware(['auth', 'staff'])
      ->group(function () {
 
     Route::get('/', [AdminDashboard::class, 'index'])->name('dashboard');
+    Route::get('/checkout', [AdminCheckout::class, 'index'])->name('checkout.index');
+    Route::post('/checkout', [AdminCheckout::class, 'store'])->name('checkout.store');
+
+    Route::get('/refunds', [AdminRefund::class, 'index'])->name('refunds.index');
+    Route::get('/refunds/{order}', [AdminRefund::class, 'show'])->name('refunds.show');
+    Route::post('/refunds/{order}', [AdminRefund::class, 'store'])->name('refunds.store');
 
     // Members — staff can manage; only admin may delete
     Route::get('/members',              [AdminMember::class, 'index'])->name('members.index');
@@ -57,6 +67,15 @@ Route::middleware(['auth', 'staff'])
          ]);
 
     Route::middleware('admin')->group(function () {
+        Route::get('/reports', [AdminReports::class, 'index'])->name('reports.index');
+        Route::get('/reports/data', [AdminReports::class, 'data'])->name('reports.data');
+        Route::get('/reports/export', [AdminReports::class, 'export'])->name('reports.export');
+        Route::get('/staff', [AdminStaff::class, 'index'])->name('staff.index');
+        Route::get('/staff/create', [AdminStaff::class, 'create'])->name('staff.create');
+        Route::post('/staff', [AdminStaff::class, 'store'])->name('staff.store');
+        Route::get('/staff/{staff}/edit', [AdminStaff::class, 'edit'])->name('staff.edit');
+        Route::put('/staff/{staff}', [AdminStaff::class, 'update'])->name('staff.update');
+        Route::delete('/staff/{staff}', [AdminStaff::class, 'destroy'])->name('staff.destroy');
         Route::delete('/members/{member}', [AdminMember::class, 'destroy'])->name('members.destroy');
         Route::delete('/products/{product}', [AdminProduct::class, 'destroy'])->name('products.destroy');
     });

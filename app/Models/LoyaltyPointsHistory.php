@@ -9,7 +9,7 @@ class LoyaltyPointsHistory extends Model
     protected $table = 'loyalty_points_history';
 
     protected $fillable = [
-        'user_id', 'points', 'type', 'description', 'balance_after', 'created_by',
+        'user_id', 'order_id', 'points', 'type', 'description', 'balance_after', 'created_by',
     ];
 
     // ─── Relationships ────────────────────────────────────────────────────────
@@ -22,5 +22,10 @@ class LoyaltyPointsHistory extends Model
     public function creator()
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function order()
+    {
+        return $this->belongsTo(Order::class);
     }
 }
