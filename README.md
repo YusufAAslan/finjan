@@ -1,4 +1,15 @@
 # ☕ Fingan Coffee Club & Web Platform
+To run it locally :
+The setup, from the repo root:
+
+
+copy .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+npm install
+npm run build
+
+
 
 [![Laravel Version](https://img.shields.io/badge/Laravel-11.x-FF2D20?style=flat-square&logo=laravel)](https://laravel.com)
 [![Bootstrap Version](https://img.shields.io/badge/Bootstrap-5.3-7952B3?style=flat-square&logo=bootstrap)](https://getbootstrap.com)
