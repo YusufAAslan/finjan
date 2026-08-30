@@ -14,10 +14,7 @@ class MemberController extends Controller
 {
     public function index(Request $request): View
     {
-        // Admins manage members + staff; staff only manage loyalty members
-        $query = auth()->user()->isAdmin()
-            ? User::whereIn('role', ['member', 'staff'])
-            : User::where('role', 'member');
+        $query = User::query()->where('role', 'member');
 
         if ($search = $request->get('search')) {
             $query->where(function ($q) use ($search) {

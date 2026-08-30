@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\Order;
 use App\Models\User;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Route;
@@ -16,9 +17,18 @@ class AppServiceProvider extends ServiceProvider
         // Use Bootstrap 5 pagination views across the app
         Paginator::useBootstrap();
 
-        // Members and staff may be managed via {member}; admins never resolve (blocks IDOR)
+        // Loyalty members only — staff are managed separately by admins
         Route::bind('member', function (string $value): User {
-            return User::whereIn('role', ['member', 'staff'])->findOrFail($value);
+            return User::where('role', 'member')->findOrFail($value);
+        });
+
+        Route::bind('staff', function (string $value): User {
+            return User::where('role', 'staff')->findOrFail($value);
+        });
+
+        // Refund routes only resolve completed sales (blocks pending/cancelled IDOR)
+        Route::bind('order', function (string $value): Order {
+            return Order::query()->completedSales()->findOrFail($value);
         });
     }
 }

@@ -135,19 +135,25 @@ class AuthorizationIdorTest extends AuditTestCase
         $this->assertTrue($otherAdmin->fresh()->is_active);
     }
 
-    public function test_admin_sees_members_and_staff_in_list(): void
+    public function test_admin_sees_members_and_staff_on_separate_lists(): void
     {
         $admin = $this->makeUser(['role' => 'admin', 'email' => 'listadmin@test.com']);
         $staff = $this->makeUser(['role' => 'staff', 'email' => 'liststaff@test.com']);
         $member = $this->makeUser(['role' => 'member', 'email' => 'listmember@test.com']);
 
-        $html = $this->actingAs($admin)->get(route('admin.members.index'))->assertOk()->getContent();
+        $membersHtml = $this->actingAs($admin)->get(route('admin.members.index'))->assertOk()->getContent();
 
-        $this->assertStringContainsString('liststaff@test.com', $html);
-        $this->assertStringContainsString('listmember@test.com', $html);
-        $this->assertStringNotContainsString('listadmin@test.com', $html);
+        $this->assertStringContainsString('listmember@test.com', $membersHtml);
+        $this->assertStringNotContainsString('liststaff@test.com', $membersHtml);
+        $this->assertStringNotContainsString('listadmin@test.com', $membersHtml);
 
-        $this->actingAs($admin)->get(route('admin.members.edit', $staff))->assertOk();
+        $staffHtml = $this->actingAs($admin)->get(route('admin.staff.index'))->assertOk()->getContent();
+
+        $this->assertStringContainsString('liststaff@test.com', $staffHtml);
+        $this->assertStringNotContainsString('listmember@test.com', $staffHtml);
+
+        $this->actingAs($admin)->get(route('admin.staff.edit', $staff))->assertOk();
+        $this->actingAs($admin)->get(route('admin.members.edit', $staff))->assertNotFound();
     }
 
     public function test_staff_list_shows_members_only(): void
