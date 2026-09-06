@@ -65,7 +65,7 @@
 
         <div class="text-center mb-4">
             <a href="{{ route('home') }}" style="font-size:2.2rem;font-weight:800;color:var(--fg-cream);text-decoration:none;">
-                ☕ {{ __('Fingan') }}
+                ☕ {{ __('Finjan') }}
             </a>
             <p style="color:rgba(247,244,235,.6);font-size:.85rem;margin-top:.3rem;">{{ __('hero.tagline') }}</p>
         </div>

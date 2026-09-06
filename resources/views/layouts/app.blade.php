@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', __('Fingan')) – {{ __('Fingan') }}</title>
+    <title>@yield('title', __('Finjan')) – {{ __('Finjan') }}</title>
     <meta name="description" content="@yield('meta_description', __('hero.subtitle'))">
 
     {{-- Preconnect for Google Fonts speed --}}
@@ -21,8 +21,8 @@
 <nav class="navbar navbar-expand-lg navbar-fingan sticky-top">
     <div class="container">
         <a class="navbar-brand" href="{{ route('home') }}">
-            <span class="brand-logo-text">☕ {{ __('Fingan') }}</span>
-            <span class="brand-sub">فنجان – قهوة الروح</span>
+            <span class="brand-logo-text">☕ {{ __('Finjan') }}</span>
+            <span class="brand-sub">تفاصيل تصنع الفرق</span>
         </a>
 
         <button class="navbar-toggler border-0" type="button"
@@ -117,7 +117,7 @@
     <div class="container">
         <div class="row gy-4">
             <div class="col-lg-4">
-                <div class="footer-brand">☕ {{ __('Fingan') }}</div>
+                <div class="footer-brand">☕ {{ __('Finjan') }}</div>
                 <div class="footer-tagline">{{ __('hero.tagline') }}</div>
                 <p class="mt-3" style="font-size:.85rem;line-height:1.75;">{{ __('about.text') }}</p>
             </div>
@@ -146,7 +146,7 @@
         </div>
         <hr class="footer-divider">
         <p class="footer-copy">
-            &copy; {{ date('Y') }} {{ __('Fingan') }} &mdash; جميع الحقوق محفوظة
+            &copy; {{ date('Y') }} {{ __('Finjan') }} &mdash; جميع الحقوق محفوظة
         </p>
     </div>
 </footer>
