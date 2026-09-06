@@ -1,4 +1,4 @@
-# ☕ Fingan Coffee Club & Web Platform
+# ☕ Finjan Coffee Club & Web Platform
 To run it locally :
 The setup, from the repo root:
 
@@ -16,7 +16,7 @@ npm run build
 [![jQuery Version](https://img.shields.io/badge/jQuery-3.7-0769AD?style=flat-square&logo=jquery)](https://jquery.com)
 [![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)](LICENSE)
 
-A premium, production-ready, fully responsive marketing website and membership web application designed for **Fingan Coffee House (فنجان)**—an oriental/Arabic coffee brand blending modern coffee experiences with traditional Syrian coffee heritage.
+A premium, production-ready, fully responsive marketing website and membership web application designed for **Finjan Coffee House (فنجان)**—an oriental/Arabic coffee brand blending modern coffee experiences with traditional Syrian coffee heritage.
 
 ---
 
