@@ -10,7 +10,7 @@
         <div>
             <div style="font-size:.75rem;font-weight:600;color:rgba(247,244,235,.5);
                          text-transform:uppercase;letter-spacing:.1em;margin-bottom:.35rem;">
-                {{ __('Fingan') }} &bull; {{ __('Member Card') }}
+                {{ __('Finjan') }} &bull; {{ __('Member Card') }}
             </div>
             <div class="card-number">{{ __('Member Card') }}</div>
             <div class="card-id">{{ $user->member_card_number ?? 'FNG-XXXXXXXX' }}</div>

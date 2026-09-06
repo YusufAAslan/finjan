@@ -236,7 +236,7 @@
         <p class="section-subtitle mx-auto mt-3" style="max-width:480px;">
             {{ app()->getLocale() === 'ar'
                 ? 'ثلاث خطوات بسيطة تفصلك عن عالم مكافآت فنجان'
-                : 'Three simple steps between you and a world of Fingan rewards' }}
+                : 'Three simple steps between you and a world of Finjan rewards' }}
         </p>
     </div>
 
@@ -374,7 +374,7 @@
     @guest
     <div class="text-center mt-5 pt-4">
         <h3 style="font-weight:700;color:var(--fg-blue);">
-            {{ app()->getLocale() === 'ar' ? 'انضم إلى نادي فنجان الآن!' : 'Join Fingan Club Today!' }}
+            {{ app()->getLocale() === 'ar' ? 'انضم إلى نادي فنجان الآن!' : 'Join Finjan Club Today!' }}
         </h3>
         <p class="text-muted mt-2 mb-4" style="font-size:1rem;">
             {{ app()->getLocale() === 'ar'

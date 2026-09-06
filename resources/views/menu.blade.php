@@ -177,7 +177,7 @@
                             </g>
                             <text x="200" y="252" text-anchor="middle" font-size="11"
                                   fill="#C9A84C" font-family="Georgia,serif"
-                                  letter-spacing="3.5" opacity=".9">FINGAN</text>
+                                  letter-spacing="3.5" opacity=".9">FINJAN</text>
                         </svg>
 
                         {{-- ──────────────────────────────────────────────────
@@ -246,7 +246,7 @@
                             <ellipse cx="200" cy="238" rx="28" ry="6" fill="rgba(0,0,0,.28)"/>
                             <text x="200" y="268" text-anchor="middle" font-size="11"
                                   fill="#C9A84C" font-family="Georgia,serif"
-                                  letter-spacing="3.5" opacity=".9">FINGAN</text>
+                                  letter-spacing="3.5" opacity=".9">FINJAN</text>
                         </svg>
 
                         {{-- ──────────────────────────────────────────────────
@@ -311,7 +311,7 @@
                                      fill="url(#ps-{{ $uid }})" opacity=".68"/>
                             <text x="200" y="258" text-anchor="middle" font-size="11"
                                   fill="#C9A84C" font-family="Georgia,serif"
-                                  letter-spacing="3.5" opacity=".9">FINGAN</text>
+                                  letter-spacing="3.5" opacity=".9">FINJAN</text>
                         </svg>
 
                         {{-- ──────────────────────────────────────────────────
@@ -389,7 +389,7 @@
                             </g>
                             <text x="200" y="258" text-anchor="middle" font-size="11"
                                   fill="#C9A84C" font-family="Georgia,serif"
-                                  letter-spacing="3.5" opacity=".9">FINGAN</text>
+                                  letter-spacing="3.5" opacity=".9">FINJAN</text>
                         </svg>
                         @endif
                     @endif
