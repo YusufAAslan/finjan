@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1E3A8A">
+    <title>Finjan</title>
+    <style>
+        :root {
+            --fg-blue: #1E3A8A;
+            --fg-gold: #C9A84C;
+            --fg-cream: #F7F4EB;
+            --fg-dark: #0F1E4A;
+        }
+
+        * { box-sizing: border-box; }
+
+        html, body {
+            margin: 0;
+            min-height: 100%;
+        }
+
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            background: var(--fg-cream);
+            color: var(--fg-dark);
+            font-family: "Segoe UI", Tahoma, system-ui, sans-serif;
+        }
+
+        .card {
+            width: min(28rem, 100%);
+            padding: 2.25rem 1.75rem;
+            border-radius: 1.25rem;
+            background: #fff;
+            box-shadow: 0 8px 40px rgba(30, 58, 138, 0.16);
+            text-align: center;
+        }
+
+        .mark {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 4.25rem;
+            height: 4.25rem;
+            margin-bottom: 1rem;
+            border-radius: 1rem;
+            background: var(--fg-blue);
+            color: var(--fg-cream);
+            font-size: 2rem;
+        }
+
+        .brand {
+            margin: 0 0 1.25rem;
+            color: var(--fg-blue);
+            font-size: 1.65rem;
+            font-weight: 800;
+        }
+
+        h1 {
+            margin: 0 0 0.6rem;
+            font-size: 1.35rem;
+        }
+
+        p {
+            margin: 0 0 1.5rem;
+            line-height: 1.7;
+            color: #3a3a4d;
+        }
+
+        button {
+            appearance: none;
+            border: 0;
+            border-radius: 999px;
+            padding: 0.7rem 1.6rem;
+            background: var(--fg-gold);
+            color: var(--fg-dark);
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        button:focus-visible {
+            outline: 3px solid var(--fg-blue);
+            outline-offset: 3px;
+        }
+    </style>
+</head>
+<body>
+    <main class="card">
+        <div class="mark" aria-hidden="true">☕</div>
+        <p class="brand">Finjan</p>
+        <h1 data-i18n="title">You're offline</h1>
+        <p data-i18n="message">Please check your internet connection and try again.</p>
+        <button type="button" data-i18n="retry" onclick="location.reload()">Try Again</button>
+    </main>
+    <script>
+        (function () {
+            var strings = {
+                en: {
+                    title: "You're offline",
+                    message: "Please check your internet connection and try again.",
+                    retry: "Try Again",
+                    brand: "Finjan"
+                },
+                ar: {
+                    title: "أنت غير متصل بالإنترنت",
+                    message: "يرجى التحقق من اتصالك بالإنترنت والمحاولة مرة أخرى.",
+                    retry: "حاول مرة أخرى",
+                    brand: "فنجان"
+                }
+            };
+
+            var lang = "";
+            try { lang = localStorage.getItem("finjan-lang") || ""; } catch (e) {}
+            if (lang !== "ar" && lang !== "en") {
+                lang = ((navigator.language || "").toLowerCase().indexOf("ar") === 0) ? "ar" : "en";
+            }
+
+            document.documentElement.lang = lang;
+            document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+            document.title = strings[lang].brand;
+
+            var copy = strings[lang];
+            document.querySelectorAll("[data-i18n]").forEach(function (el) {
+                var key = el.getAttribute("data-i18n");
+                if (copy[key]) el.textContent = copy[key];
+            });
+            document.querySelector(".brand").textContent = copy.brand;
+        })();
+    </script>
+</body>
+</html>

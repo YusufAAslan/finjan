@@ -122,3 +122,20 @@ $(function () {
     });
 
 });
+
+// Persist UI language for the static offline page only. Not private data.
+try {
+    const locale = document.documentElement.lang;
+    if (locale === 'ar' || locale === 'en') {
+        localStorage.setItem('finjan-lang', locale);
+    }
+} catch (e) {
+    // Ignore private-mode / storage errors.
+}
+
+// Production builds only — avoids stale Vite HMR caches during local development.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+    });
+}
