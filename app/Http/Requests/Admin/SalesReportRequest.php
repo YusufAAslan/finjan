@@ -32,8 +32,8 @@ class SalesReportRequest extends FormRequest
         return [
             'start_date' => ['required', 'date_format:Y-m-d'],
             'end_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:start_date'],
-            'product_sort' => ['sometimes', Rule::in(['revenue', 'quantity'])],
-            'report' => ['sometimes', Rule::in(['employee', 'products', 'categories', 'payment_methods', 'summary'])],
+            'product_sort' => ['required', Rule::in(['revenue', 'quantity'])],
+            'report' => ['required', Rule::in(['employee', 'products', 'categories', 'payment_methods', 'summary'])],
         ];
     }
 

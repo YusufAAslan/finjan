@@ -330,7 +330,7 @@ final class SalesReportService
             'sqlite' => "strftime('%Y-%m-%d', {$column})",
             'pgsql' => "to_char(({$column} AT TIME ZONE 'UTC') AT TIME ZONE '{$timezone}', 'YYYY-MM-DD')",
             'sqlsrv' => "FORMAT({$column} AT TIME ZONE 'UTC' AT TIME ZONE '{$timezone}', 'yyyy-MM-dd')",
-            default => "DATE(CONVERT_TZ({$column}, '+00:00', '{$timezone}'))",
+            default => "DATE(COALESCE(CONVERT_TZ({$column}, '+00:00', '".now($timezone)->format('P')."'), {$column}))",
         };
     }
 
