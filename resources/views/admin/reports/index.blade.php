@@ -58,6 +58,7 @@
         </div>
 
         <form method="GET" action="{{ route('admin.reports.index') }}" class="row g-3 align-items-end" id="reportFilters">
+            <input type="hidden" name="report" id="filterReport" value="{{ $report }}">
             <div class="col-sm-6 col-lg-3">
                 <label class="form-label" for="startDate">{{ __('reports.filters.start_date') }}</label>
                 <input type="date" class="form-control @error('start_date') is-invalid @enderror"
@@ -90,8 +91,8 @@
             <div class="col-sm-6 col-lg-3">
                 <label class="form-label" for="exportReport">{{ __('reports.export.report') }}</label>
                 <select class="form-select report-select" id="exportReport" name="report">
-                    @foreach(['employee', 'products', 'categories', 'payment_methods', 'summary'] as $report)
-                        <option value="{{ $report }}">{{ __("reports.export.$report") }}</option>
+                    @foreach(['employee', 'products', 'categories', 'payment_methods', 'summary'] as $reportType)
+                        <option value="{{ $reportType }}" @selected($report === $reportType)>{{ __("reports.export.$reportType") }}</option>
                     @endforeach
                 </select>
             </div>
@@ -223,6 +224,7 @@
         start_date: document.getElementById('startDate').value,
         end_date: document.getElementById('endDate').value,
         product_sort: document.getElementById('productSort').value,
+        report: document.getElementById('exportReport').value,
     });
 
     async function loadReport() {
@@ -383,6 +385,10 @@
     }
     document.getElementById('startDate').addEventListener('change', syncDateBounds);
     document.getElementById('endDate').addEventListener('change', syncDateBounds);
+    document.getElementById('exportReport').addEventListener('change', () => {
+        document.getElementById('filterReport').value = document.getElementById('exportReport').value;
+        history.replaceState(null, '', `${window.location.pathname}?${query()}`);
+    });
     document.getElementById('reportRefresh').addEventListener('click', loadReport);
     document.getElementById('reportRetry').addEventListener('click', loadReport);
     window.addEventListener('resize', () => chartData.length && drawChart());
@@ -393,12 +399,14 @@
         form.elements.start_date.value = document.getElementById('startDate').value;
         form.elements.end_date.value = document.getElementById('endDate').value;
         form.elements.product_sort.value = document.getElementById('productSort').value;
+        form.elements.report.value = document.getElementById('exportReport').value;
+        document.getElementById('filterReport').value = form.elements.report.value;
         const button = document.getElementById('exportButton');
         const label = button.querySelector('.export-label');
         const error = document.getElementById('exportError');
         button.disabled = true; label.textContent = labels.generating; error.classList.add('d-none');
         try {
-            const response = await fetch(`${form.action}?${new URLSearchParams(new FormData(form))}`, {
+            const response = await fetch(`${form.action}?${query()}`, {
                 headers: { 'Accept': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' },
             });
             if (!response.ok) throw new Error('export');

@@ -21,6 +21,7 @@ class ReportsController extends Controller
             'startDate' => $validated['start_date'],
             'endDate' => $validated['end_date'],
             'productSort' => $validated['product_sort'],
+            'report' => $validated['report'],
         ]);
     }
 

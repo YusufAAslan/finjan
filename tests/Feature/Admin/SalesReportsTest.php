@@ -41,6 +41,30 @@ class SalesReportsTest extends AuditTestCase
         $this->actingAs($admin)->get(route('admin.reports.export', $dates + ['report' => 'employee']))->assertOk();
     }
 
+    public function test_selected_report_type_is_preserved_instead_of_falling_back_to_employee(): void
+    {
+        $admin = $this->makeUser(['role' => 'admin']);
+        $dates = ['start_date' => '2026-08-01', 'end_date' => '2026-08-30'];
+
+        $this->actingAs($admin)
+            ->get(route('admin.reports.index', $dates + ['report' => 'products']))
+            ->assertOk()
+            ->assertSee('value="products" selected', false)
+            ->assertDontSee('value="employee" selected', false);
+
+        $this->actingAs($admin)
+            ->get(route('admin.reports.index', $dates + ['report' => 'categories']))
+            ->assertOk()
+            ->assertSee('value="categories" selected', false);
+
+        $this->actingAs($admin)
+            ->withSession(['locale' => 'ar'])
+            ->get(route('admin.reports.index', $dates + ['report' => 'products']))
+            ->assertOk()
+            ->assertSee('value="products" selected', false)
+            ->assertSee('أفضل المنتجات', false);
+    }
+
     public function test_date_range_validation_rejects_invalid_reversed_and_excessive_ranges(): void
     {
         $admin = $this->makeUser(['role' => 'admin']);
