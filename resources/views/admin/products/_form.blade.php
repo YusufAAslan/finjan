@@ -87,6 +87,12 @@
                        class="form-control @error('image') is-invalid @enderror"
                        accept="image/*">
                 @error('image') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                @if(isset($product) && $product->image)
+                    <div class="form-check mt-2">
+                        <input class="form-check-input" type="checkbox" name="remove_image" id="remove_image" value="1">
+                        <label class="form-check-label" for="remove_image">{{ __('Remove image') }}</label>
+                    </div>
+                @endif
             </div>
         </div>
 

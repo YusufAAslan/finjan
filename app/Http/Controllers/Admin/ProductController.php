@@ -65,18 +65,16 @@ class ProductController extends Controller
     public function update(Request $request, Product $product): RedirectResponse
     {
         $data = $this->validateProduct($request, $product->id);
-        $product->update($data);
 
-        if ($request->hasFile('image')) {
-            // Remove the previous image from disk before writing the replacement
+        if ($request->hasFile('image') || $request->boolean('remove_image')) {
             if ($product->image) {
                 Storage::disk('public')->delete($product->image);
             }
 
-            $file = $request->file('image');
-            $path = $file->storeAs('products', $file->hashName(), 'public');
-            $product->update(['image' => $path]);
+            $data['image'] = $request->file('image')?->store('products', 'public');
         }
+
+        $product->update($data);
 
         return redirect()->route('admin.products.index')
                          ->with('success', __('messages.updated'));
@@ -113,6 +111,7 @@ class ProductController extends Controller
 
         $validated['is_featured'] = $request->boolean('is_featured');
         $validated['is_active']   = $request->boolean('is_active');
+        unset($validated['image']);
 
         return $validated;
     }
