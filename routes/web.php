@@ -44,6 +44,8 @@ Route::middleware(['auth', 'staff'])
     Route::get('/', [AdminDashboard::class, 'index'])->name('dashboard');
     Route::get('/checkout', [AdminCheckout::class, 'index'])->name('checkout.index');
     Route::post('/checkout', [AdminCheckout::class, 'store'])->name('checkout.store');
+    Route::post('/checkout/scan', [AdminCheckout::class, 'scan'])
+         ->middleware('throttle:30,1')->name('checkout.scan');
 
     Route::get('/refunds', [AdminRefund::class, 'index'])->name('refunds.index');
     Route::get('/refunds/{order}', [AdminRefund::class, 'show'])->name('refunds.show');
@@ -89,6 +91,7 @@ Route::middleware(['auth', 'member'])
 
     Route::get('/',        [MemberDashboard::class, 'index'])->name('dashboard');
     Route::get('/points',  [MemberDashboard::class, 'points'])->name('points');
+    Route::get('/qr',      [MemberDashboard::class, 'qr'])->middleware('throttle:30,1')->name('qr');
 
     Route::get('/profile',          [MemberProfile::class, 'edit'])->name('profile');
     Route::put('/profile',          [MemberProfile::class, 'update'])->name('profile.update');

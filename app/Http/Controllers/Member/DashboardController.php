@@ -4,7 +4,10 @@ namespace App\Http\Controllers\Member;
 
 use App\Http\Controllers\Controller;
 use App\Models\Reward;
+use App\Sales\MemberQrToken;
+use Illuminate\Http\Response;
 use Illuminate\View\View;
+use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class DashboardController extends Controller
 {
@@ -17,6 +20,17 @@ class DashboardController extends Controller
                          ->get();
 
         return view('member.dashboard', compact('user', 'history', 'rewards'));
+    }
+
+    public function qr(MemberQrToken $tokens): Response
+    {
+        $svg = QrCode::size(240)->margin(1)->color(15, 30, 74)
+            ->generate($tokens->issue(auth()->user()));
+
+        return response((string) $svg, 200, [
+            'Content-Type' => 'image/svg+xml',
+            'Cache-Control' => 'no-store, private',
+        ]);
     }
 
     public function points(): View
