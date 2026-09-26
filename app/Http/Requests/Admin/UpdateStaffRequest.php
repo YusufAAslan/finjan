@@ -22,7 +22,7 @@ class UpdateStaffRequest extends FormRequest
             'name' => ['required', 'string', 'max:255', 'regex:/^[\pL\s\d]+$/u'],
             'email' => ['required', 'email', 'max:255', "unique:users,email,{$staff->id}"],
             'phone' => ['nullable', 'string', 'regex:/^([0-9\s\-\+\(\)]*)$/', 'min:10', 'max:20'],
-            'password' => ['nullable', 'confirmed', Password::min(8)],
+            'password' => ['nullable', 'confirmed', Password::defaults()],
             'is_active' => ['boolean'],
         ];
     }

@@ -9,10 +9,13 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-            CategorySeeder::class,
-            ProductSeeder::class,
-            UserSeeder::class,
+            MenuCatalogSeeder::class,
             RewardSeeder::class,
         ]);
+
+        // Demo admin/staff/member accounts — never on production.
+        if (! app()->environment('production')) {
+            $this->call(UserSeeder::class);
+        }
     }
 }

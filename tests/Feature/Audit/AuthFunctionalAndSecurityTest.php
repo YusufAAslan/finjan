@@ -89,7 +89,7 @@ class AuthFunctionalAndSecurityTest extends AuditTestCase
             ->assertRedirect(route('member.dashboard'));
     }
 
-    public function test_inactive_user_cannot_login_with_explicit_message(): void
+    public function test_inactive_user_cannot_login(): void
     {
         $this->makeUser([
             'email'     => 'inactive@test.com',
@@ -106,12 +106,40 @@ class AuthFunctionalAndSecurityTest extends AuditTestCase
         $response->assertSessionHasErrors('email');
         $this->assertGuest();
 
+        // Same generic failure as bad credentials — no account enumeration
         $errors = session('errors')->get('email');
         $this->assertTrue(
+            collect($errors)->contains(fn ($m) => str_contains(strtolower($m), 'incorrect')
+                || str_contains(strtolower($m), 'credential')
+                || str_contains($m, 'بيانات')
+                || str_contains($m, 'غير صحيحة')),
+            'Expected generic auth failure, got: '.json_encode($errors)
+        );
+        $this->assertFalse(
             collect($errors)->contains(fn ($m) => str_contains(strtolower($m), 'deactivat')
                 || str_contains($m, 'تعطيل')),
-            'Expected inactive-account error, got: '.json_encode($errors)
+            'Inactive login must not reveal deactivation status'
         );
+    }
+
+    public function test_deactivated_user_session_is_terminated(): void
+    {
+        $user = $this->makeUser([
+            'email'    => 'active-then-not@test.com',
+            'password' => 'password123',
+            'role'     => 'member',
+        ]);
+
+        $this->actingAs($user);
+
+        $user->is_active = false;
+        $user->save();
+
+        $this->get(route('member.dashboard'))
+            ->assertRedirect(route('login'))
+            ->assertSessionHasErrors('email');
+
+        $this->assertGuest();
     }
 
     public function test_bad_credentials_do_not_authenticate(): void

@@ -11,6 +11,12 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
+        abort_if(
+            app()->environment('production'),
+            403,
+            'Demo user accounts cannot be seeded in production. Use: php artisan finjan:create-admin'
+        );
+
         // ── Admin account ──────────────────────────────────────────────────────
         $admin = User::firstOrNew(['email' => 'admin@fingan.com']);
         $admin->fill([

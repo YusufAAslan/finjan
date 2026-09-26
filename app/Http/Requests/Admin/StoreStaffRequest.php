@@ -18,7 +18,7 @@ class StoreStaffRequest extends FormRequest
             'name' => ['required', 'string', 'max:255', 'regex:/^[\pL\s\d]+$/u'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'phone' => ['nullable', 'string', 'regex:/^([0-9\s\-\+\(\)]*)$/', 'min:10', 'max:20'],
-            'password' => ['required', 'confirmed', Password::min(8)],
+            'password' => ['required', 'confirmed', Password::defaults()],
             'is_active' => ['boolean'],
         ];
     }
