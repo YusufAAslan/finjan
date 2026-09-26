@@ -6,6 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', __('Finjan')) – {{ __('Finjan') }}</title>
     <meta name="description" content="@yield('meta_description', __('hero.subtitle'))">
+    <x-pwa-head />
 
     {{-- Preconnect for Google Fonts speed --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,12 +26,17 @@
             <span class="brand-sub">تفاصيل تصنع الفرق</span>
         </a>
 
-        <button class="navbar-toggler border-0" type="button"
-                data-bs-toggle="collapse" data-bs-target="#mainNav"
-                aria-controls="mainNav" aria-expanded="false"
-                aria-label="{{ __('nav.toggle') }}">
-            <span style="color:var(--fg-cream);font-size:1.4rem;">&#9776;</span>
-        </button>
+        <div class="d-flex align-items-center gap-2 d-lg-none">
+            <button type="button" class="pwa-only btn btn-sm btn-gold rounded-pill px-3 pwa-install-btn" data-pwa-install-action>
+                <x-pwa-icon /> {{ __('pwa.install_short') }}
+            </button>
+            <button class="navbar-toggler border-0" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#mainNav"
+                    aria-controls="mainNav" aria-expanded="false"
+                    aria-label="{{ __('nav.toggle') }}">
+                <span style="color:var(--fg-cream);font-size:1.4rem;">&#9776;</span>
+            </button>
+        </div>
 
         <div class="collapse navbar-collapse" id="mainNav">
             <ul class="navbar-nav mx-auto gap-1">
@@ -49,6 +55,10 @@
             </ul>
 
             <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
+                <button type="button" class="pwa-only d-none d-lg-inline-flex btn btn-sm btn-outline-gold rounded-pill px-3 pwa-install-btn" data-pwa-install-action>
+                    <x-pwa-icon /> {{ __('pwa.install') }}
+                </button>
+
                 {{-- Language Switcher --}}
                 <a href="?lang={{ app()->getLocale() === 'ar' ? 'en' : 'ar' }}"
                    class="btn btn-sm btn-outline-light rounded-pill px-3"
@@ -134,6 +144,9 @@
                 <ul class="list-unstyled">
                     <li class="mb-2"><a href="{{ route('register') }}">{{ __('Register') }}</a></li>
                     <li class="mb-2"><a href="{{ route('login') }}">{{ __('Login') }}</a></li>
+                    <li class="mb-2 pwa-only">
+                        <a href="#" data-pwa-install-action>{{ __('pwa.install') }}</a>
+                    </li>
                 </ul>
             </div>
             <div class="col-lg-3">
@@ -150,6 +163,8 @@
         </p>
     </div>
 </footer>
+
+<x-pwa-install />
 
 @stack('scripts')
 </body>

@@ -1724,3 +1724,128 @@ html[dir="rtl"] .story-section .section-title::after {
   font-size: 1.05rem;
   max-width: 540px;
 }
+
+// ─── PWA install ──────────────────────────────────────────────────────────────
+// Triggers stay hidden until the browser can install (or iOS instructions apply).
+html:not(.pwa-can-install) .pwa-only,
+html.pwa-installed .pwa-only {
+  display: none !important;
+}
+
+.btn-outline-gold {
+  background: transparent;
+  color: var(--fg-gold-light);
+  border: 2px solid var(--fg-gold);
+  font-weight: 700;
+  border-radius: 50px;
+  transition: all var(--fg-transition);
+
+  &:hover, &:focus {
+    background: var(--fg-gold);
+    border-color: var(--fg-gold);
+    color: var(--fg-dark);
+  }
+}
+
+.pwa-install-btn {
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  white-space: nowrap;
+
+  &.btn-gold { display: inline-flex; padding-block: 0.35rem; }
+}
+
+.pwa-banner {
+  position: fixed;
+  inset-inline: 0.75rem;
+  bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  z-index: 1045;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  background: var(--fg-dark);
+  color: var(--fg-cream);
+  border: 1px solid rgba(201, 168, 76, 0.35);
+  border-radius: var(--fg-radius-lg);
+  box-shadow: 0 12px 40px rgba(15, 30, 74, 0.35);
+  transform: translateY(calc(100% + 2rem));
+  opacity: 0;
+  transition: transform 0.35s ease, opacity 0.35s ease;
+
+  &.is-visible { transform: translateY(0); opacity: 1; }
+
+  .pwa-banner-icon {
+    flex-shrink: 0;
+    border-radius: 12px;
+  }
+
+  .pwa-banner-text {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    line-height: 1.35;
+
+    strong { font-size: 0.92rem; }
+    span { font-size: 0.76rem; color: rgba(247, 244, 235, 0.75); }
+  }
+
+  .btn-gold { flex-shrink: 0; padding-block: 0.4rem; }
+
+  .pwa-banner-close {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(247, 244, 235, 0.1);
+    color: var(--fg-cream);
+    font-size: 1.1rem;
+    line-height: 1;
+  }
+}
+
+body.has-pwa-banner { padding-bottom: 6.5rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pwa-banner { transition: none; }
+}
+
+.pwa-ios-modal {
+  border-radius: var(--fg-radius-lg);
+
+  .modal-header { gap: 0.75rem; }
+  .modal-title { color: var(--fg-blue); }
+  .btn-close { margin: 0; margin-inline-start: auto; }
+}
+
+.pwa-ios-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.85rem;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 600;
+  }
+
+  .pwa-ios-step-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--fg-cream);
+    color: var(--fg-blue);
+    font-weight: 800;
+  }
+}
