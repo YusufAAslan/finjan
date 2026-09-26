@@ -17,7 +17,7 @@ class RegisterRequest extends FormRequest
             'email'    => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             // Mandatory — digits, spaces, hyphens, plus sign, and parentheses only
             'phone'    => ['required', 'string', 'regex:/^([0-9\s\-\+\(\)]+)$/', 'min:10', 'max:20'],
-            'password' => ['required', 'confirmed', Password::min(8)],
+            'password' => ['required', 'confirmed', Password::defaults()],
         ];
     }
 

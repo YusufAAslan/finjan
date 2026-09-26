@@ -37,7 +37,7 @@ class ProfileController extends Controller
     {
         $request->validate([
             'current_password' => ['required'],
-            'password'         => ['required', 'confirmed', Password::min(8)],
+            'password'         => ['required', 'confirmed', Password::defaults()],
         ]);
 
         if (! Hash::check($request->current_password, auth()->user()->password)) {

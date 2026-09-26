@@ -6,7 +6,9 @@ use App\Models\Order;
 use App\Models\User;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -14,8 +16,17 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        // Use Bootstrap 5 pagination views across the app
         Paginator::useBootstrap();
+
+        Password::defaults(function () {
+            return $this->app->isProduction()
+                ? Password::min(8)->mixedCase()->numbers()
+                : Password::min(8);
+        });
+
+        if ($this->app->isProduction()) {
+            URL::forceScheme('https');
+        }
 
         // Loyalty members only — staff are managed separately by admins
         Route::bind('member', function (string $value): User {

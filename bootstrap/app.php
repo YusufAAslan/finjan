@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\IsAdmin;
 use App\Http\Middleware\IsMember;
 use App\Http\Middleware\IsStaff;
@@ -15,10 +16,14 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Apply locale detection to every web request
-        $middleware->web(append: [SetLocale::class]);
+        // Hostinger (and most shared hosts) terminate TLS in front of PHP.
+        $middleware->trustProxies(at: '*');
 
-        // Named middleware aliases for use in routes
+        $middleware->web(append: [
+            SetLocale::class,
+            EnsureUserIsActive::class,
+        ]);
+
         $middleware->alias([
             'admin'  => IsAdmin::class,
             'staff'  => IsStaff::class,
