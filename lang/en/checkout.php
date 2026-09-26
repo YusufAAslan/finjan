@@ -25,6 +25,13 @@ return [
     'processing' => 'Processing Payment…',
     'receipt' => 'Sale Completed',
     'order_number' => 'Order #:number',
+    'scan' => [
+        'label' => 'Scan member QR',
+        'placeholder' => 'Point the scanner at the customer code…',
+        'camera' => 'Camera',
+        'selected' => ':name selected — :points points',
+        'invalid' => 'Invalid or expired code. Ask the customer to refresh the app.',
+    ],
     'messages' => [
         'completed' => 'Cash payment confirmed and the sale was completed.',
     ],

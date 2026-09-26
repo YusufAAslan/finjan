@@ -101,6 +101,18 @@
 
                     <div class="checkout-fields">
                         <div>
+                            <label class="form-label" for="memberScan">{{ __('checkout.scan.label') }}</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="memberScan" inputmode="numeric"
+                                       autocomplete="off" placeholder="{{ __('checkout.scan.placeholder') }}">
+                                <button type="button" class="btn btn-outline-brand d-none" id="memberScanCamera">
+                                    📷 {{ __('checkout.scan.camera') }}
+                                </button>
+                            </div>
+                            <video id="memberScanVideo" class="d-none w-100 mt-2 rounded" playsinline muted></video>
+                            <div id="memberScanStatus" class="small mt-1" role="status" aria-live="polite"></div>
+                        </div>
+                        <div>
                             <label class="form-label" for="customerId">{{ __('checkout.customer') }}</label>
                             <select class="form-select" name="customer_id" id="customerId">
                                 <option value="">{{ __('checkout.walk_in') }}</option>
@@ -237,6 +249,77 @@
     });
 
     render();
+
+    const scanInput = document.getElementById('memberScan');
+    const scanStatus = document.getElementById('memberScanStatus');
+    const customerSelect = document.getElementById('customerId');
+
+    async function lookupMember(token) {
+        scanInput.value = '';
+        const response = await fetch(@json(route('admin.checkout.scan')), {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+            },
+            body: JSON.stringify({ token }),
+        }).catch(() => null);
+        const data = response ? await response.json().catch(() => ({})) : {};
+
+        if (response?.ok) {
+            customerSelect.value = String(data.id);
+        }
+        const selected = response?.ok && customerSelect.value === String(data.id);
+        scanStatus.className = `small mt-1 fw-semibold ${selected ? 'text-success' : 'text-danger'}`;
+        scanStatus.textContent = selected
+            ? @json(__('checkout.scan.selected')).replace(':name', data.name).replace(':points', data.points_balance)
+            : (data.message || @json(__('checkout.scan.invalid')));
+    }
+
+    // Keyboard-wedge scanners type the code then press Enter; never submit the sale here.
+    scanInput.addEventListener('keydown', event => {
+        if (event.key !== 'Enter') return;
+        event.preventDefault();
+        if (scanInput.value.trim()) lookupMember(scanInput.value.trim());
+    });
+
+    const cameraButton = document.getElementById('memberScanCamera');
+    const video = document.getElementById('memberScanVideo');
+    if ('BarcodeDetector' in window && navigator.mediaDevices) {
+        cameraButton.classList.remove('d-none');
+        cameraButton.addEventListener('click', async () => {
+            cameraButton.disabled = true;
+            let stream;
+            const stop = () => {
+                stream?.getTracks().forEach(track => track.stop());
+                video.classList.add('d-none');
+                cameraButton.disabled = false;
+            };
+            try {
+                const detector = new BarcodeDetector({ formats: ['qr_code'] });
+                stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+                video.srcObject = stream;
+                video.classList.remove('d-none');
+                await video.play();
+                const deadline = Date.now() + 30000;
+                const tick = async () => {
+                    const [code] = await detector.detect(video).catch(() => []);
+                    if (code) {
+                        stop();
+                        lookupMember(code.rawValue);
+                    } else if (Date.now() < deadline) {
+                        setTimeout(tick, 250);
+                    } else {
+                        stop();
+                    }
+                };
+                tick();
+            } catch (error) {
+                stop();
+            }
+        });
+    }
 })();
 </script>
 @endpush

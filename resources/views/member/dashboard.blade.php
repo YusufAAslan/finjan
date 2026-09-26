@@ -47,28 +47,34 @@
     </div>
 </div>
 
-{{-- ── QR Code placeholder ───────────────────────────────────────────────── --}}
+{{-- ── Checkout QR ───────────────────────────────────────────────────────── --}}
 <div class="card border-0 shadow-sm mb-4" style="border-radius:1rem;">
     <div class="card-body p-4 text-center">
-        <p class="fw-700 mb-3" style="color:var(--fg-blue);">
-            {{ app()->getLocale() === 'ar' ? 'رمز الاستجابة السريع' : 'QR Code' }}
-        </p>
-        <div style="display:inline-flex;align-items:center;justify-content:center;
-                     background:var(--fg-blue);padding:1rem;border-radius:1rem;">
-            {{-- SVG must be unescaped; payload is restricted to FNG card format only --}}
-            @php
-                $cardNumber = (string) ($user->member_card_number ?? 'FNG-DEMO0000');
-                $safeCardNumber = preg_match('/^FNG-[A-Z0-9]{4,16}$/', $cardNumber)
-                    ? $cardNumber
-                    : 'FNG-DEMO0000';
-            @endphp
-            {!! \SimpleSoftwareIO\QrCode\Facades\QrCode::size(140)->color(247, 244, 235)->generate($safeCardNumber) !!}
+        <p class="fw-700 mb-1" style="color:var(--fg-blue);">{{ __('loyalty.qr.title') }}</p>
+        <p class="text-muted mb-3" style="font-size:.8rem;">{{ __('loyalty.qr.hint') }}</p>
+        <div style="display:inline-flex;background:#fff;padding:.75rem;border-radius:1rem;
+                     border:2px solid var(--fg-cream-dark);">
+            <img src="{{ route('member.qr') }}" id="memberQr" width="220" height="220"
+                 alt="{{ __('loyalty.qr.title') }}">
         </div>
-        <p class="text-muted mt-3 mb-0" style="font-size:.8rem;">
-            {{ $safeCardNumber }}
+        <p class="text-muted mt-3 mb-0" style="font-size:.75rem;">
+            {{ $user->member_card_number }} &bull; {{ __('loyalty.qr.refresh') }}
         </p>
     </div>
 </div>
+
+@push('scripts')
+<script>
+(() => {
+    const qr = document.getElementById('memberQr');
+    const refresh = () => { qr.src = @json(route('member.qr')) + '?t=' + Date.now(); };
+    setInterval(refresh, 120000);
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') refresh();
+    });
+})();
+</script>
+@endpush
 
 {{-- ── Available Rewards ────────────────────────────────────────────────── --}}
 @if($rewards->count())

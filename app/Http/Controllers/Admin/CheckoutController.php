@@ -7,8 +7,11 @@ use App\Http\Requests\Admin\CheckoutRequest;
 use App\Models\Product;
 use App\Models\User;
 use App\Sales\CheckoutService;
+use App\Sales\MemberQrToken;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
 class CheckoutController extends Controller
 {
@@ -26,6 +29,23 @@ class CheckoutController extends Controller
                 ->where('is_active', true)
                 ->orderBy('name')
                 ->get(['id', 'name', 'member_card_number']),
+        ]);
+    }
+
+    public function scan(Request $request, MemberQrToken $tokens): JsonResponse
+    {
+        $member = $tokens->resolve((string) $request->validate([
+            'token' => ['required', 'string', 'max:64'],
+        ])['token']);
+
+        if (! $member) {
+            return response()->json(['message' => __('checkout.scan.invalid')], 422);
+        }
+
+        return response()->json([
+            'id' => $member->id,
+            'name' => $member->name,
+            'points_balance' => $member->points_balance,
         ]);
     }
 
