@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', __('Dashboard')) – {{ __('Finjan') }}</title>
+    <x-pwa-head />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     @vite(['resources/scss/app.scss', 'resources/js/app.js'])
@@ -19,12 +20,15 @@
         <span style="font-size:1.3rem;font-weight:800;color:var(--fg-cream);">☕ {{ __('Finjan') }}</span>
     </a>
     <div class="d-flex align-items-center gap-3">
+        <button type="button" class="pwa-only btn btn-sm btn-gold rounded-pill px-3 pwa-install-btn" data-pwa-install-action>
+            <x-pwa-icon /> <span class="d-none d-sm-inline">{{ __('pwa.install') }}</span><span class="d-sm-none">{{ __('pwa.install_short') }}</span>
+        </button>
         <a href="?lang={{ app()->getLocale() === 'ar' ? 'en' : 'ar' }}"
            class="btn btn-sm btn-outline-light rounded-pill px-3"
            style="border-color:rgba(247,244,235,.35);font-size:.8rem;">
            {{ app()->getLocale() === 'ar' ? 'EN' : 'ع' }}
         </a>
-        <span style="color:rgba(247,244,235,.7);font-size:.85rem;">
+        <span class="d-none d-md-inline" style="color:rgba(247,244,235,.7);font-size:.85rem;">
             مرحباً، {{ auth()->user()->name }}
         </span>
         <form method="POST" action="{{ route('logout') }}" class="d-inline">
@@ -109,6 +113,8 @@
 </div>
 
 <div class="pb-5"></div>
+
+<x-pwa-install />
 
 @stack('scripts')
 </body>

@@ -5,6 +5,7 @@
 
 import * as bootstrap from 'bootstrap';
 import $ from 'jquery';
+import { initPwaInstall } from './pwa-install';
 
 // Make jQuery available globally (for inline scripts and Blade templates)
 window.$ = window.jQuery = $;
@@ -132,6 +133,8 @@ try {
 } catch (e) {
     // Ignore private-mode / storage errors.
 }
+
+initPwaInstall();
 
 // Production builds only — avoids stale Vite HMR caches during local development.
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

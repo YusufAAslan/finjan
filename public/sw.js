@@ -1,8 +1,10 @@
 /* Finjan PWA service worker.
- * Increment CACHE_NAME (finjan-pwa-v1 → v2) after changing static PWA assets.
+ * Increment CACHE_NAME (finjan-pwa-v2 → v3) after changing precached PWA assets.
  * Production requires HTTPS. localhost is a valid secure context for development.
+ *
+ * HTML pages are never cached: they may contain CSRF tokens or member data.
  */
-const CACHE_NAME = 'finjan-pwa-v1';
+const CACHE_NAME = 'finjan-pwa-v2';
 
 const PRECACHE_URLS = [
     '/offline.html',
@@ -18,9 +20,6 @@ const PRIVATE_PREFIXES = [
     '/login',
     '/register',
     '/logout',
-    '/checkout',
-    '/payment',
-    '/payments',
     '/api',
 ];
 
@@ -30,7 +29,7 @@ function isPrivatePath(pathname) {
     ));
 }
 
-function isCacheableStaticAsset(url) {
+function isSameOriginStatic(url) {
     if (url.origin !== self.location.origin) {
         return false;
     }
@@ -39,9 +38,12 @@ function isCacheableStaticAsset(url) {
         return false;
     }
 
-    return url.pathname.startsWith('/icons/')
-        || url.pathname.startsWith('/build/')
-        || /\.(?:css|js|woff2?|ttf|otf|png|svg|ico|webp)$/.test(url.pathname);
+    return /\.(?:css|js|woff2?|ttf|otf|png|jpe?g|svg|ico|webp|avif)$/.test(url.pathname);
+}
+
+// Vite build files are content-hashed and icons are versioned via CACHE_NAME.
+function isImmutableAsset(url) {
+    return url.pathname.startsWith('/build/') || url.pathname.startsWith('/icons/');
 }
 
 self.addEventListener('install', (event) => {
@@ -63,6 +65,15 @@ self.addEventListener('activate', (event) => {
     })());
 });
 
+async function putInCache(request, response) {
+    if (response.ok && response.type === 'basic') {
+        const cache = await caches.open(CACHE_NAME);
+        await cache.put(request, response.clone());
+    }
+
+    return response;
+}
+
 async function networkFirstNavigation(request) {
     try {
         return await fetch(request);
@@ -72,20 +83,29 @@ async function networkFirstNavigation(request) {
     }
 }
 
-async function cacheFirstStatic(request) {
+async function cacheFirst(request) {
     const cached = await caches.match(request);
     if (cached) {
         return cached;
     }
 
-    const response = await fetch(request);
+    return putInCache(request, await fetch(request));
+}
 
-    if (response.ok && response.type === 'basic') {
-        const cache = await caches.open(CACHE_NAME);
-        cache.put(request, response.clone());
+async function staleWhileRevalidate(event) {
+    const { request } = event;
+    const cached = await caches.match(request);
+
+    const refresh = fetch(request)
+        .then((response) => putInCache(request, response))
+        .catch(() => cached || Response.error());
+
+    if (cached) {
+        event.waitUntil(refresh.catch(() => {}));
+        return cached;
     }
 
-    return response;
+    return refresh;
 }
 
 self.addEventListener('fetch', (event) => {
@@ -106,7 +126,9 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    if (isCacheableStaticAsset(url)) {
-        event.respondWith(cacheFirstStatic(request));
+    if (!isSameOriginStatic(url)) {
+        return;
     }
+
+    event.respondWith(isImmutableAsset(url) ? cacheFirst(request) : staleWhileRevalidate(event));
 });

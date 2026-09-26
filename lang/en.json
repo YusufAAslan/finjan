@@ -127,5 +127,18 @@
 
     "nav.toggle": "Toggle navigation",
 
+    "pwa.install": "Get the app",
+    "pwa.install_short": "App",
+    "pwa.install_now": "Install",
+    "pwa.banner_title": "Finjan on your phone",
+    "pwa.banner_text": "Menu and your points in one tap — free, no app store needed.",
+    "pwa.dismiss": "Not now",
+    "pwa.close": "Close",
+    "pwa.ios_title": "Add Finjan to your Home Screen",
+    "pwa.ios_step1": "Tap the Share button in your browser",
+    "pwa.ios_step2": "Choose “Add to Home Screen”",
+    "pwa.ios_step3": "Tap “Add” — the app is ready!",
+    "pwa.got_it": "Got it",
+
     "validation.summary_title": "Please fix the following errors:"
 }
