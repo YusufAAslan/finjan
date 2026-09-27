@@ -94,6 +94,15 @@ $(function () {
         reader.readAsDataURL(file);
     });
 
+    // ── Show / hide password (x-password-input) ───────────────────────────────
+    $(document).on('click', '[data-password-toggle]', function () {
+        const input = this.previousElementSibling;
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        this.setAttribute('aria-pressed', String(show));
+        this.setAttribute('aria-label', show ? this.dataset.labelHide : this.dataset.labelShow);
+    });
+
     // ── Admin points adjustment form – live balance preview ───────────────────
     $(document).on('input', '#pointsInput', function () {
         const op      = $('input[name="operation"]:checked').val();

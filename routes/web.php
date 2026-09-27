@@ -8,6 +8,8 @@ use App\Http\Controllers\Admin\StaffController as AdminStaff;
 use App\Http\Controllers\Admin\RefundController as AdminRefund;
 use App\Http\Controllers\Admin\ReportsController as AdminReports;
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Auth\EmailVerificationController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Member\DashboardController as MemberDashboard;
 use App\Http\Controllers\Member\ProfileController as MemberProfile;
@@ -28,10 +30,23 @@ Route::middleware('guest')->group(function () {
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register',[AuthController::class, 'register'])
          ->middleware('throttle:5,1');
+
+    Route::get('/forgot-password',        [PasswordResetController::class, 'create'])->name('password.request');
+    Route::post('/forgot-password',       [PasswordResetController::class, 'store'])
+         ->middleware('throttle:5,1')->name('password.email');
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'edit'])->name('password.reset');
+    Route::post('/reset-password',        [PasswordResetController::class, 'update'])
+         ->middleware('throttle:5,1')->name('password.update');
 });
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    Route::get('/email/verify', [EmailVerificationController::class, 'notice'])->name('verification.notice');
+    Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
+         ->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
+    Route::post('/email/verification-notification', [EmailVerificationController::class, 'send'])
+         ->middleware('throttle:6,1')->name('verification.send');
 });
 
 // ─── Admin / Staff Routes ─────────────────────────────────────────────────────
@@ -84,7 +99,7 @@ Route::middleware(['auth', 'staff'])
 });
 
 // ─── Member Routes ────────────────────────────────────────────────────────────
-Route::middleware(['auth', 'member'])
+Route::middleware(['auth', 'member', 'verified'])
      ->prefix('member')
      ->name('member.')
      ->group(function () {
