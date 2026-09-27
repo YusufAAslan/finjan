@@ -7,7 +7,9 @@ use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class ProductController extends Controller
@@ -42,15 +44,9 @@ class ProductController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $data = $this->validateProduct($request);
+        $data['image'] = $this->storeImage($request->file('image'));
 
-        $product = Product::create($data);
-
-        if ($request->hasFile('image')) {
-            // storeAs with hashName() gives an explicit, collision-safe hashed filename
-            $file = $request->file('image');
-            $path = $file->storeAs('products', $file->hashName(), 'public');
-            $product->update(['image' => $path]);
-        }
+        Product::create($data);
 
         return redirect()->route('admin.products.index')
                          ->with('success', __('messages.created'));
@@ -71,7 +67,7 @@ class ProductController extends Controller
                 Storage::disk('public')->delete($product->image);
             }
 
-            $data['image'] = $request->file('image')?->store('products', 'public');
+            $data['image'] = $this->storeImage($request->file('image'));
         }
 
         $product->update($data);
@@ -91,6 +87,37 @@ class ProductController extends Controller
 
         return redirect()->route('admin.products.index')
                          ->with('success', __('messages.deleted'));
+    }
+
+    /** Stores the upload as a WebP ≤ 800px wide; falls back to the original when GD can't convert it. */
+    private function storeImage(?UploadedFile $file): ?string
+    {
+        if (! $file) {
+            return null;
+        }
+
+        $img = function_exists('imagewebp') ? @imagecreatefromstring($file->get()) : false;
+        if (! $img) {
+            return $file->store('products', 'public');
+        }
+
+        $orientation = function_exists('exif_read_data') ? (@exif_read_data($file->path())['Orientation'] ?? 1) : 1;
+        if ($angle = [3 => 180, 6 => 270, 8 => 90][$orientation] ?? 0) {
+            $img = imagerotate($img, $angle, 0);
+        }
+
+        imagepalettetotruecolor($img);
+        if (imagesx($img) > 800) {
+            $img = imagescale($img, 800);
+        }
+        imagesavealpha($img, true);
+
+        ob_start();
+        imagewebp($img, null, 80);
+        $path = 'products/'.Str::random(40).'.webp';
+        Storage::disk('public')->put($path, ob_get_clean());
+
+        return $path;
     }
 
     /** Centralised validation rules for create/update. */

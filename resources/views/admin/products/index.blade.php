@@ -63,7 +63,7 @@
                     @forelse($products as $product)
                     <tr>
                         <td>
-                            <img src="{{ $product->image_url }}" alt="{{ $product->name }}"
+                            <img src="{{ $product->image_url }}" alt="{{ $product->name }}" loading="lazy"
                                  style="width:44px;height:44px;object-fit:cover;border-radius:8px;">
                         </td>
                         <td>
