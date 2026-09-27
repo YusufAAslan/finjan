@@ -29,6 +29,7 @@ abstract class AuditTestCase extends TestCase
         $user->role = $attrs['role'] ?? 'member';
         $user->is_active = $attrs['is_active'] ?? true;
         $user->points_balance = $attrs['points_balance'] ?? 0;
+        $user->email_verified_at = array_key_exists('email_verified_at', $attrs) ? $attrs['email_verified_at'] : now();
         $user->member_card_number = array_key_exists('member_card_number', $attrs)
             ? $attrs['member_card_number']
             : (($attrs['role'] ?? 'member') === 'member' ? User::generateCardNumber() : null);

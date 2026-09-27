@@ -18,7 +18,7 @@ class AuthFunctionalAndSecurityTest extends AuditTestCase
             'password_confirmation' => 'password123',
         ]);
 
-        $response->assertRedirect(route('member.dashboard'));
+        $response->assertRedirect(route('verification.notice'));
         $this->assertAuthenticated();
 
         $user = User::where('email', 'newmember@example.com')->first();
@@ -199,13 +199,15 @@ class AuthFunctionalAndSecurityTest extends AuditTestCase
             'points_balance'        => 99999,
             'is_active'             => 0,
             'member_card_number'    => 'FNG-HACKED01',
-        ])->assertRedirect(route('member.dashboard'));
+            'email_verified_at'     => now()->toDateTimeString(),
+        ])->assertRedirect(route('verification.notice'));
 
         $user = User::where('email', 'hacker@example.com')->first();
         $this->assertSame('member', $user->role);
         $this->assertSame(0, (int) $user->points_balance);
         $this->assertTrue($user->is_active);
         $this->assertNotSame('FNG-HACKED01', $user->member_card_number);
+        $this->assertNull($user->email_verified_at);
     }
 
     public function test_weak_password_rejected_on_register(): void

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Models\User;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -49,10 +50,10 @@ class AuthController extends Controller
         $user->member_card_number = User::generateCardNumber();
         $user->save();
 
+        event(new Registered($user));
         auth()->login($user);
 
-        return redirect()->route('member.dashboard')
-                         ->with('success', __('messages.welcome_member'));
+        return redirect()->route('verification.notice');
     }
 
     // ─── Logout ───────────────────────────────────────────────────────────────
