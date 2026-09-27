@@ -159,7 +159,7 @@
         </div>
         <hr class="footer-divider">
         <p class="footer-copy">
-            &copy; {{ date('Y') }} {{ __('Finjan') }} &mdash; جميع الحقوق محفوظة
+            &copy; {{ date('Y') }} {{ __('Finjan') }} &mdash; {{ __('All rights reserved.') }}
         </p>
     </div>
 </footer>
