@@ -17,7 +17,7 @@
 <nav class="navbar-fingan sticky-top d-flex align-items-center justify-content-between px-4"
      style="height:60px;padding:0;">
     <a href="{{ route('home') }}" class="text-decoration-none d-flex align-items-center gap-2">
-        <span style="font-size:1.3rem;font-weight:800;color:var(--fg-cream);">☕ {{ __('Finjan') }}</span>
+        <span style="font-size:1.3rem;font-weight:800;color:var(--fg-cream);"><x-brand-mark />{{ __('Finjan') }}</span>
     </a>
     <div class="d-flex align-items-center gap-3">
         <button type="button" class="pwa-only btn btn-sm btn-gold rounded-pill px-3 pwa-install-btn" data-pwa-install-action>

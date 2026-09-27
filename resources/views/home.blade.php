@@ -15,8 +15,10 @@
     <div id="heroCarousel"
          class="carousel slide h-100"
          data-bs-ride="carousel"
-         data-bs-interval="5500"
-         data-bs-touch="true">
+         data-bs-interval="7000"
+         data-bs-pause="false"
+         data-bs-touch="true"
+         style="--hero-interval: 7000ms;">
 
         {{-- ── Dot Indicators ─────────────────────────────────────── --}}
         <div class="carousel-indicators hero-indicators">
@@ -36,11 +38,10 @@
                  Scene: glass pot, scattered cardamom pods, warm glow
             ══════════════════════════════════════════════════════ --}}
             <div class="carousel-item active hero-slide">
-                <div class="hero-slide-bg"
-                     style="background-image:url('https://images.unsplash.com/photo-1578374173705-969cbe6f2d6b?w=1920&q=80&auto=format&fit=crop');"
-                     role="img"
-                     aria-label="{{ app()->getLocale() === 'ar' ? 'قهوة عربية سورية تقليدية مع كاردمون' : 'Traditional Syrian Arabic coffee with cardamom pods' }}">
-                </div>
+                <x-hero-image priority
+                    src="https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=1920&q=80&auto=format&fit=crop"
+                    mobile="https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=828&h=1472&q=75&auto=format&fit=crop"
+                    :alt="app()->getLocale() === 'ar' ? 'تحضير القهوة المختصة في مقهى فنجان' : 'Specialty coffee being brewed at Finjan'" />
                 <div class="hero-slide-overlay"></div>
                 <div class="container h-100">
                     <div class="row h-100 align-items-center">
@@ -94,11 +95,10 @@
                  Scene: espresso shot pulling into a Fingan-branded cup
             ══════════════════════════════════════════════════════ --}}
             <div class="carousel-item hero-slide">
-                <div class="hero-slide-bg"
-                     style="background-image:url('https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1920&q=80&auto=format&fit=crop');"
-                     role="img"
-                     aria-label="{{ app()->getLocale() === 'ar' ? 'ماكينة إسبريسو عصرية تسحب شوطاً مثالياً' : 'Modern espresso machine pulling a perfect shot' }}">
-                </div>
+                <x-hero-image
+                    src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1920&q=80&auto=format&fit=crop"
+                    mobile="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=828&h=1472&q=75&auto=format&fit=crop"
+                    :alt="app()->getLocale() === 'ar' ? 'ماكينة إسبريسو عصرية تسحب شوطاً مثالياً' : 'Modern espresso machine pulling a perfect shot'" />
                 <div class="hero-slide-overlay hero-slide-overlay--mid"></div>
                 <div class="container h-100">
                     <div class="row h-100 align-items-center">
@@ -130,11 +130,10 @@
                  Scene: Maamoul & assorted sweets served with coffee
             ══════════════════════════════════════════════════════ --}}
             <div class="carousel-item hero-slide">
-                <div class="hero-slide-bg"
-                     style="background-image:url('https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=1920&q=80&auto=format&fit=crop');"
-                     role="img"
-                     aria-label="{{ app()->getLocale() === 'ar' ? 'حلويات سورية تقليدية مع فنجان قهوة' : 'Traditional Syrian sweets served with coffee' }}">
-                </div>
+                <x-hero-image mirror-rtl
+                    :src="asset('images/hero/sweets.webp')"
+                    :mobile="asset('images/hero/sweets-m.webp')"
+                    :alt="app()->getLocale() === 'ar' ? 'حلويات سورية تقليدية مع فنجان قهوة' : 'Traditional Syrian sweets served with coffee'" />
                 <div class="hero-slide-overlay hero-slide-overlay--warm"></div>
                 <div class="container h-100">
                     <div class="row h-100 align-items-center">

@@ -221,16 +221,21 @@ h1, h2, h3, h4, h5, h6 { font-weight: 700; }
 .hero-slide-bg {
   position: absolute;
   inset: 0;
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
   z-index: 0;
-  // Subtle Ken-Burns scale on active slide
-  transform: scale(1.04);
-  transition: transform 6s ease-out;
+  overflow: hidden;
+  // Ken-Burns: slow settle over the full slide interval
+  transform: scale(1.08);
+  transition: transform var(--hero-interval, 7s) cubic-bezier(0.25, 0.46, 0.45, 0.94);
 
   .carousel-item.active & {
     transform: scale(1);
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 }
 
@@ -382,6 +387,14 @@ h1, h2, h3, h4, h5, h6 { font-weight: 700; }
   }
 }
 
+// RTL: text sits on the right, so the dark side of the overlay (and mirror-safe images) flip with it
+html[dir="rtl"] {
+  .hero-slide-overlay,
+  .hero-slide-bg--mirror-rtl img {
+    transform: scaleX(-1);
+  }
+}
+
 // RTL: flip arrow icons so prev → right, next → left
 html[dir="rtl"] {
   .hero-nav-btn .hero-nav-icon {
@@ -400,6 +413,8 @@ html[dir="rtl"] {
   margin: 0;
 
   button {
+    position: relative;
+    overflow: hidden;
     width: 28px;
     height: 4px;
     border-radius: 2px;
@@ -408,15 +423,36 @@ html[dir="rtl"] {
     transition: background 0.35s ease, width 0.35s ease;
     opacity: 1;
 
+    // Autoplay progress: gold fill runs for exactly one slide interval
     &.active {
-      width: 48px;
-      background: var(--fg-gold);
+      width: 56px;
+
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: var(--fg-gold);
+        transform-origin: left;
+        animation: heroProgress var(--hero-interval, 7s) linear forwards;
+
+        html[dir="rtl"] & { transform-origin: right; }
+      }
     }
 
     &:hover:not(.active) {
       background: rgba(201, 168, 76, 0.55);
     }
   }
+}
+
+@keyframes heroProgress {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-slide-bg { transform: none; transition: none; }
+  .hero-indicators button.active::after { animation: none; }
 }
 
 // ── Outline Cream Button (used in hero carousel CTAs) ────────────────────────
@@ -1372,6 +1408,45 @@ html[dir="rtl"] {
   }
 }
 
+// ─── Brand logo ───────────────────────────────────────────────────────────────
+.brand-mark {
+  height: 1.3em;
+  width: auto;
+  vertical-align: -0.22em;
+  margin-inline-end: 0.35em;
+}
+
+// Name is set in the site font over the emblem's empty band (69%–81% of its height)
+.brand-emblem {
+  position: relative;
+  container-type: inline-size;
+  width: 160px;
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  span {
+    position: absolute;
+    inset-inline: 0;
+    top: 75%;
+    transform: translateY(-50%);
+    text-align: center;
+    font-size: 12cqw;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--fg-dark);
+
+    html[lang="en"] & {
+      font-size: 9cqw;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+  }
+}
+
 // ─── Auth Card ────────────────────────────────────────────────────────────────
 .auth-card {
   background: #fff;
@@ -1473,7 +1548,7 @@ html[dir="rtl"] {
   color: rgba(247,244,235,.65);
   padding: 3rem 0 1.5rem;
 
-  .footer-brand { font-size: 1.8rem; font-weight: 800; color: var(--fg-cream); }
+  .brand-emblem { width: 132px; }
   .footer-tagline { font-size: 0.85rem; color: rgba(247,244,235,.45); margin-top: 0.3rem; }
 
   h6 { color: var(--fg-gold); font-weight: 700; font-size: 0.85rem; text-transform: uppercase;

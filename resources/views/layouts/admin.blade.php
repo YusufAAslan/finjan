@@ -18,7 +18,7 @@
     <aside class="admin-sidebar" id="adminSidebar">
         <div class="sidebar-header">
             <a href="{{ route('admin.dashboard') }}" class="text-decoration-none">
-                <span class="brand-text">☕ {{ __('Finjan') }}</span>
+                <span class="brand-text"><x-brand-mark />{{ __('Finjan') }}</span>
                 <span class="brand-sub">{{ __('Admin Panel') }}</span>
             </a>
         </div>
