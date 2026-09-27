@@ -3,7 +3,7 @@
 <div class="auth-shell">
     <div class="w-100" style="max-width:440px;">
         <div class="text-center mb-4">
-            <a href="{{ route('home') }}" class="auth-brand">☕ {{ __('Finjan') }}</a>
+            <a href="{{ route('home') }}" class="auth-brand"><x-brand-mark />{{ __('Finjan') }}</a>
             <p class="auth-tagline">{{ __('hero.tagline') }}</p>
         </div>
 

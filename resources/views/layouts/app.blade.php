@@ -22,7 +22,7 @@
 <nav class="navbar navbar-expand-lg navbar-fingan sticky-top">
     <div class="container">
         <a class="navbar-brand" href="{{ route('home') }}">
-            <span class="brand-logo-text">☕ {{ __('Finjan') }}</span>
+            <span class="brand-logo-text"><x-brand-mark />{{ __('Finjan') }}</span>
             <span class="brand-sub">تفاصيل تصنع الفرق</span>
         </a>
 
@@ -127,7 +127,7 @@
     <div class="container">
         <div class="row gy-4">
             <div class="col-lg-4">
-                <div class="footer-brand">☕ {{ __('Finjan') }}</div>
+                <x-brand-emblem class="mb-3" />
                 <div class="footer-tagline">{{ __('hero.tagline') }}</div>
                 <p class="mt-3" style="font-size:.85rem;line-height:1.75;">{{ __('about.text') }}</p>
             </div>

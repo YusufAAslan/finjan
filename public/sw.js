@@ -4,7 +4,7 @@
  *
  * HTML pages are never cached: they may contain CSRF tokens or member data.
  */
-const CACHE_NAME = 'finjan-pwa-v2';
+const CACHE_NAME = 'finjan-pwa-v3';
 
 const PRECACHE_URLS = [
     '/offline.html',
