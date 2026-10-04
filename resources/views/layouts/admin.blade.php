@@ -86,6 +86,14 @@
                         <span class="nav-icon">▣</span> {{ __('qr.navigation') }}
                     </a>
                 </li>
+                @if(auth()->user()->isAdmin())
+                <li class="nav-item">
+                    <a href="{{ route('admin.bot.index') }}"
+                       class="{{ request()->routeIs('admin.bot.*') ? 'active' : '' }}">
+                        <span class="nav-icon">💬</span> {{ __('bot.admin.title') }}
+                    </a>
+                </li>
+                @endif
             </ul>
 
             <span class="nav-section-label">{{ __('Settings') }}</span>

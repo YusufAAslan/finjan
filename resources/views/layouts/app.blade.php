@@ -164,6 +164,7 @@
     </div>
 </footer>
 
+<x-chat-widget />
 <x-pwa-install />
 
 @stack('scripts')

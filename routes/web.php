@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\BotKnowledgeController as AdminBot;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboard;
 use App\Http\Controllers\Admin\CheckoutController as AdminCheckout;
 use App\Http\Controllers\Admin\MemberController as AdminMember;
@@ -11,6 +12,7 @@ use App\Http\Controllers\Admin\MenuQrController as AdminMenuQr;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\ChatController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Member\DashboardController as MemberDashboard;
 use App\Http\Controllers\Member\ProfileController as MemberProfile;
@@ -22,6 +24,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/',          [HomeController::class, 'index'])->name('home');
 Route::get('/menu',      [MenuController::class, 'index'])->name('menu');
 Route::get('/membership',[MembershipController::class, 'index'])->name('membership');
+Route::post('/chat', ChatController::class)->middleware('throttle:20,1')->name('chat');
 
 // ─── Auth Routes ──────────────────────────────────────────────────────────────
 Route::middleware('guest')->group(function () {
@@ -99,6 +102,12 @@ Route::middleware(['auth', 'staff'])
         Route::delete('/staff/{staff}', [AdminStaff::class, 'destroy'])->name('staff.destroy');
         Route::delete('/members/{member}', [AdminMember::class, 'destroy'])->name('members.destroy');
         Route::delete('/products/{product}', [AdminProduct::class, 'destroy'])->name('products.destroy');
+
+        Route::get('/bot', [AdminBot::class, 'index'])->name('bot.index');
+        Route::post('/bot/keywords', [AdminBot::class, 'storeKeyword'])->name('bot.keywords.store');
+        Route::delete('/bot/keywords/{keyword}', [AdminBot::class, 'destroyKeyword'])->name('bot.keywords.destroy');
+        Route::post('/bot/aliases', [AdminBot::class, 'storeAlias'])->name('bot.aliases.store');
+        Route::delete('/bot/aliases/{alias}', [AdminBot::class, 'destroyAlias'])->name('bot.aliases.destroy');
     });
 });
 
