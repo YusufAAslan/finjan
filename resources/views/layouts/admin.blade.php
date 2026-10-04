@@ -80,6 +80,12 @@
                         <span class="nav-icon">☕</span> {{ __('Products') }}
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a href="{{ route('admin.menu-qr') }}"
+                       class="{{ request()->routeIs('admin.menu-qr*') ? 'active' : '' }}">
+                        <span class="nav-icon">▣</span> {{ __('qr.navigation') }}
+                    </a>
+                </li>
             </ul>
 
             <span class="nav-section-label">{{ __('Settings') }}</span>

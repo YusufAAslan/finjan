@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\ProductController as AdminProduct;
 use App\Http\Controllers\Admin\StaffController as AdminStaff;
 use App\Http\Controllers\Admin\RefundController as AdminRefund;
 use App\Http\Controllers\Admin\ReportsController as AdminReports;
+use App\Http\Controllers\Admin\MenuQrController as AdminMenuQr;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\PasswordResetController;
@@ -73,6 +74,9 @@ Route::middleware(['auth', 'staff'])
     Route::post('/members/{member}/points', [AdminMember::class, 'adjustPoints'])->name('members.points');
 
     // Products — staff can create/update; destroy is admin-only (below)
+    Route::get('/menu-qr', [AdminMenuQr::class, 'show'])->name('menu-qr');
+    Route::get('/menu-qr.svg', [AdminMenuQr::class, 'download'])->name('menu-qr.download');
+
     Route::resource('products', AdminProduct::class)
          ->except(['show', 'destroy'])
          ->names([
