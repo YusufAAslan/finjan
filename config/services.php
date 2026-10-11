@@ -35,4 +35,13 @@ return [
         ],
     ],
 
+    // Subject must be a mailto: or https: URL. The private key is server-only.
+    'webpush' => [
+        'vapid' => [
+            'subject' => env('WEBPUSH_VAPID_SUBJECT'),
+            'public_key' => env('WEBPUSH_VAPID_PUBLIC_KEY'),
+            'private_key' => env('WEBPUSH_VAPID_PRIVATE_KEY'),
+        ],
+    ],
+
 ];
