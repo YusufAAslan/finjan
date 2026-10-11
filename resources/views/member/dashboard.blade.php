@@ -76,6 +76,8 @@
 </script>
 @endpush
 
+<x-push-optin />
+
 {{-- ── Available Rewards ────────────────────────────────────────────────── --}}
 @if($rewards->count())
 <div class="card border-0 shadow-sm mb-4" style="border-radius:1rem;">
