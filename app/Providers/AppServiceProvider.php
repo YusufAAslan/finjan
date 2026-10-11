@@ -4,15 +4,34 @@ namespace App\Providers;
 
 use App\Models\Order;
 use App\Models\User;
+use GuzzleHttp\Client as GuzzleClient;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Minishlink\WebPush\WebPush;
 
 class AppServiceProvider extends ServiceProvider
 {
-    public function register(): void {}
+    public function register(): void
+    {
+        // Resolved only by the queued push job; requires all three VAPID values (see PushNotifier).
+        $this->app->bind(WebPush::class, function (): WebPush {
+            $vapid = config('services.webpush.vapid');
+
+            return new WebPush(
+                ['VAPID' => [
+                    'subject' => $vapid['subject'],
+                    'publicKey' => $vapid['public_key'],
+                    'privateKey' => $vapid['private_key'],
+                ]],
+                ['TTL' => config('services.webpush.ttl'), 'urgency' => 'normal'],
+                // Stays well inside the worker's --timeout=30; redirects off so a push service can't bounce the request elsewhere.
+                new GuzzleClient(['timeout' => 10, 'connect_timeout' => 5, 'allow_redirects' => false]),
+            );
+        });
+    }
 
     public function boot(): void
     {

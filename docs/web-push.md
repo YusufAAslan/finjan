@@ -3,8 +3,8 @@
 Standard Web Push (RFC 8030 / 8291 / 8292) with VAPID, using `minishlink/web-push`.
 No Firebase. Recipients: active members only.
 
-> Status (Phase 5): library, configuration, subscription storage, member endpoints,
-> opt-in UI and service-worker push/click handlers. No sending yet.
+> Status (Phase 6): library, configuration, subscription storage, member endpoints,
+> opt-in UI, service-worker handlers and the queued sender. No automatic events call it yet.
 > Queue processing is described in
 > [`queue-and-scheduler.md`](queue-and-scheduler.md).
 
@@ -124,3 +124,34 @@ are pruned when the push service rejects them, and the member can turn notificat
    `{"title":"Test","url":"/member/points"}` shows a notification; clicking opens `/member/points`.
    A payload `url` on another domain opens `/member` instead.
 8. Offline page and cached assets still work (no regression).
+
+## Sending
+
+```php
+app(App\Push\PushNotifier::class)->notifyMember($member, new App\Push\PushMessage(
+    title: __('...', locale: $locale), body: '...', url: '/member/points', tag: 'points-123', lang: $locale,
+));
+```
+
+- `PushNotifier::notifyMember()` returns `0` and queues nothing unless all three VAPID values are set
+  and the user is an active member. Otherwise it queues one `App\Push\SendPushNotification` job
+  **per subscription**, so a retry never repeats a delivery that already succeeded. Called inside a
+  DB transaction, jobs are queued only after commit (`after_commit`).
+- The job (tries 3, backoff 10 s; worker settings in `queue-and-scheduler.md`):
+
+| Push service answer | Action |
+|---|---|
+| 2xx | `last_used_at` updated |
+| 404 / 410 | Subscription deleted (expired / unsubscribed) |
+| 429, 5xx, network error | Exception → retried, then `failed_jobs` |
+| Other 4xx (400, 403, 413) | Logged, not retried, row kept (a bad VAPID config must not wipe all rows) |
+| Endpoint not https or host not in `services.webpush.allowed_hosts` | Deleted without sending |
+
+- Skipped silently when the subscription is gone or the owner is no longer an active member.
+- HTTP client: Guzzle, 10 s timeout, 5 s connect timeout, redirects disabled. TTL 24 h, urgency normal.
+- Logs and exception messages contain only subscription id, push-service host and status, never the
+  endpoint, keys or payload.
+- Allowed hosts (exact or subdomain): `fcm.googleapis.com` (Chrome, Android, Samsung, Opera),
+  `push.services.mozilla.com` (Firefox), `notify.windows.com` (Edge), `push.apple.com` (Safari/iOS).
+- Production needs `QUEUE_CONNECTION=database` and the scheduler Cron before events call this;
+  with `sync` the delivery would run inside the web request.
