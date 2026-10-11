@@ -43,12 +43,13 @@
 
 | Layer | Technology |
 |---|---|
-| Backend | PHP 8.3, Laravel 13.8 |
+| Backend | PHP 8.4, Laravel 13 |
 | Database | MySQL (production); SQLite in-memory (tests) |
 | Frontend | Blade, Bootstrap 5, jQuery, SCSS |
 | Build | Vite 8 (`resources/scss/app.scss`, `resources/js/app.js`) |
 | Excel | `phpoffice/phpspreadsheet` ^5.9 |
 | QR codes | `simplesoftwareio/simple-qrcode` ^4.2 |
+| Web Push | `minishlink/web-push` ^11.0 (VAPID; see [`web-push.md`](web-push.md)) |
 
 ### What the codebase does **not** use (verified absent)
 
@@ -892,6 +893,7 @@ Single `app.scss` imports Bootstrap 5 and contains:
 
 - [`docs/sales-testing.md`](sales-testing.md) — development seeder, test accounts, expected report totals
 - [`docs/queue-and-scheduler.md`](queue-and-scheduler.md) — Cron-driven queue worker, invariants, production rollout
+- [`docs/web-push.md`](web-push.md) — VAPID configuration, key handling, `push_subscriptions` data model
 
 ---
 
