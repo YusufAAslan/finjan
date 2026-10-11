@@ -55,7 +55,7 @@
 - Repository classes
 - Action / Command handler classes
 - Domain events/listeners (except Laravel’s `Lockout` event in login)
-- Queued jobs (`app/Jobs` does not exist)
+- Queued jobs (`app/Jobs` does not exist; the scheduled worker is ready — see [`queue-and-scheduler.md`](queue-and-scheduler.md))
 - Laravel Policies or `Gate::` authorization
 - API routes / Sanctum (web-only)
 
@@ -891,6 +891,7 @@ Single `app.scss` imports Bootstrap 5 and contains:
 ## Related Documentation
 
 - [`docs/sales-testing.md`](sales-testing.md) — development seeder, test accounts, expected report totals
+- [`docs/queue-and-scheduler.md`](queue-and-scheduler.md) — Cron-driven queue worker, invariants, production rollout
 
 ---
 

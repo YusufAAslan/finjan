@@ -31,17 +31,21 @@ return [
 
     'connections' => [
 
+        // after_commit: jobs dispatched inside DB::transaction() are only queued
+        // once the outermost transaction commits, and dropped on rollback.
         'sync' => [
             'driver' => 'sync',
+            'after_commit' => true,
         ],
 
+        // retry_after must stay above the scheduled worker's --timeout (routes/console.php).
         'database' => [
             'driver' => 'database',
             'connection' => env('DB_QUEUE_CONNECTION'),
             'table' => env('DB_QUEUE_TABLE', 'jobs'),
             'queue' => env('DB_QUEUE', 'default'),
             'retry_after' => (int) env('DB_QUEUE_RETRY_AFTER', 90),
-            'after_commit' => false,
+            'after_commit' => true,
         ],
 
         'beanstalkd' => [
