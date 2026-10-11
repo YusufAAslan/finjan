@@ -13,7 +13,7 @@ class PushSubscription extends Model
      * endpoint_hash is always derived from endpoint.
      */
     protected $fillable = [
-        'endpoint', 'public_key', 'auth_token', 'content_encoding', 'user_agent',
+        'endpoint', 'public_key', 'auth_token', 'content_encoding', 'locale', 'user_agent',
     ];
 
     protected $hidden = ['public_key', 'auth_token'];

@@ -14,6 +14,24 @@ return [
         'denied' => 'Notifications are blocked in your browser settings. Allow them there to turn them on.',
         'unsupported' => 'This browser does not support notifications. On iPhone, add Finjan to your Home Screen first.',
     ],
+    'events' => [
+        'earned' => [
+            'title' => 'You earned :points points',
+            'body' => 'Order #:number. Your balance is now :balance points.',
+        ],
+        'added' => [
+            'title' => ':points points added to your account',
+            'body' => 'Your balance is now :balance points.',
+        ],
+        'deducted' => [
+            'title' => ':points points deducted from your account',
+            'body' => 'Your balance is now :balance points.',
+        ],
+        'reversed' => [
+            'title' => ':points points reversed',
+            'body' => 'Order #:number was refunded. Your balance is now :balance points.',
+        ],
+    ],
     'subscribed' => 'Notifications turned on.',
     'error' => 'We could not update your notification settings. Please try again.',
 ];

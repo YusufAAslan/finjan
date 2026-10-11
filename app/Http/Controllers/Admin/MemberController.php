@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\LoyaltyPointsHistory;
 use App\Models\User;
+use App\Push\LoyaltyPushNotifications;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -59,7 +60,7 @@ class MemberController extends Controller
     }
 
     /** Adjust loyalty points balance for a member (atomic + row-locked). */
-    public function adjustPoints(Request $request, User $member): RedirectResponse
+    public function adjustPoints(Request $request, User $member, LoyaltyPushNotifications $push): RedirectResponse
     {
         // Loyalty points apply to club members only
         if (! $member->isMember()) {
@@ -73,7 +74,7 @@ class MemberController extends Controller
         ]);
 
         try {
-            DB::transaction(function () use ($data, $member) {
+            DB::transaction(function () use ($data, $member, $push) {
                 // Pessimistic lock prevents concurrent double-spend / lost updates
                 $locked = User::whereKey($member->id)->lockForUpdate()->firstOrFail();
 
@@ -84,7 +85,7 @@ class MemberController extends Controller
                 $locked->points_balance = $newBalance;
                 $locked->save();
 
-                LoyaltyPointsHistory::create([
+                $entry = LoyaltyPointsHistory::create([
                     'user_id'       => $locked->id,
                     'points'        => $delta,
                     'type'          => $data['operation'] === 'add' ? 'earned' : 'redeemed',
@@ -95,6 +96,8 @@ class MemberController extends Controller
                     'balance_after' => $newBalance,
                     'created_by'    => auth()->id(),
                 ]);
+
+                $push->pointsAdjusted($entry);
             });
         } catch (\Throwable $e) {
             return back()->with('error', __('messages.error_occurred'));
