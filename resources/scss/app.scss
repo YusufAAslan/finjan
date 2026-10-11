@@ -1968,7 +1968,9 @@ html.pwa-installed .pwa-only {
   }
 }
 
-body.has-pwa-banner { padding-bottom: 6.5rem; }
+@include media-breakpoint-down(lg) {
+  body.has-pwa-banner { padding-bottom: 6.5rem; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .pwa-banner { transition: none; }
