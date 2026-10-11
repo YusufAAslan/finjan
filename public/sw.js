@@ -160,7 +160,9 @@ self.addEventListener('push', (event) => {
     event.waitUntil(self.registration.showNotification(title, {
         body: typeof data.body === 'string' ? data.body : '',
         icon: '/icons/icon-192.png',
-        badge: '/icons/favicon-32.png',
+        // Android draws the badge from its alpha channel only: it must be a white shape on transparency.
+        badge: '/icons/badge-96.png',
+        image: '/images/brand/push-banner.jpg',
         tag: typeof data.tag === 'string' ? data.tag : undefined,
         lang: data.lang === 'ar' || data.lang === 'en' ? data.lang : undefined,
         dir: data.dir === 'rtl' || data.dir === 'ltr' ? data.dir : 'auto',
