@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\StaffController as AdminStaff;
 use App\Http\Controllers\Admin\RefundController as AdminRefund;
 use App\Http\Controllers\Admin\ReportsController as AdminReports;
 use App\Http\Controllers\Admin\MenuQrController as AdminMenuQr;
+use App\Http\Controllers\Admin\PushCampaignController as AdminPushCampaign;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\PasswordResetController;
@@ -100,6 +101,14 @@ Route::middleware(['auth', 'staff'])
         Route::delete('/staff/{staff}', [AdminStaff::class, 'destroy'])->name('staff.destroy');
         Route::delete('/members/{member}', [AdminMember::class, 'destroy'])->name('members.destroy');
         Route::delete('/products/{product}', [AdminProduct::class, 'destroy'])->name('products.destroy');
+
+        Route::get('/push-campaigns', [AdminPushCampaign::class, 'index'])->name('push-campaigns.index');
+        Route::get('/push-campaigns/create', [AdminPushCampaign::class, 'create'])->name('push-campaigns.create');
+        Route::post('/push-campaigns', [AdminPushCampaign::class, 'store'])->name('push-campaigns.store');
+        Route::get('/push-campaigns/{pushCampaign}', [AdminPushCampaign::class, 'show'])->name('push-campaigns.show');
+        Route::post('/push-campaigns/{pushCampaign}/send', [AdminPushCampaign::class, 'send'])
+             ->middleware('throttle:10,1')->name('push-campaigns.send');
+        Route::delete('/push-campaigns/{pushCampaign}', [AdminPushCampaign::class, 'destroy'])->name('push-campaigns.destroy');
     });
 });
 

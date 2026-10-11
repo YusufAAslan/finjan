@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -30,6 +31,12 @@ class PushSubscription extends Model
     public static function hashEndpoint(string $endpoint): string
     {
         return hash('sha256', $endpoint);
+    }
+
+    /** Subscriptions whose owner may currently receive notifications (active members). */
+    public function scopeDeliverable(Builder $query): void
+    {
+        $query->whereHas('user', fn (Builder $user) => $user->where('role', 'member')->where('is_active', true));
     }
 
     public function endpointHost(): string

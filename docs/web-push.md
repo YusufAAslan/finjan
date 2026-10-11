@@ -3,8 +3,8 @@
 Standard Web Push (RFC 8030 / 8291 / 8292) with VAPID, using `minishlink/web-push`.
 No Firebase. Recipients: active members only.
 
-> Status (Phase 7): subscriptions, opt-in UI, service worker, queued sender and the three automatic
-> loyalty notifications. No admin campaigns yet; not deployed.
+> Status (Phase 8): subscriptions, opt-in UI, service worker, queued sender, automatic loyalty
+> notifications and admin campaigns. Not deployed yet.
 > Queue processing is described in
 > [`queue-and-scheduler.md`](queue-and-scheduler.md).
 
@@ -174,3 +174,23 @@ app(App\Push\PushNotifier::class)->notifyMember($member, new App\Push\PushMessag
 - Language: each subscription stores the UI language it was created in (`push_subscriptions.locale`,
   migration `2026_10_11_000001`). Text is rendered per device language, falling back to `APP_LOCALE`.
 - Clicking any loyalty notification opens `/member/points`. Admin free-text descriptions are not sent.
+
+## Admin campaigns
+
+Admin only (`admin` middleware; staff get 403). Sidebar: **Notifications** → `/admin/push-campaigns`.
+Table `push_campaigns` (migration `2026_10_11_000002`), model `App\Models\PushCampaign`.
+
+1. **Draft:** title and message in Arabic and English (80 / 240 characters) and an optional
+   same-origin link (`/menu`; external, protocol-relative and backslash URLs are rejected).
+2. **Review:** the preview shows both languages and the audience: active members with at least one
+   subscription, and their device count.
+3. **Send:** requires the confirmation checkbox. The form carries the previewed device count; if the
+   audience changed, sending is refused and the admin must review again. `draft → queued` is a single
+   conditional `UPDATE`, so double submits or two admins can never queue a campaign twice.
+4. **Fan-out:** `App\Push\SendPushCampaign` (always the `database` connection, never inside the web
+   request; `tries = 1`, because a re-run would duplicate deliveries) queues one
+   `SendPushNotification` per device in the device's language with `tag: campaign-{id}`, then marks the
+   campaign `sent` with `recipients_count`. A failed fan-out is marked `failed`.
+
+Only drafts can be deleted. Delivery speed is bounded by the Cron worker (`--max-time=50` per
+minute); see `queue-and-scheduler.md`.
