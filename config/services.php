@@ -42,6 +42,15 @@ return [
             'public_key' => env('WEBPUSH_VAPID_PUBLIC_KEY'),
             'private_key' => env('WEBPUSH_VAPID_PRIVATE_KEY'),
         ],
+        // Endpoints are browser-supplied URLs the server POSTs to: only known push services.
+        // A host matches exactly or as a subdomain.
+        'allowed_hosts' => [
+            'fcm.googleapis.com',
+            'push.services.mozilla.com',
+            'notify.windows.com',
+            'push.apple.com',
+        ],
+        'ttl' => 86400,
     ],
 
 ];

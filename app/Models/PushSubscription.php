@@ -32,6 +32,28 @@ class PushSubscription extends Model
         return hash('sha256', $endpoint);
     }
 
+    public function endpointHost(): string
+    {
+        return strtolower((string) parse_url($this->endpoint, PHP_URL_HOST));
+    }
+
+    public function hasAllowedEndpoint(): bool
+    {
+        if (parse_url($this->endpoint, PHP_URL_SCHEME) !== 'https') {
+            return false;
+        }
+
+        $host = $this->endpointHost();
+
+        foreach (config('services.webpush.allowed_hosts', []) as $allowed) {
+            if ($host === $allowed || str_ends_with($host, '.'.$allowed)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     protected function endpoint(): Attribute
     {
         return Attribute::make(
