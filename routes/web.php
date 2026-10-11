@@ -14,6 +14,7 @@ use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Member\DashboardController as MemberDashboard;
 use App\Http\Controllers\Member\ProfileController as MemberProfile;
+use App\Http\Controllers\Member\PushSubscriptionController as MemberPushSubscription;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\MembershipController;
 use Illuminate\Support\Facades\Route;
@@ -115,4 +116,9 @@ Route::middleware(['auth', 'member', 'verified'])
     Route::get('/profile',          [MemberProfile::class, 'edit'])->name('profile');
     Route::put('/profile',          [MemberProfile::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [MemberProfile::class, 'updatePassword'])->name('profile.password');
+
+    Route::middleware('throttle:20,1')->group(function () {
+        Route::post('/push-subscriptions',   [MemberPushSubscription::class, 'store'])->name('push-subscriptions.store');
+        Route::delete('/push-subscriptions', [MemberPushSubscription::class, 'destroy'])->name('push-subscriptions.destroy');
+    });
 });

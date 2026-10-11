@@ -3,8 +3,9 @@
 Standard Web Push (RFC 8030 / 8291 / 8292) with VAPID, using `minishlink/web-push`.
 No Firebase. Recipients: active members only.
 
-> Status (Phase 3): library, configuration and subscription storage only. No routes, UI,
-> service-worker handlers or sending yet. Queue processing is described in
+> Status (Phase 4): library, configuration, subscription storage and the member
+> subscribe/unsubscribe endpoints. No UI, service-worker handlers or sending yet.
+> Queue processing is described in
 > [`queue-and-scheduler.md`](queue-and-scheduler.md).
 
 ---
@@ -60,3 +61,19 @@ Notes:
   unreadable; affected browsers must subscribe again.
 - No separate consent/preferences table: an existing subscription is the member's opt-in,
   and removing it is the opt-out.
+
+## Endpoints
+
+`App\Http\Controllers\Member\PushSubscriptionController`, inside the member route group
+(`auth`, `member`, `verified`, plus the global active-account check), `throttle:20,1`.
+Session + CSRF (`X-CSRF-TOKEN`) like the rest of the web routes; JSON in and out.
+
+| Route | Body | Result |
+|---|---|---|
+| `POST /member/push-subscriptions` (`member.push-subscriptions.store`) | `PushSubscription.toJSON()`: `endpoint` (https, ≤ 2048), `keys.p256dh`, `keys.auth` (base64url, ≤ 255), optional `contentEncoding` (`aes128gcm`/`aesgcm`) | `201` new, `200` updated or moved from another account; `{ "message" }` |
+| `DELETE /member/push-subscriptions` (`member.push-subscriptions.destroy`) | `endpoint` | Always `204`; only the current member's row is deleted |
+
+Guests get `401`; staff, admins, unverified and inactive accounts get `403`; invalid bodies `422`.
+
+Consent and status copy for the UI: `lang/en/push.php`, `lang/ar/push.php` (`push.consent.*`,
+`push.status.*`). The browser permission prompt must only follow a click on `push.consent.enable`.
