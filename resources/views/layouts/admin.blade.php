@@ -69,6 +69,12 @@
                         <span class="nav-icon">🧑‍💼</span> {{ __('staff.navigation') }}
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a href="{{ route('admin.push-campaigns.index') }}"
+                       class="{{ request()->routeIs('admin.push-campaigns.*') ? 'active' : '' }}">
+                        <span class="nav-icon">🔔</span> {{ __('campaigns.navigation') }}
+                    </a>
+                </li>
                 @endif
             </ul>
 
