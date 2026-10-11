@@ -5,10 +5,13 @@ namespace App\Sales;
 use App\Models\LoyaltyPointsHistory;
 use App\Models\Order;
 use App\Models\User;
+use App\Push\LoyaltyPushNotifications;
 use Illuminate\Support\Facades\DB;
 
 final class LoyaltyPointsService
 {
+    public function __construct(private readonly LoyaltyPushNotifications $push) {}
+
     public function awardForCompletedOrder(Order $order, ?User $actor = null): int
     {
         if (! $order->customer_id) {
@@ -49,7 +52,7 @@ final class LoyaltyPointsService
             $lockedMember->points_balance = $newBalance;
             $lockedMember->save();
 
-            LoyaltyPointsHistory::create([
+            $entry = LoyaltyPointsHistory::create([
                 'user_id' => $lockedMember->id,
                 'order_id' => $order->id,
                 'points' => $points,
@@ -58,6 +61,8 @@ final class LoyaltyPointsService
                 'balance_after' => $newBalance,
                 'created_by' => $actor?->id,
             ]);
+
+            $this->push->pointsEarned($entry);
 
             return $points;
         });
@@ -92,7 +97,7 @@ final class LoyaltyPointsService
             $lockedMember->points_balance = $newBalance;
             $lockedMember->save();
 
-            LoyaltyPointsHistory::create([
+            $entry = LoyaltyPointsHistory::create([
                 'user_id' => $lockedMember->id,
                 'order_id' => $order->id,
                 'points' => -$points,
@@ -101,6 +106,8 @@ final class LoyaltyPointsService
                 'balance_after' => $newBalance,
                 'created_by' => $actor?->id,
             ]);
+
+            $this->push->pointsReversed($entry);
 
             return $points;
         });

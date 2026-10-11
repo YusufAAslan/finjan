@@ -51,7 +51,7 @@ class PushSendingTest extends AuditTestCase
         $second = $this->subscribe($member, self::ENDPOINT.'-2');
         $this->subscribe($this->makeUser(), self::ENDPOINT.'-other');
 
-        $queued = app(PushNotifier::class)->notifyMember($member, new PushMessage('Hello', 'World'));
+        $queued = app(PushNotifier::class)->notifyMember($member, fn () => new PushMessage('Hello', 'World'));
 
         $this->assertSame(2, $queued);
         Queue::assertPushed(SendPushNotification::class, 2);
@@ -72,12 +72,12 @@ class PushSendingTest extends AuditTestCase
         }
 
         $notifier = app(PushNotifier::class);
-        $this->assertSame(0, $notifier->notifyMember($inactive, new PushMessage('x')));
-        $this->assertSame(0, $notifier->notifyMember($staff, new PushMessage('x')));
+        $this->assertSame(0, $notifier->notifyMember($inactive, fn () => new PushMessage('x')));
+        $this->assertSame(0, $notifier->notifyMember($staff, fn () => new PushMessage('x')));
 
         config(['services.webpush.vapid.private_key' => null]);
         $this->assertFalse($notifier->isConfigured());
-        $this->assertSame(0, $notifier->notifyMember($member, new PushMessage('x')));
+        $this->assertSame(0, $notifier->notifyMember($member, fn () => new PushMessage('x')));
 
         Queue::assertNothingPushed();
     }

@@ -67,6 +67,7 @@ class PushSubscriptionController extends Controller
             'public_key' => $data['keys']['p256dh'],
             'auth_token' => $data['keys']['auth'],
             'content_encoding' => $data['contentEncoding'] ?? 'aes128gcm',
+            'locale' => app()->getLocale(),
             'user_agent' => $request->userAgent() ? Str::limit($request->userAgent(), 512, '') : null,
         ]);
         $subscription->user_id = $request->user()->id;

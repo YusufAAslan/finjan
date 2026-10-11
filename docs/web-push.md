@@ -3,8 +3,8 @@
 Standard Web Push (RFC 8030 / 8291 / 8292) with VAPID, using `minishlink/web-push`.
 No Firebase. Recipients: active members only.
 
-> Status (Phase 6): library, configuration, subscription storage, member endpoints,
-> opt-in UI, service-worker handlers and the queued sender. No automatic events call it yet.
+> Status (Phase 7): subscriptions, opt-in UI, service worker, queued sender and the three automatic
+> loyalty notifications. No admin campaigns yet; not deployed.
 > Queue processing is described in
 > [`queue-and-scheduler.md`](queue-and-scheduler.md).
 
@@ -155,3 +155,22 @@ app(App\Push\PushNotifier::class)->notifyMember($member, new App\Push\PushMessag
   `push.services.mozilla.com` (Firefox), `notify.windows.com` (Edge), `push.apple.com` (Safari/iOS).
 - Production needs `QUEUE_CONNECTION=database` and the scheduler Cron before events call this;
   with `sync` the delivery would run inside the web request.
+
+## Automatic loyalty notifications
+
+`App\Push\LoyaltyPushNotifications`, called right after the points-history row is created:
+
+| Event | Trigger | Text keys |
+|---|---|---|
+| Points earned after a purchase | `LoyaltyPointsService::awardForCompletedOrder()` | `push.events.earned` |
+| Admin adjustment | `Admin\MemberController::adjustPoints()` | `push.events.added` / `push.events.deducted` |
+| Reversal after a full refund | `LoyaltyPointsService::reverseForRefundedOrder()` (from `PaymentRefundService`) | `push.events.reversed` |
+
+- Runs via `DB::afterCommit()`: a rolled-back transaction sends nothing. Errors are caught and
+  reported (`rescue`), so a push problem never undoes or blocks a points change.
+- One notification per history row: the triggers are already idempotent (an order is awarded or
+  reversed once), and every delivery carries `tag: points-{history id}`, so a repeated delivery
+  replaces the notification on the device instead of stacking.
+- Language: each subscription stores the UI language it was created in (`push_subscriptions.locale`,
+  migration `2026_10_11_000001`). Text is rendered per device language, falling back to `APP_LOCALE`.
+- Clicking any loyalty notification opens `/member/points`. Admin free-text descriptions are not sent.
