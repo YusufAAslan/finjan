@@ -108,6 +108,13 @@ Payload contract for the sending phase:
 | `tag` | no | Replaces an earlier notification with the same tag |
 | `lang` / `dir` | no | `ar`/`en`, `rtl`/`ltr` |
 
+Icons: `icon` is the full-colour `/icons/icon-192.png`; `badge` is `/icons/badge-96.png`, a white
+logo on transparency, because Android renders the badge from its alpha channel only (an opaque image
+shows as a white square). Regenerate it from `icon-512.png` if the logo changes.
+Every notification also carries `image: /images/brand/push-banner.jpg`, a 1024×512 brand banner
+(logo, name and tagline). Android Chrome and Chrome/Edge on Windows show it when the notification is
+expanded; Firefox and iOS ignore it.
+
 `pushsubscriptionchange` is not handled (a worker request has no CSRF token). Expired subscriptions
 are pruned when the push service rejects them, and the member can turn notifications on again.
 
