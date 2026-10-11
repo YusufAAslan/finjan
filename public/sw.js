@@ -132,3 +132,52 @@ self.addEventListener('fetch', (event) => {
 
     event.respondWith(isImmutableAsset(url) ? cacheFirst(request) : staleWhileRevalidate(event));
 });
+
+// ─── Web Push ────────────────────────────────────────────────────────────────
+// Payload (JSON): { title, body, url, tag, lang, dir }. Only `title` is required.
+const PUSH_DEFAULT_URL = '/member';
+
+// Never let a payload open another origin or a non-http(s) scheme.
+function safeSameOriginUrl(value) {
+    try {
+        const url = new URL(value || PUSH_DEFAULT_URL, self.location.origin);
+        return url.origin === self.location.origin ? url.href : new URL(PUSH_DEFAULT_URL, self.location.origin).href;
+    } catch (error) {
+        return new URL(PUSH_DEFAULT_URL, self.location.origin).href;
+    }
+}
+
+self.addEventListener('push', (event) => {
+    let data = {};
+    try {
+        data = event.data ? event.data.json() : {};
+    } catch (error) {
+        data = {};
+    }
+
+    const title = typeof data.title === 'string' && data.title ? data.title : 'Finjan';
+
+    event.waitUntil(self.registration.showNotification(title, {
+        body: typeof data.body === 'string' ? data.body : '',
+        icon: '/icons/icon-192.png',
+        badge: '/icons/favicon-32.png',
+        tag: typeof data.tag === 'string' ? data.tag : undefined,
+        lang: data.lang === 'ar' || data.lang === 'en' ? data.lang : undefined,
+        dir: data.dir === 'rtl' || data.dir === 'ltr' ? data.dir : 'auto',
+        data: { url: safeSameOriginUrl(data.url) },
+    }));
+});
+
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+    const target = safeSameOriginUrl(event.notification.data && event.notification.data.url);
+
+    event.waitUntil((async () => {
+        const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+        const existing = windows.find((client) => client.url === target);
+        if (existing) {
+            return existing.focus();
+        }
+        return self.clients.openWindow(target);
+    })());
+});

@@ -31,7 +31,8 @@
         <span class="d-none d-md-inline" style="color:rgba(247,244,235,.7);font-size:.85rem;">
             مرحباً، {{ auth()->user()->name }}
         </span>
-        <form method="POST" action="{{ route('logout') }}" class="d-inline">
+        <form method="POST" action="{{ route('logout') }}" class="d-inline"
+              data-push-logout data-push-unsubscribe-url="{{ route('member.push-subscriptions.destroy') }}">
             @csrf
             <button type="submit" class="btn btn-sm btn-outline-light rounded-pill px-3"
                     style="border-color:rgba(247,244,235,.35);font-size:.78rem;">

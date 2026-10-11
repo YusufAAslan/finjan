@@ -3,8 +3,8 @@
 Standard Web Push (RFC 8030 / 8291 / 8292) with VAPID, using `minishlink/web-push`.
 No Firebase. Recipients: active members only.
 
-> Status (Phase 4): library, configuration, subscription storage and the member
-> subscribe/unsubscribe endpoints. No UI, service-worker handlers or sending yet.
+> Status (Phase 5): library, configuration, subscription storage, member endpoints,
+> opt-in UI and service-worker push/click handlers. No sending yet.
 > Queue processing is described in
 > [`queue-and-scheduler.md`](queue-and-scheduler.md).
 
@@ -77,3 +77,50 @@ Guests get `401`; staff, admins, unverified and inactive accounts get `403`; inv
 
 Consent and status copy for the UI: `lang/en/push.php`, `lang/ar/push.php` (`push.consent.*`,
 `push.status.*`). The browser permission prompt must only follow a click on `push.consent.enable`.
+
+## Frontend
+
+- `resources/views/components/push-optin.blade.php` (`<x-push-optin />`, member dashboard): rendered
+  only for members when `WEBPUSH_VAPID_PUBLIC_KEY` is set. Carries the public key, the endpoint
+  URLs and the SHA-256 hashes of the member's own subscriptions.
+- `resources/js/push-notifications.js` (loaded from `app.js`):
+  - the permission prompt is requested only from the **Turn on notifications** click;
+  - `denied` shows the browser-settings hint and never prompts again;
+  - unsupported browsers (and iOS outside an installed Home Screen app) see the unsupported hint;
+  - **Not now** hides the card for 14 days (`localStorage`);
+  - a browser subscription whose hash is not one of the member's rows (e.g. left by another account
+    on a shared device) is unsubscribed locally, never moved to the current member without a click;
+  - member logout forms (`data-push-logout`) delete this browser's row and unsubscribe before
+    submitting; logout is never delayed by more than 1.5 s.
+- Works only in production builds (`npm run build`), because `public/sw.js` is registered only
+  when `import.meta.env.PROD`. `localhost` counts as a secure context; any other host needs HTTPS.
+
+### Service worker (`public/sw.js`)
+
+`push` shows a notification from a JSON payload; `notificationclick` focuses or opens the target.
+Payload contract for the sending phase:
+
+| Field | Required | Notes |
+|---|---|---|
+| `title` | yes | Falls back to `Finjan` |
+| `body` | no | Plain text |
+| `url` | no | Same-origin path only; anything else opens `/member` |
+| `tag` | no | Replaces an earlier notification with the same tag |
+| `lang` / `dir` | no | `ar`/`en`, `rtl`/`ltr` |
+
+`pushsubscriptionchange` is not handled (a worker request has no CSRF token). Expired subscriptions
+are pruned when the push service rejects them, and the member can turn notifications on again.
+
+### Manual QA (per browser: Chrome, Edge, Firefox, Android Chrome, installed iOS PWA)
+
+1. Card visible on `/member`; no permission prompt until **Turn on notifications** is clicked.
+2. Allow: card shows "on", one row in `push_subscriptions` for this member.
+3. Block in the prompt: card shows the blocked hint; reloading never prompts again.
+4. **Turn off**: row deleted, card back to the opt-in text.
+5. Logout with notifications on: row deleted.
+6. Log in as member B on the same browser after member A turned notifications on: B sees the
+   opt-in text, not "on".
+7. DevTools → Application → Service workers → **Push** with
+   `{"title":"Test","url":"/member/points"}` shows a notification; clicking opens `/member/points`.
+   A payload `url` on another domain opens `/member` instead.
+8. Offline page and cached assets still work (no regression).

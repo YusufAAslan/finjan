@@ -76,7 +76,8 @@
                             {{ __('Dashboard') }}
                         </a>
                     @endif
-                    <form method="POST" action="{{ route('logout') }}" class="d-inline">
+                    <form method="POST" action="{{ route('logout') }}" class="d-inline"
+                          @if(auth()->user()->isMember()) data-push-logout data-push-unsubscribe-url="{{ route('member.push-subscriptions.destroy') }}" @endif>
                         @csrf
                         <button type="submit" class="btn btn-sm btn-outline-light rounded-pill px-3"
                                 style="border-color:rgba(247,244,235,.35);font-size:.8rem;">
