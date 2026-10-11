@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\FulfillmentType;
+use App\Enums\OrderChannel;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Sales\SalesAmounts;
@@ -20,22 +22,38 @@ class Order extends Model
     protected $fillable = [
         'employee_id',
         'customer_id',
+        'channel',
+        'fulfillment_type',
         'status',
         'subtotal',
         'discount_amount',
+        'delivery_fee',
         'refunded_amount',
         'completed_at',
+        'delivery_address',
+        'coupon_id',
+        'coupon_code',
+        'customer_note',
+        'placed_at',
+        'cancelled_at',
+        'cancellation_reason',
     ];
 
     protected function casts(): array
     {
         return [
             'status' => OrderStatus::class,
+            'channel' => OrderChannel::class,
+            'fulfillment_type' => FulfillmentType::class,
             'subtotal' => 'decimal:2',
             'discount_amount' => 'decimal:2',
+            'delivery_fee' => 'decimal:2',
             'refunded_amount' => 'decimal:2',
             'total_amount' => 'decimal:2',
+            'delivery_address' => 'array',
             'completed_at' => 'datetime',
+            'placed_at' => 'datetime',
+            'cancelled_at' => 'datetime',
         ];
     }
 
@@ -44,10 +62,12 @@ class Order extends Model
         static::saving(function (Order $order): void {
             $subtotal = round((float) $order->subtotal, 2);
             $discount = round((float) $order->discount_amount, 2);
+            $delivery = round((float) $order->delivery_fee, 2);
             $refund = round((float) $order->refunded_amount, 2);
-            $total = round($subtotal - $discount, 2);
+            // Total = what the customer pays: goods minus discount, plus delivery.
+            $total = round($subtotal - $discount + $delivery, 2);
 
-            if ($subtotal < 0 || $discount < 0 || $refund < 0) {
+            if ($subtotal < 0 || $discount < 0 || $delivery < 0 || $refund < 0) {
                 throw new DomainException('Order financial amounts cannot be negative.');
             }
 
@@ -95,10 +115,44 @@ class Order extends Model
         return $this->hasMany(Payment::class);
     }
 
-    public function recalculateTotals(float $discountAmount = 0): void
+    public function coupon(): BelongsTo
+    {
+        return $this->belongsTo(Coupon::class);
+    }
+
+    public function statusHistory(): HasMany
+    {
+        return $this->hasMany(OrderStatusHistory::class)->orderBy('created_at')->orderBy('id');
+    }
+
+    /** Customer-facing order reference, e.g. FJ-000042. */
+    public function getNumberAttribute(): string
+    {
+        return 'FJ-'.str_pad((string) $this->id, 6, '0', STR_PAD_LEFT);
+    }
+
+    public function isOnline(): bool
+    {
+        return $this->channel === OrderChannel::Online;
+    }
+
+    public function scopeOnline(Builder $query): void
+    {
+        $query->where('channel', OrderChannel::Online->value);
+    }
+
+    public function scopeOpen(Builder $query): void
+    {
+        $query->whereIn('status', OrderStatus::openValues());
+    }
+
+    public function recalculateTotals(float $discountAmount = 0, ?float $deliveryFee = null): void
     {
         $this->subtotal = $this->items()->sum('line_total');
         $this->discount_amount = $discountAmount;
+        if ($deliveryFee !== null) {
+            $this->delivery_fee = $deliveryFee;
+        }
         $this->save();
     }
 

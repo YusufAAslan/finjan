@@ -74,7 +74,8 @@ class AuthController extends Controller
     {
         return match (auth()->user()->role) {
             'admin', 'staff' => redirect()->route('admin.dashboard'),
-            default          => redirect()->route('member.dashboard'),
+            // Members return to where they were going (e.g. checkout after "Sign in to order").
+            default          => redirect()->intended(route('member.dashboard')),
         };
     }
 }

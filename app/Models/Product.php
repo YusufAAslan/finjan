@@ -10,13 +10,14 @@ class Product extends Model
     protected $fillable = [
         'category_id', 'name_ar', 'name_en',
         'description_ar', 'description_en',
-        'price', 'image', 'is_featured', 'is_active', 'sort_order',
+        'price', 'stock_quantity', 'image', 'is_featured', 'is_active', 'sort_order',
     ];
 
     protected function casts(): array
     {
         return [
             'price'       => 'decimal:2',
+            'stock_quantity' => 'integer',
             'is_featured' => 'boolean',
             'is_active'   => 'boolean',
         ];
@@ -40,6 +41,27 @@ class Product extends Model
         return $this->image
             ? asset('storage/' . $this->image)
             : asset('images/product-placeholder.png');
+    }
+
+    // ─── Stock (online ordering) ──────────────────────────────────────────────
+
+    /** NULL stock means unlimited (made to order). */
+    public function tracksStock(): bool
+    {
+        return $this->stock_quantity !== null;
+    }
+
+    public function getIsSoldOutAttribute(): bool
+    {
+        return $this->tracksStock() && $this->stock_quantity < 1;
+    }
+
+    /** Highest quantity a customer can order right now, honouring the per-line cap. */
+    public function maxOrderable(): int
+    {
+        $cap = (int) config('business.shop.max_item_quantity', 20);
+
+        return $this->tracksStock() ? max(0, min($cap, $this->stock_quantity)) : $cap;
     }
 
     // ─── Relationships ────────────────────────────────────────────────────────

@@ -13,7 +13,13 @@ use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\Admin\CouponController as AdminCoupon;
+use App\Http\Controllers\Admin\OnlineOrderController as AdminOnlineOrder;
+use App\Http\Controllers\Member\AddressController as MemberAddress;
 use App\Http\Controllers\Member\DashboardController as MemberDashboard;
+use App\Http\Controllers\Member\OrderController as MemberOrder;
+use App\Http\Controllers\Shop\CartController;
+use App\Http\Controllers\Shop\CheckoutController as ShopCheckout;
 use App\Http\Controllers\Member\ProfileController as MemberProfile;
 use App\Http\Controllers\Member\PushSubscriptionController as MemberPushSubscription;
 use App\Http\Controllers\MenuController;
@@ -24,6 +30,29 @@ use Illuminate\Support\Facades\Route;
 Route::get('/',          [HomeController::class, 'index'])->name('home');
 Route::get('/menu',      [MenuController::class, 'index'])->name('menu');
 Route::get('/membership',[MembershipController::class, 'index'])->name('membership');
+
+// ─── Shop: cart (visitors and members) ────────────────────────────────────────
+Route::prefix('cart')->name('cart.')->group(function () {
+    Route::get('/', [CartController::class, 'show'])->name('show');
+
+    Route::middleware('throttle:60,1')->group(function () {
+        Route::post('/items', [CartController::class, 'add'])->name('add');
+        Route::patch('/items/{product}', [CartController::class, 'update'])->name('update');
+        Route::delete('/items/{product}', [CartController::class, 'remove'])->name('remove');
+        Route::delete('/', [CartController::class, 'clear'])->name('clear');
+    });
+
+    Route::post('/coupon', [CartController::class, 'applyCoupon'])
+         ->middleware('throttle:20,1')->name('coupon.apply');
+    Route::delete('/coupon', [CartController::class, 'removeCoupon'])->name('coupon.remove');
+});
+
+// Placing an order needs a verified member account.
+Route::middleware(['auth', 'member', 'verified'])->group(function () {
+    Route::get('/checkout', [ShopCheckout::class, 'show'])->name('checkout.show');
+    Route::post('/checkout', [ShopCheckout::class, 'place'])
+         ->middleware('throttle:10,1')->name('checkout.place');
+});
 
 // ─── Auth Routes ──────────────────────────────────────────────────────────────
 Route::middleware('guest')->group(function () {
@@ -65,6 +94,17 @@ Route::middleware(['auth', 'staff'])
     Route::post('/checkout/scan', [AdminCheckout::class, 'scan'])
          ->middleware('throttle:30,1')->name('checkout.scan');
 
+    // Online orders: staff work the queue, hand over and collect cash
+    Route::get('/online-orders', [AdminOnlineOrder::class, 'index'])->name('online-orders.index');
+    Route::get('/online-orders/{id}', [AdminOnlineOrder::class, 'show'])
+         ->whereNumber('id')->name('online-orders.show');
+    Route::post('/online-orders/{id}/advance', [AdminOnlineOrder::class, 'advance'])
+         ->whereNumber('id')->middleware('throttle:60,1')->name('online-orders.advance');
+    Route::post('/online-orders/{id}/complete', [AdminOnlineOrder::class, 'complete'])
+         ->whereNumber('id')->middleware('throttle:60,1')->name('online-orders.complete');
+    Route::post('/online-orders/{id}/cancel', [AdminOnlineOrder::class, 'cancel'])
+         ->whereNumber('id')->middleware('throttle:30,1')->name('online-orders.cancel');
+
     Route::get('/refunds', [AdminRefund::class, 'index'])->name('refunds.index');
     Route::get('/refunds/{order}', [AdminRefund::class, 'show'])->name('refunds.show');
     Route::post('/refunds/{order}', [AdminRefund::class, 'store'])->name('refunds.store');
@@ -102,6 +142,8 @@ Route::middleware(['auth', 'staff'])
         Route::delete('/members/{member}', [AdminMember::class, 'destroy'])->name('members.destroy');
         Route::delete('/products/{product}', [AdminProduct::class, 'destroy'])->name('products.destroy');
 
+        Route::resource('coupons', AdminCoupon::class)->except(['show']);
+
         Route::get('/push-campaigns', [AdminPushCampaign::class, 'index'])->name('push-campaigns.index');
         Route::get('/push-campaigns/create', [AdminPushCampaign::class, 'create'])->name('push-campaigns.create');
         Route::post('/push-campaigns', [AdminPushCampaign::class, 'store'])->name('push-campaigns.store');
@@ -121,6 +163,14 @@ Route::middleware(['auth', 'member', 'verified'])
     Route::get('/',        [MemberDashboard::class, 'index'])->name('dashboard');
     Route::get('/points',  [MemberDashboard::class, 'points'])->name('points');
     Route::get('/qr',      [MemberDashboard::class, 'qr'])->middleware('throttle:30,1')->name('qr');
+
+    Route::get('/orders',               [MemberOrder::class, 'index'])->name('orders.index');
+    Route::get('/orders/{id}',          [MemberOrder::class, 'show'])->whereNumber('id')->name('orders.show');
+    Route::post('/orders/{id}/cancel',  [MemberOrder::class, 'cancel'])
+         ->whereNumber('id')->middleware('throttle:10,1')->name('orders.cancel');
+
+    Route::resource('addresses', MemberAddress::class)
+         ->except(['show'])->parameters(['addresses' => 'id'])->whereNumber('id');
 
     Route::get('/profile',          [MemberProfile::class, 'edit'])->name('profile');
     Route::put('/profile',          [MemberProfile::class, 'update'])->name('profile.update');

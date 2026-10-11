@@ -31,6 +31,22 @@ return [
             'title' => ':points points reversed',
             'body' => 'Order #:number was refunded. Your balance is now :balance points.',
         ],
+        'order_confirmed' => [
+            'title' => 'Order :number confirmed',
+            'body' => 'We received your order and are getting started.',
+        ],
+        'order_ready' => [
+            'title' => 'Order :number is ready',
+            'body' => 'Your order is ready for pickup.',
+        ],
+        'order_out_for_delivery' => [
+            'title' => 'Order :number is on its way',
+            'body' => 'Our driver is on the way to you. Please keep your phone close.',
+        ],
+        'order_cancelled' => [
+            'title' => 'Order :number was cancelled',
+            'body' => 'Open the order to see the details.',
+        ],
     ],
     'subscribed' => 'Notifications turned on.',
     'error' => 'We could not update your notification settings. Please try again.',

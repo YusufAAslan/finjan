@@ -31,7 +31,9 @@ final class CashPaymentService
                 ]);
             }
 
-            if ($lockedOrder->status !== OrderStatus::Pending) {
+            // In-store sales are paid while pending; online orders are paid on hand-over, after
+            // staff have moved them through confirmed / preparing / ready.
+            if (! $lockedOrder->status->isOpen()) {
                 throw ValidationException::withMessages([
                     'cash_received' => __('checkout.validation.order_not_pending'),
                 ]);
