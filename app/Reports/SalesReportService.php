@@ -271,7 +271,9 @@ final class SalesReportService
         $nonSalesCounts = DB::table('orders')
             ->where('created_at', '>=', $period->start)
             ->where('created_at', '<', $period->endExclusive)
-            ->whereIn('status', [OrderStatus::Pending->value, OrderStatus::Cancelled->value])
+            // Every still-open status counts: online orders sit in confirmed / preparing / ready /
+            // out_for_delivery before they are paid, and must not vanish from the totals.
+            ->whereIn('status', [...OrderStatus::openValues(), OrderStatus::Cancelled->value])
             ->groupBy('status')
             ->selectRaw('status, COUNT(*) AS aggregate')
             ->pluck('aggregate', 'status');
@@ -287,7 +289,9 @@ final class SalesReportService
             'completed' => (int) $salesCounts->get(OrderStatus::Completed->value, 0),
             'cancelled' => (int) $nonSalesCounts->get(OrderStatus::Cancelled->value, 0),
             'refunded' => (int) $salesCounts->get(OrderStatus::Refunded->value, 0),
-            'pending' => (int) $nonSalesCounts->get(OrderStatus::Pending->value, 0),
+            // "Pending" in the report means every order that is open (not yet paid or cancelled).
+            'pending' => (int) collect(OrderStatus::openValues())
+                ->sum(fn (string $status) => (int) $nonSalesCounts->get($status, 0)),
             'average_order_value' => $summary['average_order_value'],
         ];
     }

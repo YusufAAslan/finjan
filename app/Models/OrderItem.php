@@ -23,6 +23,15 @@ class OrderItem extends Model
         'unit_price',
     ];
 
+    /** Product name as it was when the order was placed, in the visitor's language. */
+    public function getNameAttribute(): string
+    {
+        $ar = (string) $this->product_name_ar;
+        $en = (string) $this->product_name_en;
+
+        return app()->getLocale() === 'ar' ? ($ar ?: $en) : ($en ?: $ar);
+    }
+
     protected function casts(): array
     {
         return [

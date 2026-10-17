@@ -54,6 +54,7 @@
                         <th>{{ __('Name') }}</th>
                         <th>{{ __('Category') }}</th>
                         <th>{{ __('Price') }}</th>
+                        <th>{{ __('shop.products.stock') }}</th>
                         <th>{{ __('Featured') }}</th>
                         <th>{{ __('Status') }}</th>
                         <th>{{ __('Actions') }}</th>
@@ -74,6 +75,15 @@
                         <td>
                             <span class="fw-700" style="color:var(--fg-blue);">{{ number_format($product->price) }}</span>
                             <small class="text-muted">{{ __('SYP') }}</small>
+                        </td>
+                        <td style="font-size:.85rem;">
+                            @if(! $product->tracksStock())
+                                <span class="text-muted">∞</span>
+                            @elseif($product->stock_quantity < 1)
+                                <span class="badge bg-danger-subtle text-danger rounded-pill">{{ __('shop.menu.sold_out') }}</span>
+                            @else
+                                {{ $product->stock_quantity }}
+                            @endif
                         </td>
                         <td>
                             @if($product->is_featured)
@@ -108,7 +118,7 @@
                         </td>
                     </tr>
                     @empty
-                    <tr><td colspan="7" class="text-center py-5 text-muted">{{ __('No records found') }}</td></tr>
+                    <tr><td colspan="8" class="text-center py-5 text-muted">{{ __('No records found') }}</td></tr>
                     @endforelse
                 </tbody>
             </table>

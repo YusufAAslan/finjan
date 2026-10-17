@@ -69,6 +69,50 @@ $(function () {
         modal.show();
     });
 
+    // ── Shop: add to cart without leaving the menu ────────────────────────────
+    function showCartToast(message, isError) {
+        const $toast = $('<div class="cart-toast"></div>')
+            .toggleClass('error', !!isError)
+            .text(message)
+            .appendTo(document.body);
+        setTimeout(function () { $toast.addClass('show'); }, 10);
+        setTimeout(function () { $toast.removeClass('show'); setTimeout(function () { $toast.remove(); }, 300); }, 2500);
+    }
+
+    $(document).on('submit', 'form[data-add-to-cart]', function (e) {
+        e.preventDefault();
+        const form = this;
+        const $btn = $(form).find('button[type=submit]').prop('disabled', true);
+
+        fetch(form.action, {
+            method: 'POST',
+            headers: {
+                'Accept': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+            },
+            body: new FormData(form),
+            credentials: 'same-origin',
+        })
+            .then(function (res) { return res.json().then(function (data) { return { ok: res.ok, data: data }; }); })
+            .then(function (r) {
+                if (typeof r.data.count === 'number') {
+                    $('[data-cart-count]').text(r.data.count).toggleClass('d-none', r.data.count < 1);
+                }
+                const message = r.data.message
+                    || (r.data.errors && Object.values(r.data.errors)[0][0])
+                    || '';
+                showCartToast(message, !r.ok);
+            })
+            .catch(function () { form.submit(); }) // network hiccup: fall back to a normal post
+            .finally(function () { $btn.prop('disabled', false); });
+    });
+
+    // Changing a cart quantity submits the form straight away.
+    $(document).on('change', 'input[data-autosubmit]', function () {
+        $(this).closest('form').trigger('submit');
+    });
+
     // ── Animate stat counters on admin dashboard ──────────────────────────────
     $('.stat-value[data-count]').each(function () {
         const $el  = $(this);

@@ -60,6 +60,16 @@
                                value="{{ old('price', $product->price ?? '') }}" required min="0">
                         @error('price') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
+                    {{-- Online stock --}}
+                    <div class="col-md-6">
+                        <label class="form-label">{{ __('shop.products.stock') }}</label>
+                        <input type="number" name="stock_quantity" min="0" step="1"
+                               class="form-control @error('stock_quantity') is-invalid @enderror"
+                               value="{{ old('stock_quantity', $product->stock_quantity ?? '') }}"
+                               placeholder="{{ __('shop.products.stock_unlimited') }}">
+                        <div class="form-text">{{ __('shop.products.stock_help') }}</div>
+                        @error('stock_quantity') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
                     {{-- Sort Order --}}
                     <div class="col-md-3">
                         <label class="form-label">{{ app()->getLocale() === 'ar' ? 'الترتيب' : 'Sort Order' }}</label>

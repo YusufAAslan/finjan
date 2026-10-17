@@ -19,6 +19,7 @@
 <body>
 
 {{-- ════════ Navbar ════════ --}}
+@php($cartCount = app(\App\Shop\CartService::class)->count())
 <nav class="navbar navbar-expand-lg navbar-fingan sticky-top">
     <div class="container">
         <a class="navbar-brand" href="{{ route('home') }}">
@@ -27,6 +28,10 @@
         </a>
 
         <div class="d-flex align-items-center gap-2 d-lg-none">
+            <a href="{{ route('cart.show') }}" class="cart-link" aria-label="{{ __('shop.cart.title') }}">
+                🛒
+                <span class="cart-badge {{ $cartCount > 0 ? '' : 'd-none' }}" data-cart-count>{{ $cartCount }}</span>
+            </a>
             <button type="button" class="pwa-only btn btn-sm btn-gold rounded-pill px-3 pwa-install-btn" data-pwa-install-action>
                 <x-pwa-icon /> {{ __('pwa.install_short') }}
             </button>
@@ -58,6 +63,12 @@
                 <button type="button" class="pwa-only d-none d-lg-inline-flex btn btn-sm btn-outline-gold rounded-pill px-3 pwa-install-btn" data-pwa-install-action>
                     <x-pwa-icon /> {{ __('pwa.install') }}
                 </button>
+
+                {{-- Cart (desktop; the mobile one sits in the top bar) --}}
+                <a href="{{ route('cart.show') }}" class="cart-link d-none d-lg-inline-flex" aria-label="{{ __('shop.cart.title') }}">
+                    🛒
+                    <span class="cart-badge {{ $cartCount > 0 ? '' : 'd-none' }}" data-cart-count>{{ $cartCount }}</span>
+                </a>
 
                 {{-- Language Switcher --}}
                 <a href="?lang={{ app()->getLocale() === 'ar' ? 'en' : 'ar' }}"

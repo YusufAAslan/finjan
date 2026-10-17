@@ -39,6 +39,16 @@
                     </a>
                 </li>
                 <li class="nav-item">
+                    @php($pendingOnline = \App\Models\Order::query()->online()->where('status', \App\Enums\OrderStatus::Pending->value)->count())
+                    <a href="{{ route('admin.online-orders.index') }}"
+                       class="{{ request()->routeIs('admin.online-orders.*') ? 'active' : '' }}">
+                        <span class="nav-icon">🛍️</span> {{ __('shop.admin.navigation') }}
+                        @if($pendingOnline > 0)
+                            <span class="badge bg-danger rounded-pill ms-auto">{{ $pendingOnline }}</span>
+                        @endif
+                    </a>
+                </li>
+                <li class="nav-item">
                     <a href="{{ route('admin.refunds.index') }}"
                        class="{{ request()->routeIs('admin.refunds.*') ? 'active' : '' }}">
                         <span class="nav-icon">↩️</span> {{ __('refunds.navigation') }}
@@ -67,6 +77,12 @@
                     <a href="{{ route('admin.staff.index') }}"
                        class="{{ request()->routeIs('admin.staff.*') ? 'active' : '' }}">
                         <span class="nav-icon">🧑‍💼</span> {{ __('staff.navigation') }}
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ route('admin.coupons.index') }}"
+                       class="{{ request()->routeIs('admin.coupons.*') ? 'active' : '' }}">
+                        <span class="nav-icon">🏷️</span> {{ __('shop.coupons.navigation') }}
                     </a>
                 </li>
                 <li class="nav-item">

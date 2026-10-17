@@ -76,6 +76,23 @@
                                   background:{{ request()->routeIs('member.points') ? 'rgba(30,58,138,.08)' : 'transparent' }};">
                             ⭐ {{ __('Points History') }}
                         </a>
+                        <a href="{{ route('member.orders.index') }}"
+                           class="d-flex align-items-center gap-2 px-3 py-2 rounded-2 text-decoration-none"
+                           style="font-size:.88rem;color:{{ request()->routeIs('member.orders.*') ? 'var(--fg-blue)' : '#4b5563' }};
+                                  background:{{ request()->routeIs('member.orders.*') ? 'rgba(30,58,138,.08)' : 'transparent' }};">
+                            🧾 {{ __('shop.nav.my_orders') }}
+                        </a>
+                        <a href="{{ route('member.addresses.index') }}"
+                           class="d-flex align-items-center gap-2 px-3 py-2 rounded-2 text-decoration-none"
+                           style="font-size:.88rem;color:{{ request()->routeIs('member.addresses.*') ? 'var(--fg-blue)' : '#4b5563' }};
+                                  background:{{ request()->routeIs('member.addresses.*') ? 'rgba(30,58,138,.08)' : 'transparent' }};">
+                            📍 {{ __('shop.nav.my_addresses') }}
+                        </a>
+                        <a href="{{ route('cart.show') }}"
+                           class="d-flex align-items-center gap-2 px-3 py-2 rounded-2 text-decoration-none"
+                           style="font-size:.88rem;color:#4b5563;">
+                            🛒 {{ __('shop.cart.title') }}
+                        </a>
                         <a href="{{ route('member.profile') }}"
                            class="d-flex align-items-center gap-2 px-3 py-2 rounded-2 text-decoration-none"
                            style="font-size:.88rem;color:{{ request()->routeIs('member.profile') ? 'var(--fg-blue)' : '#4b5563' }};

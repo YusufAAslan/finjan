@@ -47,11 +47,15 @@ final class SalesAmounts
         string $totalColumn = 'orders.total_amount',
         string $refundedColumn = 'orders.refunded_amount',
         string $lineTotalColumn = 'order_items.line_total',
+        string $deliveryFeeColumn = 'orders.delivery_fee',
     ): string {
-        $hasNet = self::orderHasNetRemainingSql($totalColumn, $refundedColumn);
+        // Delivery fees are revenue for the order but never for a product line, so they are
+        // taken out of the total before the discount/refund is spread across the items.
+        // With a zero fee (every in-store sale) this is identical to the original formula.
+        $goodsTotal = "({$totalColumn} - {$deliveryFeeColumn})";
 
-        return "CASE WHEN {$subtotalColumn} > 0 AND {$hasNet}
-            THEN {$lineTotalColumn} * ({$totalColumn} - {$refundedColumn}) / {$subtotalColumn}
+        return "CASE WHEN {$subtotalColumn} > 0 AND {$goodsTotal} > {$refundedColumn}
+            THEN {$lineTotalColumn} * ({$goodsTotal} - {$refundedColumn}) / {$subtotalColumn}
             ELSE 0 END";
     }
 }

@@ -410,7 +410,22 @@
                     <div class="d-flex align-items-center justify-content-between mt-2">
                         {{-- Pricing value is intentionally untouched --}}
                         <div class="product-price">{{ number_format($product->price) }} {{ __('SYP') }}</div>
+
+                        @if($product->is_sold_out)
+                            <span class="badge bg-secondary rounded-pill">{{ __('shop.menu.sold_out') }}</span>
+                        @else
+                            <form method="POST" action="{{ route('cart.add') }}" data-add-to-cart>
+                                @csrf
+                                <input type="hidden" name="product_id" value="{{ $product->id }}">
+                                <button type="submit" class="btn btn-gold btn-sm rounded-pill px-3">
+                                    🛒 {{ __('shop.menu.add') }}
+                                </button>
+                            </form>
+                        @endif
                     </div>
+                    @if($product->tracksStock() && ! $product->is_sold_out && $product->stock_quantity <= 5)
+                        <div class="small text-danger mt-1">{{ __('shop.menu.only_left', ['count' => $product->stock_quantity]) }}</div>
+                    @endif
                 </div>
             </div>
         </div>
