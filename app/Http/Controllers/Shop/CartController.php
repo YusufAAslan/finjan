@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Shop;
 
 use App\Http\Controllers\Controller;
 use App\Models\Product;
+use App\Models\User;
 use App\Shop\CartPricer;
 use App\Shop\CartService;
 use App\Shop\CouponService;
@@ -109,7 +110,7 @@ class CartController extends Controller
         return redirect()->route('cart.show')->with('success', __('shop.coupon.removed'));
     }
 
-    private function member(Request $request): ?\App\Models\User
+    private function member(Request $request): ?User
     {
         $user = $request->user();
 

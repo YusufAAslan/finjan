@@ -5,6 +5,7 @@ namespace App\Shop;
 use App\Enums\FulfillmentType;
 use App\Enums\OrderStatus;
 use App\Models\Order;
+use App\Models\User;
 use App\Push\PushMessage;
 use App\Push\PushNotifier;
 use Illuminate\Support\Facades\DB;
@@ -38,7 +39,7 @@ class OrderPushNotifications
 
         DB::afterCommit(function () use ($event, $replace, $orderId, $customerId, $tag): void {
             rescue(function () use ($event, $replace, $orderId, $customerId, $tag): void {
-                $member = \App\Models\User::query()->find($customerId);
+                $member = User::query()->find($customerId);
                 if ($member === null) {
                     return;
                 }

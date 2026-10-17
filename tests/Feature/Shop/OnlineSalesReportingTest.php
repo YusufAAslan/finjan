@@ -4,7 +4,9 @@ namespace Tests\Feature\Shop;
 
 use App\Enums\OrderStatus;
 use App\Models\Order;
-use App\Models\User;
+use App\Reports\ReportPeriod;
+use App\Reports\SalesReportService;
+use App\Sales\SalesAmounts;
 use Illuminate\Support\Facades\DB;
 
 /** Online orders must flow into the existing finance/refund machinery without distorting it. */
@@ -24,6 +26,26 @@ class OnlineSalesReportingTest extends ShopTestCase
         $this->actingAs($staff)->post(route('admin.online-orders.complete', $order->id), ['cash_received' => 40000]);
 
         $this->assertSame(1, Order::query()->whereIn('status', OrderStatus::salesValues())->count());
+    }
+
+    public function test_report_order_statistics_count_every_open_online_status(): void
+    {
+        $member = $this->makeUser(['email' => 'm@example.com']);
+        $staff = $this->makeUser(['role' => 'staff', 'email' => 's@example.com']);
+        $order = $this->placeOrder($member, $this->makeProduct(40000), 1);
+
+        foreach (['confirmed', 'preparing'] as $step) {
+            $this->actingAs($staff)->post(route('admin.online-orders.advance', $order->id), ['status' => $step]);
+        }
+        $this->assertSame(OrderStatus::Preparing, $order->fresh()->status);
+
+        $stats = app(SalesReportService::class)->orderStatistics(
+            ReportPeriod::fromDates(now()->subDay()->toDateString(), now()->addDay()->toDateString()),
+            ['average_order_value' => 0],
+        );
+
+        $this->assertSame(1, $stats['pending']);
+        $this->assertSame(1, $stats['total']);
     }
 
     public function test_completed_delivery_order_can_be_refunded_like_any_sale(): void
@@ -58,7 +80,7 @@ class OnlineSalesReportingTest extends ShopTestCase
         $revenue = DB::table('order_items')
             ->join('orders', 'orders.id', '=', 'order_items.order_id')
             ->where('orders.id', $order->id)
-            ->selectRaw('SUM('.\App\Sales\SalesAmounts::itemNetRevenueSql().') AS revenue')
+            ->selectRaw('SUM('.SalesAmounts::itemNetRevenueSql().') AS revenue')
             ->value('revenue');
 
         $this->assertEqualsWithDelta(30000, (float) $revenue, 0.01);

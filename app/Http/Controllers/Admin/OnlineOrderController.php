@@ -32,12 +32,14 @@ class OnlineOrderController extends Controller
             ->when(OrderStatus::tryFrom((string) $status), fn ($q, $s) => $q->where('status', $s->value))
             ->when($request->query('fulfillment'), fn ($q, $f) => $q->where('fulfillment_type', $f))
             ->when($request->query('search'), function ($q, string $term) {
+                // Escape LIKE wildcards so "%" or "_" in a search cannot match everything.
+                $like = addcslashes($term, '\\%_');
                 $digits = ltrim(preg_replace('/\D/', '', $term) ?? '', '0');
 
-                $q->where(function ($q) use ($term, $digits) {
+                $q->where(function ($q) use ($like, $digits) {
                     $q->whereHas('customer', fn ($c) => $c
-                        ->where('name', 'like', "%{$term}%")
-                        ->orWhere('phone', 'like', "%{$term}%"));
+                        ->where('name', 'like', "%{$like}%")
+                        ->orWhere('phone', 'like', "%{$like}%"));
 
                     if ($digits !== '') {
                         $q->orWhere('id', (int) $digits);

@@ -4,8 +4,8 @@ namespace App\Shop;
 
 use App\Enums\FulfillmentType;
 use App\Enums\OrderStatus;
-use App\Models\CouponRedemption;
 use App\Models\Coupon;
+use App\Models\CouponRedemption;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
