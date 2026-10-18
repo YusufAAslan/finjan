@@ -2064,6 +2064,54 @@ html.pwa-installed .pwa-only {
 
 [dir='rtl'] .cart-toast { transform: translate(50%, 20px); &.show { transform: translate(50%, 0); } }
 
+// Cart line: one row on desktop, two tidy rows on phones. Grid (not flex) so the line can
+// never push the page wider than the screen, and it mirrors itself automatically in RTL.
+.cart-line {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr) auto auto auto;
+    grid-template-areas: 'img info qty total remove';
+    align-items: center;
+    gap: .75rem 1rem;
+}
+.cart-line-img {
+    grid-area: img;
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: 12px;
+}
+.cart-line-info {
+    grid-area: info;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.cart-line-qty {
+    grid-area: qty;
+    display: flex;
+    align-items: center;
+    gap: .35rem;
+    .form-control { width: 70px; }
+}
+.cart-line-total {
+    grid-area: total;
+    min-width: 80px;
+    text-align: end;
+}
+.cart-line-remove { grid-area: remove; }
+
+@media (max-width: 575.98px) {
+    .cart-line {
+        grid-template-columns: 56px minmax(0, 1fr) auto;
+        grid-template-areas:
+            'img info remove'
+            'qty qty total';
+        gap: .6rem .75rem;
+    }
+    .cart-line-img { width: 56px; height: 56px; }
+    .cart-line-total { min-width: 0; font-size: 1.05rem; }
+    .cart-line-qty .form-control { width: 64px; }
+}
+
 .order-steps {
     display: flex;
     justify-content: space-between;
@@ -2071,7 +2119,9 @@ html.pwa-installed .pwa-only {
 }
 
 .order-step {
-    flex: 1;
+    flex: 1 1 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
     text-align: center;
     font-size: .75rem;
     color: #9ca3af;
@@ -2088,4 +2138,10 @@ html.pwa-installed .pwa-only {
 
     &.done { color: #1e3a8a; .dot { background: #1e3a8a; } }
     &.current { font-weight: 700; .dot { box-shadow: 0 0 0 4px rgba(30, 58, 138, .2); } }
+}
+
+// Delivery orders have six steps: keep them inside the card on narrow phones.
+@media (max-width: 575.98px) {
+    .order-steps { gap: .15rem; }
+    .order-step { font-size: .65rem; line-height: 1.25; }
 }
