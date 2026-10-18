@@ -18,10 +18,9 @@
                 <div class="card border-0 shadow-sm" style="border-radius:1rem;">
                     <div class="card-body p-0">
                         @foreach($summary->lines as $line)
-                            <div class="cart-line d-flex gap-3 align-items-center p-3 {{ ! $loop->last ? 'border-bottom' : '' }}">
-                                <img src="{{ $line->product->image_url }}" alt="" loading="lazy"
-                                     style="width:64px;height:64px;object-fit:cover;border-radius:12px;">
-                                <div class="flex-grow-1">
+                            <div class="cart-line p-3 {{ ! $loop->last ? 'border-bottom' : '' }}">
+                                <img src="{{ $line->product->image_url }}" alt="" loading="lazy" class="cart-line-img">
+                                <div class="cart-line-info">
                                     <div class="fw-bold">{{ $line->product->name }}</div>
                                     <div class="small text-muted">{{ number_format($line->unitPrice) }} {{ __('SYP') }}</div>
                                     @if($line->issue)
@@ -30,20 +29,20 @@
                                 </div>
 
                                 <form method="POST" action="{{ route('cart.update', $line->product) }}"
-                                      class="d-flex align-items-center gap-1">
+                                      class="cart-line-qty">
                                     @csrf @method('PATCH')
                                     <input type="number" name="quantity" value="{{ $line->quantity }}"
                                            min="0" max="{{ config('business.shop.max_item_quantity') }}"
-                                           class="form-control form-control-sm text-center" style="width:70px;"
+                                           class="form-control form-control-sm text-center"
                                            data-autosubmit aria-label="{{ __('shop.cart.quantity') }}">
                                     <button class="btn btn-sm btn-outline-secondary rounded-pill">{{ __('shop.cart.update') }}</button>
                                 </form>
 
-                                <div class="fw-bold text-nowrap" style="min-width:90px;text-align:end;">
+                                <div class="cart-line-total fw-bold text-nowrap">
                                     {{ number_format($line->total()) }}
                                 </div>
 
-                                <form method="POST" action="{{ route('cart.remove', $line->product) }}">
+                                <form method="POST" action="{{ route('cart.remove', $line->product) }}" class="cart-line-remove">
                                     @csrf @method('DELETE')
                                     <button class="btn btn-sm btn-link text-danger" aria-label="{{ __('shop.cart.remove') }}">✕</button>
                                 </form>
