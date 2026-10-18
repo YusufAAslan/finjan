@@ -20,9 +20,9 @@ final class CartService
 {
     public const SESSION_KEY = 'cart_token';
 
-    private bool $countLoaded = false;
+    public const COUNT_KEY = 'cart_count';
 
-    private int $count = 0;
+    private ?int $count = null;
 
     /** The current shopper's cart, optionally creating it. */
     public function current(bool $create = false): ?Cart
@@ -73,16 +73,25 @@ final class CartService
         return $cart;
     }
 
-    /** Total units in the current cart (for the navbar badge). Memoised per request. */
+    /**
+     * Total units in the current cart (for the navbar badge). Kept in the session so ordinary
+     * page views cost no queries; any cart change drops it and the next read recounts.
+     */
     public function count(): int
     {
-        if (! $this->countLoaded) {
-            $cart = $this->current();
-            $this->count = $cart ? (int) $cart->items()->sum('quantity') : 0;
-            $this->countLoaded = true;
-        }
+        return $this->count ??= (int) session()->get(self::COUNT_KEY, function (): int {
+            $count = (int) $this->current()?->items()->sum('quantity');
+            session([self::COUNT_KEY => $count]);
 
-        return $this->count;
+            return $count;
+        });
+    }
+
+    /** Call after anything that changes the cart's contents. */
+    public function forgetCount(): void
+    {
+        $this->count = null;
+        session()->forget(self::COUNT_KEY);
     }
 
     public function add(Product $product, int $quantity = 1, ?string $note = null): CartItem
@@ -110,7 +119,7 @@ final class CartService
             }
             $item->save();
             $cart->touch();
-            $this->countLoaded = false;
+            $this->forgetCount();
 
             return $item;
         });
@@ -142,7 +151,7 @@ final class CartService
         $item->note = $note !== null && trim($note) !== '' ? trim($note) : null;
         $item->save();
         $cart->touch();
-        $this->countLoaded = false;
+        $this->forgetCount();
     }
 
     public function remove(Product $product): void
@@ -154,7 +163,7 @@ final class CartService
 
         $cart->items()->where('product_id', $product->id)->delete();
         $cart->touch();
-        $this->countLoaded = false;
+        $this->forgetCount();
     }
 
     public function clear(): void
@@ -166,12 +175,14 @@ final class CartService
 
         $cart->items()->delete();
         $cart->forceFill(['coupon_id' => null])->save();
-        $this->countLoaded = false;
+        $this->forgetCount();
     }
 
     /** Moves a visitor's cart into the member's cart after sign-in. */
     public function mergeGuestCart(User $user): void
     {
+        $this->forgetCount(); // the badge may now belong to a different cart
+
         $token = session(self::SESSION_KEY);
         if (! is_string($token) || $token === '') {
             return;
@@ -213,7 +224,7 @@ final class CartService
             $guest->delete();
         });
 
-        $this->countLoaded = false;
+        $this->forgetCount();
     }
 
     private function assertOrderable(Product $product): void

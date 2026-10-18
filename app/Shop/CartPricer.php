@@ -58,6 +58,24 @@ final class CartPricer
         );
     }
 
+    /** The same priced cart for another fulfillment type, without reloading anything. */
+    public function withFulfillment(CartSummary $summary, FulfillmentType $type): CartSummary
+    {
+        [$fee, $free] = $this->deliveryFee($type, round($summary->subtotal - $summary->discount, 2));
+
+        return new CartSummary(
+            lines: $summary->lines,
+            subtotal: $summary->subtotal,
+            discount: $summary->discount,
+            deliveryFee: $fee,
+            total: round($summary->subtotal - $summary->discount + $fee, 2),
+            fulfillment: $type,
+            coupon: $summary->coupon,
+            couponProblem: $summary->couponProblem,
+            freeDelivery: $free,
+        );
+    }
+
     /** @return array{0: float, 1: bool} fee and whether it was waived */
     public function deliveryFee(FulfillmentType $type, float $subtotalAfterDiscount): array
     {

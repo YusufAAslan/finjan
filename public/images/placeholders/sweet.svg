@@ -1,0 +1,47 @@
+<svg viewBox="0 0 400 300"
+xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="bg-p" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%"   stop-color="#0F1E4A"/>
+<stop offset="100%" stop-color="#1E3A8A"/>
+</linearGradient>
+<linearGradient id="ps-p" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0%"   stop-color="#EDD87A"/>
+<stop offset="52%"  stop-color="#C9A84C"/>
+<stop offset="100%" stop-color="#8A5E20"/>
+</linearGradient>
+<radialGradient id="sheen-p" cx="38%" cy="32%" r="60%">
+<stop offset="0%"   stop-color="#FFF3C4" stop-opacity=".55"/>
+<stop offset="100%" stop-color="#C9A84C" stop-opacity="0"/>
+</radialGradient>
+</defs>
+<rect width="400" height="300" fill="url(#bg-p)"/>
+<ellipse cx="200" cy="228" rx="76" ry="11" fill="rgba(0,0,0,.32)"/>
+<ellipse cx="200" cy="222" rx="74" ry="13" fill="#C9A84C" opacity=".18"/>
+<ellipse cx="200" cy="222" rx="74" ry="13" fill="none"
+stroke="#C9A84C" stroke-width="1.4" opacity=".45"/>
+<ellipse cx="200" cy="175" rx="56" ry="50" fill="url(#ps-p)"/>
+<ellipse cx="200" cy="175" rx="56" ry="50" fill="url(#sheen-p)"/>
+<circle cx="200" cy="164" r="24" fill="none"
+stroke="#8A5E20" stroke-width="1.8" opacity=".6"/>
+<circle cx="200" cy="164" r="14" fill="none"
+stroke="#8A5E20" stroke-width="1.2" opacity=".5"/>
+<line x1="200" y1="164" x2="224" y2="164" stroke="#8A5E20" stroke-width="1.2" opacity=".42"/>
+<line x1="200" y1="164" x2="216.97" y2="180.97" stroke="#8A5E20" stroke-width="1.2" opacity=".42"/>
+<line x1="200" y1="164" x2="200" y2="188" stroke="#8A5E20" stroke-width="1.2" opacity=".42"/>
+<line x1="200" y1="164" x2="183.03" y2="180.97" stroke="#8A5E20" stroke-width="1.2" opacity=".42"/>
+<line x1="200" y1="164" x2="176" y2="164" stroke="#8A5E20" stroke-width="1.2" opacity=".42"/>
+<line x1="200" y1="164" x2="183.03" y2="147.03" stroke="#8A5E20" stroke-width="1.2" opacity=".42"/>
+<line x1="200" y1="164" x2="200" y2="140" stroke="#8A5E20" stroke-width="1.2" opacity=".42"/>
+<line x1="200" y1="164" x2="216.97" y2="147.03" stroke="#8A5E20" stroke-width="1.2" opacity=".42"/>
+<circle cx="184" cy="150" r="2.2" fill="#FFF" opacity=".58"/>
+<circle cx="217" cy="146" r="2"   fill="#FFF" opacity=".48"/>
+<circle cx="200" cy="146" r="2.6" fill="#FFF" opacity=".68"/>
+<ellipse cx="136" cy="212" rx="26" ry="22"
+fill="url(#ps-p)" opacity=".72"/>
+<ellipse cx="264" cy="214" rx="24" ry="20"
+fill="url(#ps-p)" opacity=".68"/>
+<text x="200" y="258" text-anchor="middle" font-size="11"
+fill="#C9A84C" font-family="Georgia,serif"
+letter-spacing="3.5" opacity=".9">FINJAN</text>
+</svg>

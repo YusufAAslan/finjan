@@ -22,9 +22,6 @@ $card-box-shadow:        0 4px 24px rgba(30, 58, 138, 0.08);
 // ── 2. Bootstrap 5 ───────────────────────────────────────────────────────────
 @import "bootstrap/scss/bootstrap";
 
-// ── 3. Google Fonts ──────────────────────────────────────────────────────────
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap');
-
 // ─── Brand token variables ────────────────────────────────────────────────────
 :root {
   --fg-blue:       #1E3A8A;
@@ -559,17 +556,6 @@ html[dir="rtl"] {
     // Real image scale
     .product-img-wrapper img {
       transform: scale(1.05);
-    }
-
-    // SVG placeholder: magnify slightly and let internal animations run faster
-    .product-placeholder {
-      transform: scale(1.08);
-    }
-    .steam-wisp {
-      animation-duration: 0.85s !important;
-    }
-    .ice-cube {
-      animation-duration: 0.7s !important;
     }
 
     // Title + price shift to brand gold — guides the eye from name to value
@@ -1580,51 +1566,7 @@ html[dir="rtl"] {
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: rgba(30,58,138,.25); border-radius: 10px; }
 
-// ─── Menu Page — SVG Placeholders, Animations & Ribbon ───────────────────────
-
-// ── SVG placeholder fills the image slot and transitions smoothly on hover ───
-.product-placeholder {
-  width: 100%;
-  height: 100%;
-  display: block;
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform;
-}
-
-// ── Steam wisp animation (dallah + espresso) ─────────────────────────────────
-// Three staggered wisps create a natural, non-mechanical rising-steam effect.
-@keyframes smoothSteam {
-  0%   { stroke-dashoffset: 60; opacity: 0; }
-  20%  { opacity: 0.8; }
-  80%  { opacity: 0.4; }
-  100% { stroke-dashoffset: -60; opacity: 0; }
-}
-
-.steam-wisp {
-  stroke-dasharray: 30 60;
-  stroke-dashoffset: 60;
-  animation: smoothSteam 2.2s ease-in-out infinite;
-}
-.steam-1 { animation-delay: 0s;     animation-duration: 2.2s; }
-.steam-2 { animation-delay: 0.55s;  animation-duration: 2.6s; }
-.steam-3 { animation-delay: 1.1s;   animation-duration: 2.0s; }
-
-// ── Ice-cube micro-particle drift (cold drinks) ───────────────────────────────
-// Slight vertical bob + gentle tilt gives the impression of ice floating.
-@keyframes iceDrift {
-  0%   { transform-origin: center; transform: translateY(0)   rotate(var(--ice-rot,  0deg)); }
-  50%  { transform-origin: center; transform: translateY(-5px) rotate(var(--ice-rot, 4deg)); }
-  100% { transform-origin: center; transform: translateY(0)   rotate(var(--ice-rot,  0deg)); }
-}
-
-.ice-cube {
-  animation: iceDrift 3.5s ease-in-out infinite;
-  --ice-rot: 0deg;
-}
-.ice-1 { animation-delay: 0s;    animation-duration: 3.4s; --ice-rot: -16deg; }
-.ice-2 { animation-delay: 0.6s;  animation-duration: 4.0s; --ice-rot:  11deg; }
-.ice-3 { animation-delay: 1.1s;  animation-duration: 3.2s; --ice-rot:  22deg; }
-.ice-4 { animation-delay: 1.7s;  animation-duration: 3.8s; --ice-rot:  -9deg; }
+// ─── Menu Page — Ribbon ───────────────────────
 
 // ── Premium diagonal "Featured / مميز" ribbon ─────────────────────────────────
 // Replaces the flat badge with a metallic gold diagonal corner ribbon.
