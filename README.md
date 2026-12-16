@@ -50,13 +50,21 @@ More: [admin dashboard](docs/screenshots/admin-dashboard.png) · [online orders]
 **Engagement**
 - Web push notifications (VAPID): loyalty events and admin campaigns
 
+**AI menu assistant ("Ask Finjan")**
+- Customers ask in Arabic or English ("something strong without milk?") and get a short answer with up to three dishes from the live menu
+- Runs on Claude through the official Anthropic PHP SDK, and stays off until an API key is set ([how it works](docs/ai-menu-assistant.md))
+
 ## Engineering highlights
 
 - **200+ automated tests and 1,000+ assertions**, covering checkout, refunds, reports, authorization (IDOR) and push. They run on every pull request in GitHub Actions.
 - **Domain folders instead of fat controllers:** `app/Sales`, `app/Shop`, `app/Reports`, `app/Push`. Controllers stay thin.
 - **Money safety:** multi-step payment operations run inside database transactions; every net/gross/refund figure comes from one `SalesAmounts` class, so reports and receipts cannot disagree.
 - **Security:** route-model bindings scoped against IDOR, privileged user fields excluded from mass assignment, and rate limits on login, checkout, coupon, QR-scan and push-send routes.
-- **AI-agent ready:** [`AGENTS.md`](AGENTS.md) and [`docs/architecture.md`](docs/architecture.md) give coding agents (Claude Code, Cursor, Codex) the commands, the structure and the business rules they must not break.
+- **LLM integration built like production code:**
+  - The model sees only the active menu, answers in a fixed JSON schema, and every product it recommends is checked against the database.
+  - Rate limits and a timeout keep cost down, and failures return one generic message.
+  - Every path is tested offline with a mocked transport.
+- **AI-agent ready:** [`AGENTS.md`](AGENTS.md) and [`docs/architecture.md`](docs/architecture.md) give coding agents (Claude Code, Cursor, Codex) the commands, the structure and the business rules they must not break. Project skills in [`.claude/skills/`](.claude/skills) add step-by-step playbooks for verification, new features, bilingual UI, sales changes and releases.
 
 ## Tech stack
 
@@ -101,11 +109,11 @@ The suite uses in-memory SQLite (`phpunit.xml`), so it needs no database setup.
 - [`docs/architecture.md`](docs/architecture.md): layers, request lifecycle, sales and payment flow, security model, technical debt
 - [`docs/sales-testing.md`](docs/sales-testing.md): manual test scenarios for checkout, refunds and reports
 - [`docs/web-push.md`](docs/web-push.md): push notification setup
+- [`docs/ai-menu-assistant.md`](docs/ai-menu-assistant.md): the AI menu assistant (design, safety, cost, tests)
 - [`docs/queue-and-scheduler.md`](docs/queue-and-scheduler.md): background work without a long-running worker
 
 ## Roadmap
 
-- **AI menu assistant:** customers describe what they feel like, in Arabic or English, and get recommendations from the live menu (LLM with tool calling)
 - **Voice ordering:** a voice agent (ElevenLabs) that builds the cart through the same checkout services
 - **WhatsApp order notifications**
 - **Card payments** next to cash (the `payments` table already supports more methods), inventory tracking and item-level refunds

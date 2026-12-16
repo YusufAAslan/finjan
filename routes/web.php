@@ -22,6 +22,7 @@ use App\Http\Controllers\Shop\CartController;
 use App\Http\Controllers\Shop\CheckoutController as ShopCheckout;
 use App\Http\Controllers\Member\ProfileController as MemberProfile;
 use App\Http\Controllers\Member\PushSubscriptionController as MemberPushSubscription;
+use App\Http\Controllers\MenuAssistantController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\MembershipController;
 use Illuminate\Support\Facades\Route;
@@ -29,6 +30,9 @@ use Illuminate\Support\Facades\Route;
 // ─── Public Routes ────────────────────────────────────────────────────────────
 Route::get('/',          [HomeController::class, 'index'])->name('home');
 Route::get('/menu',      [MenuController::class, 'index'])->name('menu');
+// "Ask Finjan" AI menu assistant: each question costs an API call, so keep the limit tight.
+Route::post('/menu/assistant', MenuAssistantController::class)
+     ->middleware('throttle:10,1')->name('menu.assistant');
 Route::get('/membership',[MembershipController::class, 'index'])->name('membership');
 
 // ─── Shop: cart (visitors and members) ────────────────────────────────────────

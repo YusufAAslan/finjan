@@ -28,6 +28,7 @@ CI (`.github/workflows/ci.yml`, GitHub Actions) builds the assets and runs `php 
 | Online ordering: cart, pricing, coupons, order workflow | `app/Shop/`: `CartService`, `CartPricer`, `CouponService`, `OnlineCheckoutService`, `OrderWorkflow` |
 | Sales reports and Excel export | `app/Reports/`: `SalesReportService`, `SalesReportExport`, `ReportPeriod` |
 | Web push and campaigns | `app/Push/` ([`docs/web-push.md`](docs/web-push.md)) |
+| AI menu assistant ("Ask Finjan") | `app/AI/`: `MenuAssistant` (prompt and answer checks), `ClaudeAssistantModel` (the only class that calls the Anthropic SDK) and the `AssistantModel` interface ([`docs/ai-menu-assistant.md`](docs/ai-menu-assistant.md)) |
 | Status values | `app/Enums/` (backed enums with helper methods) |
 | HTTP | `app/Http/Controllers/` (thin), `app/Http/Requests/{Admin,Auth,Shop}/`, `app/Http/Middleware/` |
 | Routes and schedule | `routes/web.php` (all HTTP routes), `routes/console.php` (schedule), middleware aliases in `bootstrap/app.php` |
@@ -39,6 +40,7 @@ Documentation:
 - [`docs/architecture.md`](docs/architecture.md): read sections 13 (conventions) and 16 (working on the project) before you change business logic.
 - [`docs/queue-and-scheduler.md`](docs/queue-and-scheduler.md): background work without a worker process.
 - [`docs/web-push.md`](docs/web-push.md): web push.
+- [`docs/ai-menu-assistant.md`](docs/ai-menu-assistant.md): the AI menu assistant, its safety checks and its cost limits.
 - [`docs/sales-testing.md`](docs/sales-testing.md): the sales dataset and the report totals it should produce.
 
 ## Roles and access
@@ -85,6 +87,8 @@ Documentation:
 
 - Use free and open-source tools and packages only. Adding a paid SaaS, a paid API or a paid package needs the owner's explicit approval.
 - A feature that calls a third-party or paid API must be optional: configured in `.env`, switched off when the key is empty, and fully tested with fakes.
+- The public catalog (`Product::catalog()`, used by the home and menu pages) is cached for 60 s. Saving or deleting a `Product` or `Category` model clears it. `increment()`, `decrement()` and query-builder updates don't, so stock changes from orders can take up to 60 s to show on the menu.
+- The AI assistant shows the pattern: `ANTHROPIC_API_KEY` empty means no widget and a 503 from the endpoint. Tests use `tests/Fakes/FakeAssistantModel.php`, and `ClaudeAssistantModelTest` runs the real SDK over a mocked Guzzle transport.
 - Production has no Redis, no Supervisor and no websocket server. Cache uses `file`. Background jobs use the `database` queue, which the scheduler drains every minute ([`docs/queue-and-scheduler.md`](docs/queue-and-scheduler.md)).
 - `.npmrc` sets `ignore-scripts=true`; keep it. Commit `composer.lock` and `package-lock.json` together with any dependency change.
 

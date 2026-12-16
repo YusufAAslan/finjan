@@ -53,4 +53,10 @@ return [
         'ttl' => 86400,
     ],
 
+    // "Ask Finjan" menu assistant (app/AI). Empty key = feature off: no widget, endpoint answers 503.
+    'anthropic' => [
+        'key' => env('ANTHROPIC_API_KEY'),
+        'model' => env('ANTHROPIC_MODEL', 'claude-opus-5-5'),
+    ],
+
 ];
