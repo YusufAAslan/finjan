@@ -87,7 +87,8 @@ Documentation:
 
 - Use free and open-source tools and packages only. Adding a paid SaaS, a paid API or a paid package needs the owner's explicit approval.
 - A feature that calls a third-party or paid API must be optional: configured in `.env`, switched off when the key is empty, and fully tested with fakes.
-- The public catalog (`Product::catalog()`, used by the home and menu pages) is cached for 60 s. Saving or deleting a `Product` or `Category` model clears it. `increment()`, `decrement()` and query-builder updates don't, so stock changes from orders can take up to 60 s to show on the menu.
+- The public catalog (`Product::catalog()`, used by the home and menu pages) is cached for 60 s. `Product::forgetCatalog()` clears it once the current transaction commits. Model events call it on every `Product` create, update (including `increment()` and `decrement()`) and delete, and on every `Category` save and delete.
+- Query-builder writes skip model events, so call `Product::forgetCatalog()` after them, as `OrderWorkflow::restock()` does.
 - The AI assistant shows the pattern: `ANTHROPIC_API_KEY` empty means no widget and a 503 from the endpoint. Tests use `tests/Fakes/FakeAssistantModel.php`, and `ClaudeAssistantModelTest` runs the real SDK over a mocked Guzzle transport.
 - Production has no Redis, no Supervisor and no websocket server. Cache uses `file`. Background jobs use the `database` queue, which the scheduler drains every minute ([`docs/queue-and-scheduler.md`](docs/queue-and-scheduler.md)).
 - `.npmrc` sets `ignore-scripts=true`; keep it. Commit `composer.lock` and `package-lock.json` together with any dependency change.

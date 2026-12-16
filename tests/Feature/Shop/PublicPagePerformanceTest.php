@@ -6,6 +6,7 @@ use App\Enums\FulfillmentType;
 use App\Models\Product;
 use App\Shop\CartPricer;
 use App\Shop\CartService;
+use App\Shop\OrderWorkflow;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
@@ -76,6 +77,46 @@ class PublicPagePerformanceTest extends ShopTestCase
         $product->update(['name_en' => 'Mocha']);
         $this->get(route('menu'))->assertSee('Mocha')->assertDontSee('Latte');
         $this->assertTrue(Cache::has(Product::CATALOG_CACHE_KEY));
+    }
+
+    public function test_an_order_that_uses_up_the_stock_shows_sold_out_on_the_menu_right_away(): void
+    {
+        $product = $this->makeProduct(attrs: ['name_en' => 'Kunafa']);
+        $product->update(['stock_quantity' => 1]);
+        $this->get(route('menu'))->assertDontSee(__('shop.menu.sold_out')); // warms the cache
+
+        $this->placeOrder($this->makeUser(), $product);
+
+        $this->assertSame(0, $product->fresh()->stock_quantity);
+        $this->get(route('menu'))->assertSee(__('shop.menu.sold_out'));
+    }
+
+    public function test_cancelling_an_order_puts_its_stock_back_on_the_menu_right_away(): void
+    {
+        $product = $this->makeProduct(attrs: ['name_en' => 'Kunafa']);
+        $product->update(['stock_quantity' => 1]);
+        $order = $this->placeOrder($this->makeUser(), $product);
+        $this->get(route('menu'))->assertSee(__('shop.menu.sold_out')); // warms the cache
+
+        app(OrderWorkflow::class)->cancel($order, $this->makeUser(['role' => 'staff']));
+
+        $this->assertSame(1, $product->fresh()->stock_quantity);
+        $this->get(route('menu'))->assertDontSee(__('shop.menu.sold_out'));
+    }
+
+    public function test_the_catalog_cache_clears_only_once_the_stock_change_commits(): void
+    {
+        $product = $this->makeProduct();
+        $product->update(['stock_quantity' => 2]);
+        Product::catalog(); // warms the cache
+
+        DB::transaction(function () use ($product): void {
+            $product->decrement('stock_quantity');
+            // A request reading now would still see the old stock, so the cache must survive until commit.
+            $this->assertTrue(Cache::has(Product::CATALOG_CACHE_KEY));
+        });
+
+        $this->assertFalse(Cache::has(Product::CATALOG_CACHE_KEY));
     }
 
     public function test_home_shows_only_featured_products_from_the_cached_catalog(): void

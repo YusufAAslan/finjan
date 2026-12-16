@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class Product extends Model
@@ -27,10 +28,10 @@ class Product extends Model
     protected function casts(): array
     {
         return [
-            'price'       => 'decimal:2',
+            'price' => 'decimal:2',
             'stock_quantity' => 'integer',
             'is_featured' => 'boolean',
-            'is_active'   => 'boolean',
+            'is_active' => 'boolean',
         ];
     }
 
@@ -50,7 +51,7 @@ class Product extends Model
     public function getImageUrlAttribute(): string
     {
         return $this->image
-            ? asset('storage/' . $this->image)
+            ? asset('storage/'.$this->image)
             : asset("images/placeholders/{$this->placeholder_type}.svg");
     }
 
@@ -75,7 +76,8 @@ class Product extends Model
 
     /**
      * Active categories and products for the public pages. Cached for a minute and cleared
-     * whenever the catalog is edited; stock is always re-checked under a lock when ordering.
+     * after every committed change to the catalog or to stock (see forgetCatalog()); stock is
+     * always re-checked under a lock when ordering.
      */
     public static function catalog(): array
     {
@@ -85,11 +87,22 @@ class Product extends Model
         ]);
     }
 
+    /**
+     * Drops the cached catalog once the current transaction commits (at once outside one), so a
+     * request that reads in the meantime cannot cache the old rows again. Writes that skip model
+     * events, such as query-builder increments, must call this themselves.
+     */
+    public static function forgetCatalog(): void
+    {
+        DB::afterCommit(fn () => Cache::forget(self::CATALOG_CACHE_KEY));
+    }
+
     protected static function booted(): void
     {
-        $forget = fn () => Cache::forget(self::CATALOG_CACHE_KEY);
+        $forget = fn () => static::forgetCatalog();
 
-        static::saved($forget);
+        static::created($forget);
+        static::updated($forget); // also fired by $product->increment() / decrement(), unlike `saved`
         static::deleted($forget);
     }
 
@@ -128,6 +141,13 @@ class Product extends Model
 
     // ─── Scopes ───────────────────────────────────────────────────────────────
 
-    public function scopeActive($query)   { return $query->where('is_active', true); }
-    public function scopeFeatured($query) { return $query->where('is_featured', true); }
+    public function scopeActive($query)
+    {
+        return $query->where('is_active', true);
+    }
+
+    public function scopeFeatured($query)
+    {
+        return $query->where('is_featured', true);
+    }
 }
