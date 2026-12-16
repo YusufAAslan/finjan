@@ -97,6 +97,7 @@ The suite uses in-memory SQLite (`phpunit.xml`), so it needs no database setup.
 
 ## Documentation
 
+- [`AGENTS.md`](AGENTS.md): contributor and AI-agent rules (commands, business rules, testing, definition of done) and the playbooks in [`.claude/skills/`](.claude/skills)
 - [`docs/architecture.md`](docs/architecture.md): layers, request lifecycle, sales and payment flow, security model, technical debt
 - [`docs/sales-testing.md`](docs/sales-testing.md): manual test scenarios for checkout, refunds and reports
 - [`docs/web-push.md`](docs/web-push.md): push notification setup
