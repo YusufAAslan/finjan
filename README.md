@@ -2,6 +2,8 @@
 
 **Coffee-shop platform: bilingual storefront, online ordering, loyalty club, cash POS and sales analytics, in one Laravel app.**
 
+**Live:** [finjan.cafe](https://finjan.cafe), the café's production site
+
 [![CI](https://github.com/YusufAAslan/finjan/actions/workflows/ci.yml/badge.svg)](https://github.com/YusufAAslan/finjan/actions/workflows/ci.yml)
 ![PHP](https://img.shields.io/badge/PHP-8.4-777BB4?style=flat-square&logo=php&logoColor=white)
 ![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20?style=flat-square&logo=laravel&logoColor=white)
