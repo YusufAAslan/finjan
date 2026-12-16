@@ -152,6 +152,9 @@ final class OrderWorkflow
                     ->whereNotNull('stock_quantity')
                     ->increment('stock_quantity', $item->quantity);
             });
+
+        // The query-builder increment fires no model events, so refresh the menu's cached stock here.
+        Product::forgetCatalog();
     }
 
     /** A cancelled order must not use up the customer's or the coupon's allowance. */
