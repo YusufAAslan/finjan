@@ -34,7 +34,7 @@ class CheckoutController extends Controller
             return redirect()->route('cart.show')->with('error', $pickup->couponProblem ?? $pickup->issues()->first());
         }
 
-        $delivery = $this->pricer->summarize($cart, $user, FulfillmentType::Delivery);
+        $delivery = $this->pricer->withFulfillment($pickup, FulfillmentType::Delivery);
         $addresses = $user->addresses()->orderByDesc('is_default')->orderBy('id')->get();
 
         return view('shop.checkout', compact('pickup', 'delivery', 'addresses'));
@@ -63,11 +63,15 @@ class CheckoutController extends Controller
                 : null;
 
             if ($justPlaced !== null) {
+                $this->carts->forgetCount();
+
                 return redirect()->route('member.orders.show', $justPlaced->id);
             }
 
             throw $e;
         }
+
+        $this->carts->forgetCount(); // the cart was emptied by the order
 
         return redirect()
             ->route('member.orders.show', $order->id)

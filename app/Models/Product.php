@@ -4,9 +4,20 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 
 class Product extends Model
 {
+    public const CATALOG_CACHE_KEY = 'catalog.public';
+
+    /** Placeholder artwork (public/images/placeholders/{type}.svg), first match wins. */
+    private const PLACEHOLDER_KEYWORDS = [
+        'dallah' => ['arabic', 'traditional', 'عربي', 'دلة', 'قهوه'],
+        'cold' => ['cold', 'frappe', 'frappé', 'iced', 'juice', 'بارد', 'مثلج', 'عصير', 'سموثي'],
+        'sweet' => ['sweet', 'maamoul', 'dessert', 'pastry', 'حلوى', 'معمول', 'كعك', 'حلويات', 'بسكويت'],
+    ];
+
     protected $fillable = [
         'category_id', 'name_ar', 'name_en',
         'description_ar', 'description_en',
@@ -40,7 +51,46 @@ class Product extends Model
     {
         return $this->image
             ? asset('storage/' . $this->image)
-            : asset('images/product-placeholder.png');
+            : asset("images/placeholders/{$this->placeholder_type}.svg");
+    }
+
+    /** dallah | cold | sweet | espresso, guessed from the category and product names. */
+    public function getPlaceholderTypeAttribute(): string
+    {
+        $text = Str::lower(implode(' ', [
+            $this->category?->slug, $this->category?->name_en, $this->category?->name_ar,
+            $this->name_en, $this->name_ar,
+        ]));
+
+        foreach (self::PLACEHOLDER_KEYWORDS as $type => $keywords) {
+            if (Str::contains($text, $keywords)) {
+                return $type;
+            }
+        }
+
+        return 'espresso';
+    }
+
+    // ─── Public catalog (menu + home) ─────────────────────────────────────────
+
+    /**
+     * Active categories and products for the public pages. Cached for a minute and cleared
+     * whenever the catalog is edited; stock is always re-checked under a lock when ordering.
+     */
+    public static function catalog(): array
+    {
+        return Cache::remember(self::CATALOG_CACHE_KEY, 60, fn () => [
+            'categories' => Category::where('is_active', true)->orderBy('sort_order')->get(),
+            'products' => static::with('category')->active()->orderBy('sort_order')->get(),
+        ]);
+    }
+
+    protected static function booted(): void
+    {
+        $forget = fn () => Cache::forget(self::CATALOG_CACHE_KEY);
+
+        static::saved($forget);
+        static::deleted($forget);
     }
 
     // ─── Stock (online ordering) ──────────────────────────────────────────────

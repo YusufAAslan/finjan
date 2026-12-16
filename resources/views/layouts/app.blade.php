@@ -8,9 +8,6 @@
     <meta name="description" content="@yield('meta_description', __('hero.subtitle'))">
     <x-pwa-head />
 
-    {{-- Preconnect for Google Fonts speed --}}
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
     @vite(['resources/scss/app.scss', 'resources/js/app.js'])
 

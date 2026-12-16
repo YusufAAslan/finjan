@@ -25,6 +25,7 @@ class CartController extends Controller
     public function show(Request $request): View
     {
         $summary = $this->pricer->summarize($this->carts->current(), $this->member($request));
+        session([CartService::COUNT_KEY => $summary->itemCount()]); // heals a badge left stale by another device
 
         return view('shop.cart', compact('summary'));
     }

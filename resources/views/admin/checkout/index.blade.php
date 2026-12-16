@@ -113,15 +113,12 @@
                             <div id="memberScanStatus" class="small mt-1" role="status" aria-live="polite"></div>
                         </div>
                         <div>
-                            <label class="form-label" for="customerId">{{ __('checkout.customer') }}</label>
-                            <select class="form-select" name="customer_id" id="customerId">
-                                <option value="">{{ __('checkout.walk_in') }}</option>
-                                @foreach($members as $member)
-                                    <option value="{{ $member->id }}" @selected(old('customer_id') == $member->id)>
-                                        {{ $member->name }}{{ $member->member_card_number ? " — {$member->member_card_number}" : '' }}
-                                    </option>
-                                @endforeach
-                            </select>
+                            <label class="form-label" for="customerSearch">{{ __('checkout.customer') }}</label>
+                            <input type="hidden" name="customer_id" id="customerId" value="{{ $selectedMember?->id }}">
+                            <input type="search" class="form-control" id="customerSearch" list="customerResults"
+                                   autocomplete="off" placeholder="{{ __('checkout.walk_in') }}"
+                                   value="{{ $selectedMember ? $selectedMember->name.($selectedMember->member_card_number ? " — {$selectedMember->member_card_number}" : '') : '' }}">
+                            <datalist id="customerResults"></datalist>
                         </div>
                         <div>
                             <label class="form-label" for="discountAmount">{{ __('checkout.discount') }}</label>
@@ -252,7 +249,31 @@
 
     const scanInput = document.getElementById('memberScan');
     const scanStatus = document.getElementById('memberScanStatus');
-    const customerSelect = document.getElementById('customerId');
+    const customerId = document.getElementById('customerId');
+    const customerSearch = document.getElementById('customerSearch');
+    const customerResults = document.getElementById('customerResults');
+    let searchTimer;
+
+    // Typeahead: picking a suggestion stores its id; any other text means a walk-in customer.
+    customerSearch.addEventListener('input', () => {
+        const term = customerSearch.value.trim();
+        const match = [...customerResults.options].find(option => option.value === customerSearch.value);
+        customerId.value = match ? match.dataset.id : '';
+        clearTimeout(searchTimer);
+        if (match || term.length < 2) return;
+
+        searchTimer = setTimeout(async () => {
+            const response = await fetch(@json(route('admin.members.search')) + '?q=' + encodeURIComponent(term), {
+                headers: { 'Accept': 'application/json' },
+            }).catch(() => null);
+            const rows = response?.ok ? await response.json().catch(() => []) : [];
+            customerResults.replaceChildren(...rows.map(row => {
+                const option = new Option('', row.label);
+                option.dataset.id = row.id;
+                return option;
+            }));
+        }, 250);
+    });
 
     async function lookupMember(token) {
         scanInput.value = '';
@@ -267,10 +288,11 @@
         }).catch(() => null);
         const data = response ? await response.json().catch(() => ({})) : {};
 
-        if (response?.ok) {
-            customerSelect.value = String(data.id);
+        const selected = !!response?.ok;
+        if (selected) {
+            customerId.value = String(data.id);
+            customerSearch.value = data.name;
         }
-        const selected = response?.ok && customerSelect.value === String(data.id);
         scanStatus.className = `small mt-1 fw-semibold ${selected ? 'text-success' : 'text-danger'}`;
         scanStatus.textContent = selected
             ? @json(__('checkout.scan.selected')).replace(':name', data.name).replace(':points', data.points_balance)
