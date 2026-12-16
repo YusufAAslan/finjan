@@ -438,4 +438,8 @@
     </div>
 </div>
 
+@if($assistantEnabled)
+    @include('menu.assistant')
+@endif
+
 @endsection

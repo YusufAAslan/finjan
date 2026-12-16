@@ -2145,3 +2145,61 @@ html.pwa-installed .pwa-only {
     .order-steps { gap: .15rem; }
     .order-step { font-size: .65rem; line-height: 1.25; }
 }
+
+// ─── "Ask Finjan" AI menu assistant (resources/views/menu/assistant.blade.php) ──
+.menu-assistant-toggle {
+  position: fixed;
+  bottom: 1.25rem;
+  inset-inline-end: 1.25rem;
+  z-index: 1040; // below the offcanvas (1045)
+  padding: .6rem 1.1rem;
+  font-weight: 700;
+}
+
+.menu-assistant {
+  --bs-offcanvas-width: min(420px, 100vw);
+  background: var(--fg-cream);
+
+  .offcanvas-header { background: var(--fg-dark); color: var(--fg-cream); }
+  // margin-inline-start keeps the close button at the far end in both LTR and RTL.
+  .offcanvas-header .btn-close { filter: invert(1); margin: 0; margin-inline-start: auto; }
+}
+
+.menu-assistant-msg {
+  max-width: 85%;
+  margin-bottom: .6rem;
+  padding: .6rem .9rem;
+  border-radius: var(--fg-radius);
+  line-height: 1.6;
+  white-space: pre-line;
+
+  &.bot { background: #fff; box-shadow: var(--fg-shadow); margin-inline-end: auto; }
+  &.user { background: var(--fg-blue); color: var(--fg-cream); margin-inline-start: auto; }
+  &.pending { opacity: .6; font-style: italic; }
+  &.error { border: 1px solid rgba(220, 53, 69, .35); color: #842029; }
+}
+
+.menu-assistant-products {
+  margin: 0 0 .8rem;
+  padding: .6rem;
+  border-radius: var(--fg-radius);
+  background: var(--fg-cream-dark);
+}
+
+.menu-assistant-products-title {
+  margin-bottom: .4rem;
+  font-size: .8rem;
+  font-weight: 700;
+  color: var(--fg-dark);
+}
+
+.menu-assistant-product {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .3rem 0;
+
+  img { width: 44px; height: 44px; object-fit: cover; border-radius: .5rem; }
+  .menu-assistant-product-name { flex: 1; font-weight: 600; }
+  small { color: var(--fg-blue); font-weight: 700; white-space: nowrap; }
+}

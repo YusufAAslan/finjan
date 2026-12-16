@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\AI\AssistantModel;
+use App\AI\ClaudeAssistantModel;
 use App\Models\Order;
 use App\Models\User;
 use GuzzleHttp\Client as GuzzleClient;
@@ -31,6 +33,14 @@ class AppServiceProvider extends ServiceProvider
                 new GuzzleClient(['timeout' => 10, 'connect_timeout' => 5, 'allow_redirects' => false]),
             );
         });
+
+        // "Ask Finjan" menu assistant. The SDK client is built lazily, so this costs nothing while ANTHROPIC_API_KEY is empty.
+        $this->app->bind(AssistantModel::class, fn (): AssistantModel => new ClaudeAssistantModel(
+            apiKey: config('services.anthropic.key'),
+            model: config('services.anthropic.model'),
+            // A customer is waiting on the page: fail fast rather than hang.
+            requestOptions: ['timeout' => 25.0, 'maxRetries' => 1],
+        ));
     }
 
     public function boot(): void
