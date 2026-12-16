@@ -64,8 +64,9 @@ Route::middleware('guest')->group(function () {
     Route::post('/login',   [AuthController::class, 'login'])
          ->middleware('throttle:5,1');
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+    // Looser than login: a café's Wi-Fi shares one IP between many new members.
     Route::post('/register',[AuthController::class, 'register'])
-         ->middleware('throttle:5,1');
+         ->middleware('throttle:20,1');
 
     Route::get('/forgot-password',        [PasswordResetController::class, 'create'])->name('password.request');
     Route::post('/forgot-password',       [PasswordResetController::class, 'store'])
@@ -97,6 +98,8 @@ Route::middleware(['auth', 'staff'])
     Route::post('/checkout', [AdminCheckout::class, 'store'])->name('checkout.store');
     Route::post('/checkout/scan', [AdminCheckout::class, 'scan'])
          ->middleware('throttle:30,1')->name('checkout.scan');
+    Route::get('/members/search', [AdminCheckout::class, 'search'])
+         ->middleware('throttle:120,1')->name('members.search');
 
     // Online orders: staff work the queue, hand over and collect cash
     Route::get('/online-orders', [AdminOnlineOrder::class, 'index'])->name('online-orders.index');

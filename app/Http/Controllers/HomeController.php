@@ -9,12 +9,7 @@ class HomeController extends Controller
 {
     public function index(): View
     {
-        $featured = Product::with('category')
-                            ->active()
-                            ->featured()
-                            ->orderBy('sort_order')
-                            ->take(8)
-                            ->get();
+        $featured = Product::catalog()['products']->where('is_featured', true)->take(8);
 
         return view('home', compact('featured'));
     }

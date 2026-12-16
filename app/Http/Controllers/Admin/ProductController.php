@@ -132,7 +132,7 @@ class ProductController extends Controller
             'price'          => ['required', 'numeric', 'min:0'],
             // Empty = unlimited. A number is the units available to order online.
             'stock_quantity' => ['nullable', 'integer', 'min:0', 'max:1000000'],
-            'sort_order'     => ['nullable', 'integer', 'min:0'],
+            'sort_order'     => ['nullable', 'integer', 'min:0', 'max:255'], // tinyint column
             'is_featured'    => ['boolean'],
             'is_active'      => ['boolean'],
             'image'          => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],

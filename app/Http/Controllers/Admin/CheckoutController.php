@@ -24,12 +24,38 @@ class CheckoutController extends Controller
                 ->orderBy('category_id')
                 ->orderBy('sort_order')
                 ->get(),
-            'members' => User::query()
+            // Only the member re-selected after a validation error; the rest come from search().
+            'selectedMember' => old('customer_id')
+                ? User::query()->where('role', 'member')->find(old('customer_id'), ['id', 'name', 'member_card_number'])
+                : null,
+        ]);
+    }
+
+    /** Typeahead for the cashier: active members whose card, phone or name starts with the term. */
+    public function search(Request $request): JsonResponse
+    {
+        $term = trim((string) $request->query('q'));
+        if (mb_strlen($term) < 2) {
+            return response()->json([]);
+        }
+
+        $like = addcslashes($term, '\\%_').'%';
+
+        return response()->json(
+            User::query()
                 ->where('role', 'member')
                 ->where('is_active', true)
+                ->where(fn ($q) => $q->where('member_card_number', 'like', $like)
+                    ->orWhere('phone', 'like', $like)
+                    ->orWhere('name', 'like', $like))
                 ->orderBy('name')
-                ->get(['id', 'name', 'member_card_number']),
-        ]);
+                ->limit(10)
+                ->get(['id', 'name', 'member_card_number'])
+                ->map(fn (User $member) => [
+                    'id' => $member->id,
+                    'label' => $member->name.($member->member_card_number ? " — {$member->member_card_number}" : ''),
+                ]),
+        );
     }
 
     public function scan(Request $request, MemberQrToken $tokens): JsonResponse
