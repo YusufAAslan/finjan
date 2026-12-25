@@ -53,8 +53,8 @@ More: [admin dashboard](docs/screenshots/admin-dashboard.png) · [online orders]
 - Web push notifications (VAPID): loyalty events and admin campaigns
 
 **AI menu assistant ("Ask Finjan")**
-- Customers ask in Arabic or English ("something strong without milk?") and get a short answer with up to three dishes from the live menu
-- Runs on Claude through the official Anthropic PHP SDK, and stays off until an API key is set ([how it works](docs/ai-menu-assistant.md))
+- Customers ask in Arabic, Turkish or English ("something strong without milk?") and get a short answer with up to three dishes from the live menu
+- Runs on Groq's OpenAI-compatible API using free-tier models; add `GROQ_API_KEY` to enable answers ([how it works](docs/ai-menu-assistant.md))
 
 ## Engineering highlights
 

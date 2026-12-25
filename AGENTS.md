@@ -28,7 +28,7 @@ CI (`.github/workflows/ci.yml`, GitHub Actions) builds the assets and runs `php 
 | Online ordering: cart, pricing, coupons, order workflow | `app/Shop/`: `CartService`, `CartPricer`, `CouponService`, `OnlineCheckoutService`, `OrderWorkflow` |
 | Sales reports and Excel export | `app/Reports/`: `SalesReportService`, `SalesReportExport`, `ReportPeriod` |
 | Web push and campaigns | `app/Push/` ([`docs/web-push.md`](docs/web-push.md)) |
-| AI menu assistant ("Ask Finjan") | `app/AI/`: `MenuAssistant` (prompt and answer checks), `ClaudeAssistantModel` (the only class that calls the Anthropic SDK) and the `AssistantModel` interface ([`docs/ai-menu-assistant.md`](docs/ai-menu-assistant.md)) |
+| AI menu assistant ("Ask Finjan") | `app/AI/`: `MenuAssistant` (prompt and answer checks), `GroqAssistantModel` (the only class that calls Groq through Laravel HTTP) and the `AssistantModel` interface ([`docs/ai-menu-assistant.md`](docs/ai-menu-assistant.md)) |
 | Status values | `app/Enums/` (backed enums with helper methods) |
 | HTTP | `app/Http/Controllers/` (thin), `app/Http/Requests/{Admin,Auth,Shop}/`, `app/Http/Middleware/` |
 | Routes and schedule | `routes/web.php` (all HTTP routes), `routes/console.php` (schedule), middleware aliases in `bootstrap/app.php` |
@@ -89,7 +89,7 @@ Documentation:
 - A feature that calls a third-party or paid API must be optional: configured in `.env`, switched off when the key is empty, and fully tested with fakes.
 - The public catalog (`Product::catalog()`, used by the home and menu pages) is cached for 60 s. `Product::forgetCatalog()` clears it once the current transaction commits. Model events call it on every `Product` create, update (including `increment()` and `decrement()`) and delete, and on every `Category` save and delete.
 - Query-builder writes skip model events, so call `Product::forgetCatalog()` after them, as `OrderWorkflow::restock()` does.
-- The AI assistant shows the pattern: `ANTHROPIC_API_KEY` empty means no widget and a 503 from the endpoint. Tests use `tests/Fakes/FakeAssistantModel.php`, and `ClaudeAssistantModelTest` runs the real SDK over a mocked Guzzle transport.
+- The AI assistant shows the pattern: without `GROQ_API_KEY`, the widget is hidden outside local and the endpoint returns 503; local public pages show the widget, but answering still requires the key. Tests use `tests/Fakes/FakeAssistantModel.php`, and `GroqAssistantModelTest` uses `Http::fake()` so tests never call the network.
 - Production has no Redis, no Supervisor and no websocket server. Cache uses `file`. Background jobs use the `database` queue, which the scheduler drains every minute ([`docs/queue-and-scheduler.md`](docs/queue-and-scheduler.md)).
 - `.npmrc` sets `ignore-scripts=true`; keep it. Commit `composer.lock` and `package-lock.json` together with any dependency change.
 
