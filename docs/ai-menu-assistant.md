@@ -36,6 +36,7 @@ These are the only accepted model IDs. The integration makes one request to Groq
 ## Safety and cost
 
 - **Grounded answers.** The model sees only available products. Recommendations are matched against that menu; unknown, inactive and sold-out items are dropped, and at most three are kept.
+- **Intent matching.** The prompt directs the assistant to match typos, informal spelling, transliteration and synonyms; Turkish tea recommendations should use the closest available menu item rather than refusing because wording differs.
 - **Prompt injection.** The customer's text goes in the user turn, apart from the instructions, and the model must answer with a JSON object containing `reply` and `products` (name/category pairs). The reply is shown with `textContent`, never as HTML.
 - **No leaks.** Failures (API error, refusal, malformed output) return one generic message. Logs include the HTTP status or safe error code and token usage counts, never the key, question or raw provider response.
 - **Bounded usage.** Questions are capped at 300 characters, requests at 10 per minute per client, completions at 700 tokens, and each call has a 25-second timeout. Previous chat history is not sent. Only the two free-tier model IDs above are accepted.

@@ -80,6 +80,23 @@ class MenuAssistantTest extends AuditTestCase
         $this->assertStringContainsString('Arabic, Turkish, or English', $fake->calls[0]['system']);
     }
 
+    public function test_turkish_tea_recommendations_match_informal_and_misspelled_requests(): void
+    {
+        $tea = $this->makeProduct(15000, ['name_en' => 'Black Tea', 'name_ar' => 'شاي أسود']);
+        $fake = $this->fakeModel([
+            'reply' => 'Siyah çayımızı deneyin.',
+            'products' => [['name' => $tea->name_en, 'category' => $tea->category->name_en]],
+        ]);
+
+        $answer = app(MenuAssistant::class)->answer('bana güzel bi cay öner');
+
+        $this->assertSame([$tea->id], $answer->products->pluck('id')->all());
+        $this->assertStringContainsString('güzel bir çay öner', $fake->calls[0]['system']);
+        $this->assertStringContainsString('cay', $fake->calls[0]['system']);
+        $this->assertStringContainsString('informal spelling', $fake->calls[0]['system']);
+        $this->assertStringContainsString('closest available tea', $fake->calls[0]['system']);
+    }
+
     public function test_unknown_inactive_and_sold_out_product_recommendations_are_dropped(): void
     {
         $coffee = $this->makeProduct(25000, ['name_en' => 'Available Coffee']);
