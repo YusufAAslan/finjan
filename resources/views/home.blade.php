@@ -194,7 +194,7 @@
 @push('scripts')
 <script>
 (function () {
-    'use strict';
+    'use 
     const carousel = document.getElementById('heroCarousel');
     if (!carousel) return;
 
