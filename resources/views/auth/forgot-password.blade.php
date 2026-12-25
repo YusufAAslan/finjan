@@ -16,7 +16,7 @@
         </div>
 
         <button type="submit" class="btn btn-brand w-100 rounded-pill py-2 fw-600">
-            {{ __('Send Reset Link') }}
+            {{ __('Send}}
         </button>
     </form>
 
