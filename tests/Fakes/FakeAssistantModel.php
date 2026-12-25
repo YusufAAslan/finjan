@@ -6,7 +6,7 @@ use App\AI\AssistantModel;
 use Throwable;
 
 /**
- * Stands in for Claude in tests: records each call and returns a canned
+ * Stands in for the language model in tests: records each call and returns a canned
  * answer (or throws), so no test ever reaches the network.
  */
 final class FakeAssistantModel implements AssistantModel

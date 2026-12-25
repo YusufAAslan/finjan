@@ -14,6 +14,8 @@ class MenuAssistantController extends Controller
     public function __invoke(AskMenuAssistantRequest $request, MenuAssistant $assistant): JsonResponse
     {
         if (! MenuAssistant::enabled()) {
+            Log::warning('Menu assistant unavailable', ['reason' => 'Groq API key is not configured.']);
+
             return $this->unavailable();
         }
 

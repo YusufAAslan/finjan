@@ -53,10 +53,10 @@ return [
         'ttl' => 86400,
     ],
 
-    // "Ask Finjan" menu assistant (app/AI). Empty key = feature off: no widget, endpoint answers 503.
-    'anthropic' => [
-        'key' => env('ANTHROPIC_API_KEY'),
-        'model' => env('ANTHROPIC_MODEL', 'claude-opus-5-5'),
+    // "Ask Finjan" menu assistant (app/AI), using Groq's OpenAI-compatible API.
+    'groq' => [
+        'key' => env('GROQ_API_KEY', ''),
+        'model' => env('GROQ_MODEL', 'openai/gpt-oss-120b'),
     ],
 
 ];
