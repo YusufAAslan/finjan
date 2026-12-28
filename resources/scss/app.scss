@@ -2145,18 +2145,3 @@ html.pwa-installed .pwa-only {
   .menu-assistant-product-name { flex: 1; font-weight: 600; }
   small { color: var(--fg-blue); font-weight: 700; white-space: nowrap; }
 }
-
-.menu-assistant-product-card {
-  padding: .4rem 0;
-  border-bottom: 1px solid var(--bs-border-color);
-
-  &:last-child { border-bottom: 0; }
-  .menu-assistant-product-action { margin-inline-start: 52px; }
-}
-
-.menu-assistant-followups {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .4rem;
-  margin-bottom: .8rem;
-}
