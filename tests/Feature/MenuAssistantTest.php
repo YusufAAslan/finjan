@@ -98,6 +98,7 @@ class MenuAssistantTest extends AuditTestCase
         $this->assertCount(MenuAssistant::MAX_HISTORY_MESSAGES, $fake->calls[0]['history']);
         $this->assertNotContains('system', array_column($fake->calls[0]['history'], 'role'));
         $this->assertStringContainsString('latest customer message', $fake->calls[0]['system']);
+        $this->assertStringContainsString('Do not repeat an earlier fallback response verbatim', $fake->calls[0]['system']);
         $this->assertStringContainsString('absence of an ingredient from a description does not prove it is absent', $fake->calls[0]['system']);
     }
 
