@@ -248,4 +248,202 @@ class MenuProductRetrieverTest extends AuditTestCase
 
         $this->assertNotContains($coffee->id, $products->pluck('id')->all());
     }
+
+    public function test_it_retrieves_the_iced_americano_for_arabic_temperature_variants(): void
+    {
+        $catalog = $this->makeColdCatalog();
+        $retriever = app(MenuProductRetriever::class);
+
+        foreach ([
+            'أمريكانو مجمدة',
+            'أمريكانو مجمد',
+            'أمريكانو باردة',
+            'عندكم أمريكانو بارد؟',
+            'أمريكانو مثلج',
+            'أمريكانو مثلجة',
+        ] as $question) {
+            $products = $retriever->retrieve($question);
+
+            $this->assertContains($catalog['iced_americano']->id, $products->pluck('id')->all(), $question);
+            $this->assertNotContains($catalog['hot_americano']->id, $products->pluck('id')->all(), $question);
+        }
+    }
+
+    public function test_cold_beverage_and_cold_coffee_searches_use_catalog_categories(): void
+    {
+        $catalog = $this->makeColdCatalog();
+        $retriever = app(MenuProductRetriever::class);
+
+        foreach (['مشروبات باردة', 'شو عندكم من مشروبات باردة؟'] as $question) {
+            $coldBeverages = $retriever->retrieve($question)->pluck('id')->all();
+            $this->assertContains($catalog['iced_americano']->id, $coldBeverages, $question);
+            $this->assertContains($catalog['cola']->id, $coldBeverages, $question);
+            $this->assertContains($catalog['mandarin']->id, $coldBeverages, $question);
+        }
+
+        foreach (['قهوة باردة', 'كوفي بارد', 'Iced coffee', 'Cold coffee', 'soğuk kahve', 'buzlu kahve'] as $question) {
+            $products = $retriever->retrieve($question)->pluck('id')->all();
+
+            $this->assertContains($catalog['iced_americano']->id, $products, $question);
+            $this->assertContains($catalog['iced_latte']->id, $products, $question);
+            $this->assertNotContains($catalog['hot_americano']->id, $products, $question);
+            $this->assertNotContains($catalog['cola']->id, $products, $question);
+        }
+    }
+
+    public function test_vague_cold_and_refreshing_request_uses_supported_cold_menu_items(): void
+    {
+        $catalog = $this->makeColdCatalog();
+        $retriever = app(MenuProductRetriever::class);
+
+        $this->assertContains($catalog['iced_americano']->id, $retriever->retrieve('شي بارد')->pluck('id')->all());
+        $this->assertNotEmpty($retriever->retrieve('بدي شي بارد'), 'cold without refreshing');
+        $this->assertNotEmpty($retriever->retrieve('بدي شي منعش'), 'refreshing without cold');
+        $products = $retriever->retrieve('بدي شي بارد ومنعش');
+
+        $this->assertNotEmpty($products);
+        $this->assertContains($catalog['iced_americano']->id, $products->pluck('id')->all());
+        $this->assertContains($catalog['cola']->id, $products->pluck('id')->all());
+        $this->assertNotContains($catalog['hot_americano']->id, $products->pluck('id')->all());
+    }
+
+    public function test_follow_up_americano_inherits_the_previous_cold_drink_intent(): void
+    {
+        $catalog = $this->makeColdCatalog();
+
+        foreach ([
+            [
+                'طيب أمريكانو؟',
+                'شو عندكم من مشروبات باردة؟',
+                'عندنا عدة خيارات باردة.',
+            ],
+            [
+                'What about Americano?',
+                'Do you have something cold?',
+                'There are several cold choices.',
+            ],
+        ] as [$question, $previousQuestion, $previousReply]) {
+            $products = app(MenuProductRetriever::class)->retrieve(
+                $question,
+                [
+                    ['role' => 'user', 'content' => $previousQuestion],
+                    ['role' => 'assistant', 'content' => $previousReply],
+                ],
+                [$catalog['cola']->id],
+            );
+
+            $this->assertContains($catalog['iced_americano']->id, $products->pluck('id')->all(), $question);
+            $this->assertNotContains($catalog['hot_americano']->id, $products->pluck('id')->all(), $question);
+        }
+    }
+
+    public function test_complete_cold_beverage_query_does_not_inherit_a_previous_specific_product_filter(): void
+    {
+        $catalog = $this->makeColdCatalog();
+
+        $products = app(MenuProductRetriever::class)->retrieve(
+            'مشروبات باردة',
+            [
+                ['role' => 'user', 'content' => 'أمريكانو مجمدة'],
+                ['role' => 'assistant', 'content' => 'لم أتمكن من تأكيد ذلك.'],
+            ],
+        );
+
+        $this->assertContains($catalog['iced_americano']->id, $products->pluck('id')->all());
+        $this->assertContains($catalog['cola']->id, $products->pluck('id')->all());
+        $this->assertContains($catalog['mandarin']->id, $products->pluck('id')->all());
+    }
+
+    public function test_arabic_and_english_iced_americano_names_match_the_same_real_product(): void
+    {
+        $catalog = $this->makeColdCatalog();
+        $retriever = app(MenuProductRetriever::class);
+
+        foreach ([
+            'أمريكانو مجمدة',
+            'أمريكانو باردة',
+            'Iced Americano',
+            'Iced Ameri',
+            'Buzlu Americano',
+        ] as $question) {
+            $this->assertSame(
+                [$catalog['iced_americano']->id],
+                $retriever->retrieve($question)->pluck('id')->all(),
+                $question,
+            );
+        }
+    }
+
+    public function test_cold_coffee_without_milk_is_not_assumed_from_an_ingredient_list(): void
+    {
+        $catalog = $this->makeColdCatalog();
+
+        $products = app(MenuProductRetriever::class)->retrieve('بدي قهوة باردة بدون حليب');
+
+        $this->assertNotContains($catalog['iced_americano']->id, $products->pluck('id')->all());
+        $this->assertNotContains($catalog['iced_latte']->id, $products->pluck('id')->all());
+    }
+
+    private function makeColdCatalog(): array
+    {
+        $icedCoffee = $this->makeCategory([
+            'name_en' => 'Iced Coffee',
+            'name_ar' => 'القهوة الباردة',
+            'slug' => 'iced-coffee',
+        ]);
+        $chilledDrinks = $this->makeCategory([
+            'name_en' => 'Chilled Soft Drinks',
+            'name_ar' => 'مشروبات من البراد',
+            'slug' => 'chilled-soft-drinks',
+        ]);
+        $hotCoffee = $this->makeCategory([
+            'name_en' => 'Hot Coffee',
+            'name_ar' => 'القهوة الساخنة',
+            'slug' => 'hot-coffee',
+        ]);
+        $make = fn (int $price, array $attributes, int $categoryId): Product => Product::create([
+            ...$attributes,
+            'category_id' => $categoryId,
+            'price' => $price,
+            'is_active' => true,
+        ]);
+        $icedAmericano = $make(22000, [
+            'name_en' => 'Iced Americano',
+            'name_ar' => 'آيسد أمريكانو',
+            'description_en' => '1–2 espresso shots over ice with 120–180 ml cold water.',
+            'description_ar' => '1–2 إسبريسو مع ثلج و120–180 مل ماء بارد.',
+        ], $icedCoffee->id);
+        $icedLatte = $make(28000, [
+            'name_en' => 'Iced Latte',
+            'name_ar' => 'آيسد لاتيه',
+            'description_en' => '1–2 espresso shots over ice with 180 ml cold milk.',
+            'description_ar' => '1–2 إسبريسو مع ثلج و180 مل حليب بارد.',
+        ], $icedCoffee->id);
+        $cola = $make(10000, [
+            'name_en' => 'Cola',
+            'name_ar' => 'كولا',
+            'description_en' => 'Chilled cola soft drink from the fridge.',
+            'description_ar' => 'مشروب غازي كولا مثلّج من البراد.',
+        ], $chilledDrinks->id);
+        $mandarin = $make(10000, [
+            'name_en' => 'Mandarin',
+            'name_ar' => 'مندرين',
+            'description_en' => 'Sparkling mandarin soft drink.',
+            'description_ar' => 'مشروب غازي بنكهة المندرين.',
+        ], $chilledDrinks->id);
+        $hotAmericano = $make(18000, [
+            'name_en' => 'Americano',
+            'name_ar' => 'أمريكانو',
+            'description_en' => '1–2 espresso shots lengthened with hot water.',
+            'description_ar' => '1–2 شوت إسبريسو مع ماء ساخن.',
+        ], $hotCoffee->id);
+
+        return [
+            'iced_americano' => $icedAmericano,
+            'iced_latte' => $icedLatte,
+            'cola' => $cola,
+            'mandarin' => $mandarin,
+            'hot_americano' => $hotAmericano,
+        ];
+    }
 }
