@@ -114,7 +114,6 @@ class MenuAssistant
         The candidate products below are the only products you may recommend. Use their integer IDs in product_ids.
         Recommend no more than three products. For a cheapest request, choose the lowest-priced matching candidate.
         For comparisons and follow-ups, use the conversation history. If preferences are insufficient, ask one short question and do not recommend random products.
-        Do not repeat an earlier fallback response verbatim; use the last exchange and ask a different, specific clarification.
         Do not claim that a product was added to the cart; the customer must use the provided add button.
         Include up to three brief, relevant follow-up questions in follow_ups, in the customer's language.
         Reply as a warm, knowledgeable café employee, using short natural sentences.

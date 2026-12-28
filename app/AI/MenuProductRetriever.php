@@ -3,30 +3,12 @@
 namespace App\AI;
 
 use App\Models\Product;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 final class MenuProductRetriever
 {
     public const MAX_PRODUCTS = 12;
-
-    private const COLD_TERMS = [
-        'cold', 'chilled', 'iced', 'ice', 'frozen', 'freezing', 'refrigerated', 'refreshing',
-        'بارد', 'باردة', 'باردين', 'مثلج', 'مثلجة', 'مجمد', 'مجمدة', 'ثلج', 'ثلجة',
-        'مبرد', 'مبردة', 'منعش', 'منعشة', 'براد', 'البراد', 'soğuk', 'soguk', 'buzlu',
-    ];
-
-    private const HOT_TERMS = ['hot', 'warm', 'ساخن', 'ساخنة', 'دافئ', 'sıcak', 'sicak'];
-
-    private const BEVERAGE_INTENT_TERMS = ['beverage', 'beverages', 'drink', 'drinks', 'مشروب', 'مشروبات'];
-
-    private const BEVERAGE_PRODUCT_TERMS = [
-        'beverage', 'beverages', 'drink', 'drinks', 'coffee', 'espresso', 'tea', 'juice', 'juices',
-        'soda', 'mocktail', 'mocktails', 'milkshake', 'milkshakes', 'sports', 'water',
-        'قهوه', 'كوفي', 'كافيه', 'شاي', 'عصير', 'عصائر', 'مشروب', 'مشروبات', 'موهيتو',
-        'ميلكشيك', 'ماء', 'شراب',
-    ];
 
     private const STOP_WORDS = [
         'a', 'about', 'actually', 'an', 'and', 'are', 'below', 'can', 'cheapest', 'cheaper', 'cheap',
@@ -39,15 +21,14 @@ final class MenuProductRetriever
         'another', 'instead', 'one', 'rather', 'same', 'similar', 'that', 'those', 'this',
         'انا', 'اريد', 'بدي', 'بدون', 'عندك', 'عندكم', 'في', 'لو', 'ممكن', 'من', 'مع',
         'هل', 'و', 'يا', 'من فضلك', 'لطفا', 'ارخص', 'اقل', 'ميزانيتي', 'تحت', 'بحدود',
-        'شو', 'شي', 'شيء', 'طيب', 'طب', 'رشحلي', 'اقترحلي', 'ليره', 'ليرات',
+        'شو', 'شي', 'رشحلي', 'اقترحلي', 'ليره', 'ليرات',
         'bana', 'bir', 'bütçe', 'butce', 'daha', 'en', 'fazla', 'guzel', 'lütfen', 'lutfen',
         'mi', 'misin', 'ne', 'öner', 'oner', 'tane', 'var', 'ucuz',
         'biri', 'bu', 'o', 'başka', 'baska',
     ];
 
     private const SYNONYM_GROUPS = [
-        ['coffee', 'espresso', 'espressos', 'qahwa', 'kahve', 'قهوة', 'قهوه', 'كوفي', 'كافيه', 'اسبرسو', 'إسبريسو'],
-        ['americano', 'امريكانو', 'أمريكانو', 'آمريكانو', 'امریکانو'],
+        ['coffee', 'espresso', 'espressos', 'qahwa', 'kahve', 'قهوة', 'قهوه', 'اسبرسو', 'إسبريسو'],
         ['tea', 'çay', 'cay', 'شاي'],
         ['dessert', 'desserts', 'sweet', 'sweets', 'pastry', 'pastries', 'cake', 'cakes', 'waffle', 'waffles', 'tatlı', 'tatli', 'حلوى', 'حلويات', 'كعك', 'وافل'],
         ['waffle', 'waffles', 'وافل'],
@@ -58,13 +39,13 @@ final class MenuProductRetriever
         ['nuts', 'nut', 'hazelnut', 'almond', 'pistachio', 'fındık', 'findik', 'badem', 'مكسرات', 'بندق', 'لوز', 'فستق'],
         ['gluten', 'wheat', 'غلوتين', 'قمح'],
         ['strong', 'stronger', 'intense', 'double', 'concentrated', 'قوي', 'قوية', 'مركز', 'sert'],
-        self::COLD_TERMS,
-        self::HOT_TERMS,
+        ['cold', 'iced', 'refreshing', 'بارد', 'باردة', 'مثلج', 'soğuk', 'soguk'],
+        ['hot', 'warm', 'ساخن', 'ساخنة', 'دافئ', 'sıcak', 'sicak'],
     ];
 
     private const CONTEXTUAL_FOLLOW_UPS = [
         'another', 'cheaper', 'it', 'one', 'same', 'similar', 'that', 'those', 'this',
-        'أرخص', 'بديل', 'غيره', 'مثل', 'مثله', 'نفسه', 'واحد', 'هاد', 'هي', 'طيب', 'طب',
+        'أرخص', 'بديل', 'غيره', 'مثل', 'مثله', 'نفسه', 'واحد', 'هاد', 'هي',
         'başka', 'benzer', 'daha', 'onu', 'o', 'ucuz',
     ];
 
@@ -83,38 +64,56 @@ final class MenuProductRetriever
         array $history = [],
         array $previousProductIds = [],
     ): Collection {
+        $products = Product::query()
+            ->with('category')
+            ->active()
+            ->orderBy('sort_order')
+            ->get()
+            ->reject(fn (Product $product): bool => $product->is_sold_out)
+            ->values();
+
+        if ($products->isEmpty()) {
+            return collect();
+        }
+
+        $negativeGroups = $this->negativeGroups($question);
+        if ($negativeGroups !== []) {
+            $products = $products->filter(
+                fn (Product $product): bool => $this->descriptionConfirmsNegativeConstraints($product, $negativeGroups)
+            )->values();
+
+            if ($products->isEmpty()) {
+                return collect();
+            }
+        }
+
         $previousIds = collect($previousProductIds)
             ->filter(fn ($id): bool => is_int($id) && $id > 0)
             ->unique()
             ->all();
-        $previousProducts = $previousIds === []
-            ? collect()
-            : $this->availableProducts()->whereKey($previousIds)->get();
+        $previousProducts = $products->filter(
+            fn (Product $product): bool => in_array($product->id, $previousIds, true)
+        );
         $pastQuestions = collect($history)
             ->filter(fn ($message): bool => is_array($message)
                 && ($message['role'] ?? null) === 'user'
                 && is_string($message['content'] ?? null))
             ->pluck('content')
-            ->values();
-        $latestPastQuestion = $pastQuestions->last();
+            ->take(-4);
         $startsNewTopic = $this->hasAnyTerm($question, self::TOPIC_CHANGE_TERMS);
         $usesConversationContext = ! $startsNewTopic
-            && ($this->isContextualFollowUp($question) || count($this->tokens($question)) <= 1)
-            && ($latestPastQuestion !== null || $previousProducts->isNotEmpty());
+            && ($this->isContextualFollowUp($question) || count($this->tokens($question)) <= 2)
+            && ($pastQuestions->isNotEmpty() || $previousProducts->isNotEmpty());
         $contextualFollowUp = $usesConversationContext && $previousProducts->isNotEmpty();
         $query = collect([$question])
-            ->merge($usesConversationContext && $latestPastQuestion !== null ? [$latestPastQuestion] : [])
+            ->merge($usesConversationContext ? $pastQuestions : [])
             ->implode(' ');
         $tokens = $this->tokens($query);
-        $negativeGroups = $this->negativeGroups($query);
         $negativeTerms = collect($negativeGroups)->flatten()->unique()->all();
         $tokens = array_values(array_filter(
             $tokens,
             fn (string $token): bool => ! in_array($token, $negativeTerms, true)
         ));
-        $wantsCold = $this->hasAnyTerm($query, self::COLD_TERMS);
-        $wantsHot = $this->hasAnyTerm($query, self::HOT_TERMS);
-        $wantsBeverages = $this->hasAnyTerm($query, self::BEVERAGE_INTENT_TERMS);
         $terms = $this->expandedTerms($tokens);
         $requiredGroups = $this->requiredConceptGroups($tokens);
 
@@ -126,22 +125,13 @@ final class MenuProductRetriever
                     $product->name_ar,
                     $product->category?->name_en ?? '',
                     $product->category?->name_ar ?? '',
+                    $product->description_en ?? '',
+                    $product->description_ar ?? '',
                 ])))->all(),
             )));
         }
 
         if ($terms === []) {
-            return collect();
-        }
-
-        $products = $this->candidateProducts($this->databaseSearchTerms($query, $tokens, $terms, $wantsBeverages));
-        if ($negativeGroups !== []) {
-            $products = $products->filter(
-                fn (Product $product): bool => $this->descriptionConfirmsNegativeConstraints($product, $negativeGroups)
-            )->values();
-        }
-
-        if ($products->isEmpty()) {
             return collect();
         }
 
@@ -159,9 +149,6 @@ final class MenuProductRetriever
             ->filter(fn (Product $product): bool => $budget === null || (float) $product->price <= $budget)
             ->filter(fn (Product $product): bool => $cheaperThanPrevious === null
                 || (float) $product->price < $cheaperThanPrevious)
-            ->filter(fn (Product $product): bool => ! $wantsCold || $this->matchesProductTerms($product, self::COLD_TERMS))
-            ->filter(fn (Product $product): bool => ! $wantsHot || $this->matchesProductTerms($product, self::HOT_TERMS))
-            ->filter(fn (Product $product): bool => ! $wantsBeverages || $this->isBeverageProduct($product))
             ->filter(fn (Product $product): bool => $this->matchesAllGroups($product, $requiredGroups))
             ->map(fn (Product $product): array => [
                 'product' => $product,
@@ -189,91 +176,6 @@ final class MenuProductRetriever
             ->values();
     }
 
-    private function availableProducts(): Builder
-    {
-        return Product::query()
-            ->select([
-                'id', 'category_id', 'name_en', 'name_ar', 'description_en', 'description_ar',
-                'price', 'stock_quantity', 'sort_order',
-            ])
-            ->with('category:id,name_en,name_ar,slug')
-            ->active()
-            ->where(fn (Builder $query) => $query
-                ->whereNull('stock_quantity')
-                ->orWhere('stock_quantity', '>', 0));
-    }
-
-    /**
-     * @param  list<string>  $searchTerms
-     * @return Collection<int, Product>
-     */
-    private function candidateProducts(array $searchTerms): Collection
-    {
-        $searchTerms = array_values(array_unique(array_filter(
-            $searchTerms,
-            fn (string $term): bool => mb_strlen($term) > 1,
-        )));
-
-        if ($searchTerms === []) {
-            return collect();
-        }
-
-        return $this->availableProducts()
-            ->where(function (Builder $query) use ($searchTerms): void {
-                foreach ($searchTerms as $term) {
-                    $pattern = '%'.$term.'%';
-                    $query->orWhere(function (Builder $match) use ($pattern): void {
-                        $match->where('name_en', 'like', $pattern)
-                            ->orWhere('name_ar', 'like', $pattern)
-                            ->orWhere('description_en', 'like', $pattern)
-                            ->orWhere('description_ar', 'like', $pattern)
-                            ->orWhereHas('category', fn (Builder $category) => $category
-                                ->where('name_en', 'like', $pattern)
-                                ->orWhere('name_ar', 'like', $pattern)
-                                ->orWhere('slug', 'like', $pattern));
-                    });
-                }
-            })
-            ->orderBy('sort_order')
-            ->get();
-    }
-
-    /**
-     * @param  list<string>  $tokens
-     * @param  list<string>  $terms
-     * @return list<string>
-     */
-    private function databaseSearchTerms(string $query, array $tokens, array $terms, bool $wantsBeverages): array
-    {
-        $rawTokens = preg_split('/[^\p{L}\p{N}]+/u', Str::lower($query), flags: PREG_SPLIT_NO_EMPTY) ?: [];
-        $searchTerms = array_merge($terms, $rawTokens);
-
-        if ($wantsBeverages) {
-            $searchTerms = array_merge($searchTerms, self::BEVERAGE_PRODUCT_TERMS);
-        }
-
-        foreach (self::SYNONYM_GROUPS as $group) {
-            $normalizedGroup = array_map(fn (string $word): string => $this->normalize($word), $group);
-            if (array_intersect($tokens, $normalizedGroup) !== []) {
-                $searchTerms = array_merge($searchTerms, $group);
-            }
-        }
-
-        foreach (array_values(array_unique($searchTerms)) as $term) {
-            $normalized = $this->normalize($term);
-            $searchTerms[] = $normalized;
-
-            if (preg_match('/ه$/u', $normalized) === 1) {
-                $searchTerms[] = mb_substr($normalized, 0, -1).'ة';
-            }
-        }
-
-        return array_values(array_unique(array_filter(
-            $searchTerms,
-            fn (string $term): bool => mb_strlen($term) > 1,
-        )));
-    }
-
     private function score(Product $product, array $terms): int
     {
         $name = $this->tokens($product->name_en.' '.$product->name_ar);
@@ -286,65 +188,18 @@ final class MenuProductRetriever
         $score = 0;
 
         foreach ($terms as $term) {
-            if ($this->tokenMatchesTerm($term, $name)) {
+            if (in_array($term, $name, true)) {
                 $score += 6;
             }
-            if ($this->tokenMatchesTerm($term, $category)) {
+            if (in_array($term, $category, true)) {
                 $score += 5;
             }
-            if ($this->tokenMatchesTerm($term, $description)) {
+            if (in_array($term, $description, true)) {
                 $score += 2;
             }
         }
 
         return $score;
-    }
-
-    private function isBeverageProduct(Product $product): bool
-    {
-        return $this->matchesProductTerms($product, self::BEVERAGE_PRODUCT_TERMS);
-    }
-
-    private function matchesProductTerms(Product $product, array $terms): bool
-    {
-        $productTerms = $this->productTerms($product);
-        $normalizedTerms = array_map(fn (string $term): string => $this->normalize($term), $terms);
-
-        foreach ($normalizedTerms as $term) {
-            if ($this->tokenMatchesTerm($term, $productTerms)) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private function productTerms(Product $product): array
-    {
-        return $this->tokens(implode(' ', [
-            $product->name_en,
-            $product->name_ar,
-            $product->category?->slug ?? '',
-            $product->category?->name_en ?? '',
-            $product->category?->name_ar ?? '',
-            $product->description_en ?? '',
-            $product->description_ar ?? '',
-        ]));
-    }
-
-    private function tokenMatchesTerm(string $term, array $availableTerms): bool
-    {
-        foreach ($availableTerms as $availableTerm) {
-            if ($term === $availableTerm) {
-                return true;
-            }
-
-            if (mb_strlen($term) >= 4 && str_starts_with($availableTerm, $term)) {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /**
@@ -356,13 +211,6 @@ final class MenuProductRetriever
 
         foreach ($tokens as $token) {
             if (ctype_digit($token)) {
-                continue;
-            }
-
-            if (in_array($token, array_map(
-                fn (string $term): string => $this->normalize($term),
-                self::BEVERAGE_INTENT_TERMS
-            ), true)) {
                 continue;
             }
 
@@ -379,18 +227,18 @@ final class MenuProductRetriever
      */
     private function matchesAllGroups(Product $product, array $groups): bool
     {
-        $productTerms = $this->productTerms($product);
+        $productTerms = $this->tokens(implode(' ', [
+            $product->name_en,
+            $product->name_ar,
+            $product->category?->slug ?? '',
+            $product->category?->name_en ?? '',
+            $product->category?->name_ar ?? '',
+            $product->description_en ?? '',
+            $product->description_ar ?? '',
+        ]));
 
         foreach ($groups as $group) {
-            $matches = false;
-            foreach ($group as $term) {
-                if ($this->tokenMatchesTerm($term, $productTerms)) {
-                    $matches = true;
-                    break;
-                }
-            }
-
-            if (! $matches) {
+            if (array_intersect($group, $productTerms) === []) {
                 return false;
             }
         }
@@ -508,61 +356,12 @@ final class MenuProductRetriever
     private function tokens(string $text): array
     {
         $normalized = $this->normalize($text);
-        $words = preg_split('/\s+/u', $normalized, flags: PREG_SPLIT_NO_EMPTY) ?: [];
-        $tokens = [];
+        $tokens = preg_split('/\s+/u', $normalized, flags: PREG_SPLIT_NO_EMPTY) ?: [];
 
-        foreach ($words as $word) {
-            foreach ($this->tokenVariants($word) as $token) {
-                if (mb_strlen($token) > 1 && ! in_array($token, self::STOP_WORDS, true)) {
-                    $tokens[] = $token;
-                }
-            }
-        }
-
-        return array_values(array_unique($tokens));
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function tokenVariants(string $token): array
-    {
-        $current = $token;
-        $changed = false;
-
-        foreach (['و', 'ف', 'ب', 'ك', 'ل'] as $prefix) {
-            if (! str_starts_with($current, $prefix) || mb_strlen($current) < 5) {
-                continue;
-            }
-
-            $candidate = mb_substr($current, 1);
-            if (str_starts_with($candidate, 'ال') || $this->isKnownToken($candidate)) {
-                $current = $candidate;
-                $changed = true;
-            }
-        }
-
-        if (str_starts_with($current, 'ال') && mb_strlen($current) > 4) {
-            $current = mb_substr($current, 2);
-            $changed = true;
-        }
-
-        return $changed ? [$current] : [$token];
-    }
-
-    private function isKnownToken(string $token): bool
-    {
-        if (in_array($token, self::STOP_WORDS, true)) {
-            return true;
-        }
-
-        foreach (self::SYNONYM_GROUPS as $group) {
-            if (in_array($token, array_map(fn (string $word): string => $this->normalize($word), $group), true)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_values(array_filter(
+            $tokens,
+            fn (string $token): bool => mb_strlen($token) > 1 && ! in_array($token, self::STOP_WORDS, true)
+        ));
     }
 
     private function normalize(string $text): string
@@ -582,13 +381,7 @@ final class MenuProductRetriever
 
     private function isContextualFollowUp(string $question): bool
     {
-        $normalized = $this->normalize($question);
-        $hasArabicTransition = preg_match('/(?:^|\s)(?:طيب|طب)(?:\s|$)/u', $normalized) === 1;
-        $hasEnglishTransition = preg_match('/(?:^|\s)(?:what about|how about)(?:\s|$)/u', $normalized) === 1;
-
-        return $hasArabicTransition
-            || $hasEnglishTransition
-            || $this->hasAnyTerm($question, self::CONTEXTUAL_FOLLOW_UPS);
+        return $this->hasAnyTerm($question, self::CONTEXTUAL_FOLLOW_UPS);
     }
 
     private function isCheaperRequest(string $question): bool
