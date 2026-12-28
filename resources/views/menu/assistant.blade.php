@@ -1,4 +1,4 @@
-{{-- "Ask Finjan" AI menu assistant (app/AI/MenuAssistant). Rendered only when ANTHROPIC_API_KEY is set. --}}
+{{-- "Ask Finjan" AI menu assistant (app/AI/MenuAssistant). --}}
 <button type="button" class="btn btn-gold rounded-pill shadow menu-assistant-toggle"
         data-bs-toggle="offcanvas" data-bs-target="#menu-assistant" aria-controls="menu-assistant"
         aria-label="{{ __('assistant.open') }}">
@@ -8,6 +8,8 @@
 <div class="offcanvas offcanvas-end menu-assistant" tabindex="-1" id="menu-assistant"
      aria-labelledby="menu-assistant-title"
      data-endpoint="{{ route('menu.assistant') }}"
+     data-cart-endpoint="{{ route('cart.add') }}"
+     data-cart-add-label="{{ __('shop.menu.add') }}"
      data-thinking="{{ __('assistant.thinking') }}"
      data-suggested="{{ __('assistant.suggested') }}"
      data-error="{{ __('assistant.error') }}"

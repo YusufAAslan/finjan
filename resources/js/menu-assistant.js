@@ -36,11 +36,16 @@ export function initMenuAssistant() {
         list.appendChild(heading);
 
         products.forEach((product) => {
+            if (!Number.isInteger(product.id)) return;
+
+            const card = document.createElement('div');
+            card.className = 'menu-assistant-product-card';
+
             const item = document.createElement('div');
             item.className = 'menu-assistant-product';
 
             const img = document.createElement('img');
-            img.src = product.image_url;
+            if (typeof product.image_url === 'string') img.src = product.image_url;
             img.alt = '';
             img.loading = 'lazy';
             img.addEventListener('error', () => img.remove());
@@ -53,11 +58,65 @@ export function initMenuAssistant() {
             price.textContent = product.price_label;
 
             item.append(img, name, price);
-            list.appendChild(item);
+            card.appendChild(item);
+
+            if (typeof panel.dataset.cartEndpoint === 'string' && panel.dataset.cartEndpoint !== '') {
+                const addForm = document.createElement('form');
+                addForm.method = 'POST';
+                addForm.action = panel.dataset.cartEndpoint;
+                addForm.dataset.addToCart = '';
+                addForm.className = 'menu-assistant-product-action';
+
+                const token = document.createElement('input');
+                token.type = 'hidden';
+                token.name = '_token';
+                token.value = csrf;
+
+                const productId = document.createElement('input');
+                productId.type = 'hidden';
+                productId.name = 'product_id';
+                productId.value = String(product.id);
+
+                const addButton = document.createElement('button');
+                addButton.type = 'submit';
+                addButton.className = 'btn btn-gold btn-sm rounded-pill';
+                addButton.textContent = panel.dataset.cartAddLabel;
+
+                addForm.append(token, productId, addButton);
+                card.appendChild(addForm);
+            }
+
+            list.appendChild(card);
         });
 
         log.appendChild(list);
         scrollDown();
+    };
+
+    const addFollowUps = (questions) => {
+        if (!Array.isArray(questions) || questions.length === 0) return;
+
+        const suggestions = document.createElement('div');
+        suggestions.className = 'menu-assistant-followups';
+
+        questions.forEach((question) => {
+            if (typeof question !== 'string' || question.trim() === '') return;
+
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'btn btn-outline-brand btn-sm rounded-pill';
+            button.textContent = question;
+            button.addEventListener('click', () => {
+                input.value = question;
+                form.requestSubmit();
+            });
+            suggestions.appendChild(button);
+        });
+
+        if (suggestions.childElementCount > 0) {
+            log.appendChild(suggestions);
+            scrollDown();
+        }
     };
 
     form.addEventListener('submit', async (event) => {
@@ -87,6 +146,7 @@ export function initMenuAssistant() {
             if (response.ok) {
                 addMessage(data.reply, 'bot');
                 addProducts(data.products);
+                addFollowUps(data.follow_ups);
             } else if (response.status === 429) {
                 addMessage(panel.dataset.tooMany, 'bot', 'error');
             } else {

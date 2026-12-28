@@ -23,7 +23,7 @@ final class GroqAssistantModel implements AssistantModel
         private readonly string $model,
     ) {}
 
-    public function answer(string $system, string $question): array
+    public function answer(string $system, string $question, array $history = []): array
     {
         if (! filled($this->apiKey)) {
             throw new AssistantUnavailable('Groq API key is not configured.');
@@ -33,6 +33,12 @@ final class GroqAssistantModel implements AssistantModel
             throw new AssistantUnavailable('Configured Groq model is not on the free-tier model allowlist.');
         }
 
+        $messages = [['role' => 'system', 'content' => $system]];
+        foreach ($history as $message) {
+            $messages[] = ['role' => $message['role'], 'content' => $message['content']];
+        }
+        $messages[] = ['role' => 'user', 'content' => $question];
+
         try {
             $response = Http::withToken($this->apiKey)
                 ->acceptJson()
@@ -40,15 +46,7 @@ final class GroqAssistantModel implements AssistantModel
                 ->timeout(25)
                 ->post(self::ENDPOINT, [
                     'model' => $this->model,
-                    'messages' => [
-                        [
-                            'role' => 'system',
-                            'content' => $system."\n\nReturn only a JSON object with exactly these fields: "
-                                .'"reply" (string) and "products" (array of objects with "name" and "category"). '
-                                .'Do not include markdown or any text outside the JSON object.',
-                        ],
-                        ['role' => 'user', 'content' => $question],
-                    ],
+                    'messages' => $messages,
                     'response_format' => [
                         'type' => 'json_schema',
                         'json_schema' => [
@@ -58,20 +56,18 @@ final class GroqAssistantModel implements AssistantModel
                                 'type' => 'object',
                                 'properties' => [
                                     'reply' => ['type' => 'string'],
-                                    'products' => [
+                                    'product_ids' => [
                                         'type' => 'array',
-                                        'items' => [
-                                            'type' => 'object',
-                                            'properties' => [
-                                                'name' => ['type' => 'string'],
-                                                'category' => ['type' => 'string'],
-                                            ],
-                                            'required' => ['name', 'category'],
-                                            'additionalProperties' => false,
-                                        ],
+                                        'items' => ['type' => 'integer'],
+                                        'maxItems' => 3,
+                                    ],
+                                    'follow_ups' => [
+                                        'type' => 'array',
+                                        'items' => ['type' => 'string'],
+                                        'maxItems' => 3,
                                     ],
                                 ],
-                                'required' => ['reply', 'products'],
+                                'required' => ['reply', 'product_ids', 'follow_ups'],
                                 'additionalProperties' => false,
                             ],
                         ],
@@ -113,7 +109,8 @@ final class GroqAssistantModel implements AssistantModel
 
         if (! is_array($answer)
             || ! is_string($answer['reply'] ?? null)
-            || ! is_array($answer['products'] ?? null)) {
+            || ! is_array($answer['product_ids'] ?? null)
+            || ! is_array($answer['follow_ups'] ?? null)) {
             throw new AssistantUnavailable('Groq returned an invalid answer shape.');
         }
 

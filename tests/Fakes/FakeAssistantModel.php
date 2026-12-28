@@ -11,14 +11,14 @@ use Throwable;
  */
 final class FakeAssistantModel implements AssistantModel
 {
-    /** @var list<array{system: string, question: string}> */
+    /** @var list<array{system: string, question: string, history: list<array{role: string, content: string}>}> */
     public array $calls = [];
 
     public function __construct(private readonly array|Throwable $result) {}
 
-    public function answer(string $system, string $question): array
+    public function answer(string $system, string $question, array $history = []): array
     {
-        $this->calls[] = ['system' => $system, 'question' => $question];
+        $this->calls[] = ['system' => $system, 'question' => $question, 'history' => $history];
 
         if ($this->result instanceof Throwable) {
             throw $this->result;
