@@ -18,7 +18,7 @@ php .claude/skills/verify-change/scripts/lang-parity.php   # en and ar translati
 npm run build                           # Vite assets; public/build is gitignored, so every deploy builds
 ```
 
-CI (`.github/workflows/ci.yml`, GitHub Actions) builds the assets and runs `php artisan test` on PHP 8.4. Merge a PR only when CI is green.
+CI (`.github/workflows/ci.yml`, GitHub Actions) checks translation parity, builds the assets and runs `php artisan test` on PHP 8.4. Merge a PR only when CI is green.
 
 ## Project map
 
@@ -144,6 +144,21 @@ Never claim that all tests pass unless the complete suite was executed.
 - Call out migrations, new dependencies, new `.env` variables and anything that changes money, points or permissions.
 - AI agents commit, push or open a PR only when asked to.
 
+## Independent review
+
+Passing tests do not replace a review by someone who did not write the change. Before merge, a change needs an independent review when it touches any of these:
+
+- money, stock, loyalty points or sales reports;
+- authentication, roles, route bindings, rate limits, or proxy and host settings;
+- a database migration;
+- more than about 300 changed lines of code, not counting docs, lock files and translations.
+
+How:
+
+- The reviewer starts with a fresh context: a new session on the branch, not the one that wrote the code. In Claude Code, commit first, then run `git fetch origin main` and `/code-review high origin/main...HEAD`; add `/security-review` when access rules or customer input changed.
+- The reviewer reports findings and edits nothing. The author fixes them, with a regression test for each real bug, and runs `verify-change` again.
+- The PR's `## Test plan` says who or what reviewed the change and what was found.
+
 ## Definition of done
 
 - [ ] Tests added or updated, and the tests required by Testing → Test execution strategy are green
@@ -151,6 +166,7 @@ Never claim that all tests pass unless the complete suite was executed.
 - [ ] Text changed: lang parity is OK, and the page was checked with `?lang=ar` and `?lang=en`
 - [ ] JS, SCSS or views changed: `npm run build` passes
 - [ ] New `.env` variables are in `.env.example` with safe empty defaults
+- [ ] Independent review done, if "Independent review" requires it
 - [ ] This file and `docs/` still match the code
 
 ## Playbooks
