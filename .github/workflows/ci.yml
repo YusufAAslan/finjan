@@ -51,6 +51,10 @@ jobs:
       - name: Generate application key
         run: php artisan key:generate
 
+      # Needs only PHP, so a missing translation fails before the slower steps.
+      - name: Check en/ar translation parity
+        run: php .claude/skills/verify-change/scripts/lang-parity.php
+
       - name: Install and build front-end assets
         run: |
           npm ci

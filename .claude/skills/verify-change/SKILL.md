@@ -10,10 +10,13 @@ Run every check from the repository root and report each one as **passed**, **fa
 ## 1. Scope
 
 ```bash
+git fetch origin main
 git status --short
-git diff --name-only main...HEAD   # committed on this branch
-git diff --name-only               # not committed yet
+git diff --merge-base --name-only origin/main  # tracked files changed on this branch, committed or not
+git ls-files --others --exclude-standard       # new files that git does not track yet
 ```
+
+Every check below covers both lists. Compare with `origin/main`, because a local `main` can be out of date.
 
 Use the list of changed files to decide which checks below apply.
 
@@ -68,8 +71,10 @@ npm run build
 ## 6. Migrations
 
 ```bash
-git diff --name-only --diff-filter=M main...HEAD -- database/migrations   # must print nothing
+git diff --merge-base --name-only --diff-filter=MDR origin/main -- database/migrations   # must print nothing
 ```
+
+It lists migrations from `origin/main` that were edited, deleted or renamed. New ones, tracked or not, are fine.
 
 Every new migration has a working `down()`. If a migration drops or rewrites data, say so in the report and in the PR.
 
@@ -79,14 +84,19 @@ Every new migration has a working `down()`. If a migration drops or rewrites dat
 - The diff contains no key, token, password or real customer data:
 
   ```bash
-  git diff main...HEAD | grep -nEi 'sk-|api[_-]?key|secret|password|token'
+  git diff --merge-base origin/main | grep -nEi 'sk-|api[_-]?key|secret|password|token'
+  git ls-files -z --others --exclude-standard | xargs -0 -r grep -nEi 'sk-|api[_-]?key|secret|password|token'
   ```
 
-  Then review each hit by hand.
+  These are Bash commands. Then review each hit by hand, and never repeat a real secret in the report.
 
 ## 8. Docs
 
 If the change makes a line in `AGENTS.md` or `docs/` untrue, update that line in the same change.
+
+## 9. Independent review
+
+Compare the change with the list in `AGENTS.md` → Independent review. Report **required** (with the reason) or **not required**. This skill does not replace that review: the session that wrote the code cannot sign it off.
 
 ## Report
 
@@ -101,5 +111,6 @@ End with a table like this one:
 | Migrations | passed | 1 new, `down()` checked |
 | Config | passed | |
 | Docs | updated | `AGENTS.md` → Roles and access |
+| Independent review | required | changes a migration; not done yet |
 
 List anything that is not done or not verified (for example, "not checked in the browser") on its own line under the table.
