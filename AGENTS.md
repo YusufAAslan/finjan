@@ -48,7 +48,7 @@ Documentation:
 - `users.role` is `admin`, `staff` or `member`. The middleware aliases `admin`, `staff` and `member` are in `bootstrap/app.php`. **`staff` also admits admins.** `EnsureUserIsActive` runs on every web request.
 - `/admin/*` needs `auth` + `staff`. Its nested `admin` group holds reports, staff management, coupons, push campaigns and every destructive action, such as deleting members or products.
 - `/member/*` and checkout need `auth` + `member` + `verified`.
-- Login, registration, password reset, the cart and checkout have `throttle:` limits. Give any new public or costly endpoint one too.
+- Login, registration, password reset, placing an order, applying a coupon and adding, changing or clearing cart items have `throttle:` limits (removing a coupon has none). Give any new public or costly endpoint one too.
 - The `{member}` and `{order}` route bindings in `AppServiceProvider` protect against IDOR. Changing them is a security change.
 
 ## Business rules agents must not break
@@ -83,6 +83,38 @@ Documentation:
 - Test role-sensitive routes as guest, member, staff and admin.
 - Tests never touch the network: no real API keys, and outbound HTTP is faked.
 
+### Test execution strategy
+
+Use a tiered testing approach to optimize development speed without compromising regression safety.
+
+During development:
+
+- Run only the directly relevant tests for small, isolated changes.
+- Use `php artisan test --filter=TestName` or specify the relevant test file.
+- Run Pint on modified PHP files.
+- Include indirectly affected tests when shared components or dependencies are involved.
+
+The full test suite is required when:
+
+- Changes affect application-wide behavior.
+- Middleware, authentication, authorization, routing or bootstrap configuration changes.
+- Database schema or shared business logic changes.
+- Multiple modules or integration points are affected.
+- The impact of a change cannot be confidently isolated.
+
+Before merge or deployment:
+
+- GitHub Actions must run the complete test suite.
+- Never consider a branch fully verified based only on targeted tests.
+
+Reporting. Always report:
+
+- Tests executed and their results.
+- Tests intentionally skipped.
+- Whether the full suite is required before merging.
+
+Never claim that all tests pass unless the complete suite was executed.
+
 ## Dependencies and external services
 
 - Use free and open-source tools and packages only. Adding a paid SaaS, a paid API or a paid package needs the owner's explicit approval.
@@ -90,7 +122,7 @@ Documentation:
 - The public catalog (`Product::catalog()`, used by the home and menu pages) is cached for 60 s. `Product::forgetCatalog()` clears it once the current transaction commits. Model events call it on every `Product` create, update (including `increment()` and `decrement()`) and delete, and on every `Category` save and delete.
 - Query-builder writes skip model events, so call `Product::forgetCatalog()` after them, as `OrderWorkflow::restock()` does.
 - The AI assistant shows the pattern: without `GROQ_API_KEY`, the widget is hidden outside local and the endpoint returns 503; local public pages show the widget, but answering still requires the key. Tests use `tests/Fakes/FakeAssistantModel.php`, and `GroqAssistantModelTest` uses `Http::fake()` so tests never call the network.
-- Production has no Redis, no Supervisor and no websocket server. Cache uses `file`. Background jobs use the `database` queue, which the scheduler drains every minute ([`docs/queue-and-scheduler.md`](docs/queue-and-scheduler.md)).
+- Production has no Redis, no Supervisor and no websocket server. Production is meant to use the `file` cache and needs the `database` queue for web push, drained every minute by the scheduler through Cron ([`docs/queue-and-scheduler.md`](docs/queue-and-scheduler.md)). Don't assume the server is already set up that way: check it.
 - `.npmrc` sets `ignore-scripts=true`; keep it. Commit `composer.lock` and `package-lock.json` together with any dependency change.
 
 ## Security and secrets
@@ -114,7 +146,7 @@ Documentation:
 
 ## Definition of done
 
-- [ ] Tests added or updated, and `php artisan test` is green
+- [ ] Tests added or updated, and the tests required by Testing → Test execution strategy are green
 - [ ] `vendor/bin/pint --test` passes on every PHP file you touched
 - [ ] Text changed: lang parity is OK, and the page was checked with `?lang=ar` and `?lang=en`
 - [ ] JS, SCSS or views changed: `npm run build` passes

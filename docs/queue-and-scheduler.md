@@ -4,8 +4,29 @@ Finjan runs on Hostinger shared hosting, which has no process supervisor for a p
 `queue:work` daemon. Queued jobs are therefore processed by a **short-lived worker started by
 the Laravel scheduler**, which Cron triggers once per minute.
 
-> Status: code and tests are in place. Production still runs `QUEUE_CONNECTION=sync` until the
-> rollout below is performed. No application code dispatches queued jobs yet.
+> **Application (verified in the code):** web push dispatches queued jobs, so this setup is needed
+> wherever push is configured (all three `WEBPUSH_VAPID_*` values set).
+>
+> **Production (not inspected):** its `QUEUE_CONNECTION`, Cron entry and VAPID values are unknown.
+> Check them before relying on push. `.env.example` uses `sync`; with no `QUEUE_CONNECTION` at
+> all, `config/queue.php` falls back to `database`.
+
+---
+
+## What dispatches jobs
+
+| Job (`app/Push/`) | Dispatched by | Connection |
+|---|---|---|
+| `SendPushNotification` (one per device) | `PushNotifier::notifyMember()`, for loyalty-points changes and online-order status changes | `QUEUE_CONNECTION` |
+| `SendPushNotification` (campaign fan-out) | `SendPushCampaign` | always `database` |
+| `SendPushCampaign` | `Admin\PushCampaignController::send()` | always `database` |
+
+What this means for the settings:
+
+- **Campaigns need the Cron worker even under `sync`.** Without it they stay `queued` and nothing is sent.
+- **Under `sync`, loyalty and order notifications are delivered inside the web request**, after the
+  transaction commits. A temporary failure is reported and not retried, and the member's remaining
+  devices are skipped. The points or order change itself is not affected.
 
 ---
 
@@ -18,7 +39,7 @@ the Laravel scheduler**, which Cron triggers once per minute.
 | Failed jobs | `config/queue.php` → `failed` (`database-uuids`) | Exhausted jobs are written to `failed_jobs` |
 | Scheduled worker | `routes/console.php` | `queue:work database --stop-when-empty --max-time=50 --timeout=30 --tries=3 --backoff=10`, `everyMinute()`, `withoutOverlapping(5)` |
 | Overlap lock | Default cache store (`CACHE_STORE=file` in production) | Prevents two workers from running at once on the single server |
-| Tables | `0001_01_01_000002_create_jobs_table.php`, `0001_01_01_000001_create_cache_table.php` | `jobs`, `job_batches`, `failed_jobs`, `cache`, `cache_locks` (already migrated in production) |
+| Tables | `0001_01_01_000002_create_jobs_table.php`, `0001_01_01_000001_create_cache_table.php` | `jobs`, `job_batches`, `failed_jobs`, `cache`, `cache_locks` |
 
 ## Worker parameters and invariants
 
@@ -27,7 +48,7 @@ the Laravel scheduler**, which Cron triggers once per minute.
 | `--stop-when-empty` | on | Worker exits as soon as no job is available; no idle process stays alive |
 | `--max-time` | 50 s | No new job is started after 50 s, so a run normally ends before the next Cron tick |
 | `--timeout` | 30 s | A single job is killed after 30 s (enforced via `pcntl`, available in production) |
-| `--tries` | 3 | Default attempts before a job is moved to `failed_jobs` (a job class may override) |
+| `--tries` | 3 | Default attempts before a job is moved to `failed_jobs` (a job class may override: `SendPushCampaign` uses 1, so a re-run cannot duplicate deliveries) |
 | `--backoff` | 10 s | Delay before retrying a failed attempt; delayed jobs are picked up by a later run |
 | `withoutOverlapping(5)` | 5 min lock | Skips the run if the previous worker is still active. The framework default (1440 min) would block the queue for a day if the host killed a worker |
 
@@ -46,9 +67,11 @@ These invariants are asserted in `tests/Feature/Queue/QueueWorkerScheduleTest.ph
   `$afterCommit = false` on them.
 - Do not lower `DB_QUEUE_RETRY_AFTER` below the worker timeout.
 
-## Production rollout (not yet applied)
+## Production setup
 
-Perform only when the first feature that dispatches jobs is deployed.
+Requirements for a production site with web push. Whether any step has already been applied has not
+been checked. Note also that `routes/console.php` schedules `shop:prune-carts` daily, which needs
+the same Cron entry.
 
 1. Deploy the code, then rebuild caches as usual: `php artisan optimize`.
 2. In production `.env` set `QUEUE_CONNECTION=database` (keep `CACHE_STORE=file`), then run `php artisan optimize` again so the cached config picks it up.
@@ -88,6 +111,9 @@ Workers live at most ~80 s, so new code is picked up within a minute of deployme
 Never use `queue:flush` casually: it deletes **all** failed jobs.
 
 ## What has and has not been verified
+
+The production entry below was recorded when the queue was first built. It has not been re-checked,
+and it does not describe the current production settings.
 
 - **Locally (automated tests):** schedule definition, the invariants above, after-commit and rollback
   behaviour on `database` and `sync`, and that a worker drains the queue and records an exhausted job
