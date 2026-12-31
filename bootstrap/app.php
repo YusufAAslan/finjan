@@ -18,9 +18,10 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // Hostinger (and most shared hosts) terminate TLS in front of PHP.
-        // Only the client IP and scheme are taken from the proxy: a forged X-Forwarded-Host
-        // would otherwise end up in password reset and verification links.
-        $middleware->trustProxies(at: '*', headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO);
+        // Only the scheme is taken from the proxy. A forged X-Forwarded-Host would end up in
+        // password reset links. X-Forwarded-For is ignored because Hostinger already puts the
+        // visitor's IP in REMOTE_ADDR, and trusting it lets visitors pick their own IP.
+        $middleware->trustProxies(at: '*', headers: Request::HEADER_X_FORWARDED_PROTO);
         // Accepts only the APP_URL host and its subdomains (skipped in local and tests).
         $middleware->trustHosts();
 

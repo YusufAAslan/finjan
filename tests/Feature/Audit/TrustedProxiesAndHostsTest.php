@@ -29,6 +29,19 @@ class TrustedProxiesAndHostsTest extends AuditTestCase
         $this->assertStringStartsWith('https://localhost/reset-password/', $link);
     }
 
+    public function test_forged_forwarded_for_cannot_get_around_the_rate_limit(): void
+    {
+        foreach (range(1, 5) as $attempt) {
+            $this->withHeaders(['X-Forwarded-For' => "203.0.113.{$attempt}"])
+                ->post(route('password.email'), ['email' => 'nobody@example.com'])
+                ->assertRedirect();
+        }
+
+        $this->withHeaders(['X-Forwarded-For' => '203.0.113.6'])
+            ->post(route('password.email'), ['email' => 'nobody@example.com'])
+            ->assertTooManyRequests();
+    }
+
     public function test_a_host_outside_the_application_url_is_rejected(): void
     {
         // Laravel skips host checks while running tests, so switch them on for this one.
