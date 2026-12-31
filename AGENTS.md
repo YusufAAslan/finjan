@@ -99,6 +99,7 @@ Documentation:
 - Never log, return or display secrets, tokens, passwords or password-reset links.
 - Production admins are created with `php artisan finjan:create-admin`, not with seeders.
 - New validation goes in FormRequest classes, and controllers read `$request->validated()`. Some older controllers (`ProductController`, `MemberController` and others) still call `$request->validate()` inline; don't extend that pattern. Never pass `$request->all()` to a model.
+- Only `X-Forwarded-Proto` is trusted from the proxy. Hostinger already puts the visitor's IP in `REMOTE_ADDR`, so don't trust `X-Forwarded-For`: it lets visitors forge their IP and get around rate limits. Also, requests are accepted only for the `APP_URL` host and its subdomains (`bootstrap/app.php`). In production, `APP_URL` must match the public domain, or every request gets a 400.
 - Blade output is escaped (`{{ }}`). Use `{!! !!}` only for HTML you built and trust.
 
 ## Git and pull requests
