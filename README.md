@@ -38,7 +38,7 @@ More: [admin dashboard](docs/screenshots/admin-dashboard.png) · [online orders]
 **Coffee Club (loyalty)**
 - Member card with points balance and tier
 - QR code that refreshes automatically; the cashier scans it to add points
-- Rewards redeemed with points, plus a full points history
+- Rewards catalogue and a full points history; staff add or deduct points by hand (there is no self-service redemption)
 
 **Point of sale and back office**
 - Cash checkout with change calculation, discounts and member lookup
@@ -109,7 +109,7 @@ The suite uses in-memory SQLite (`phpunit.xml`), so it needs no database setup.
 
 - [`AGENTS.md`](AGENTS.md): contributor and AI-agent rules (commands, business rules, testing, definition of done) and the playbooks in [`.claude/skills/`](.claude/skills)
 - [`docs/architecture.md`](docs/architecture.md): layers, request lifecycle, sales and payment flow, security model, technical debt
-- [`docs/sales-testing.md`](docs/sales-testing.md): manual test scenarios for checkout, refunds and reports
+- [`docs/sales-testing.md`](docs/sales-testing.md): sales seed data, test accounts and expected report totals
 - [`docs/web-push.md`](docs/web-push.md): push notification setup
 - [`docs/ai-menu-assistant.md`](docs/ai-menu-assistant.md): the AI menu assistant (design, safety, cost, tests)
 - [`docs/queue-and-scheduler.md`](docs/queue-and-scheduler.md): background work without a long-running worker
@@ -118,7 +118,7 @@ The suite uses in-memory SQLite (`phpunit.xml`), so it needs no database setup.
 
 - **Voice ordering:** a voice agent (ElevenLabs) that builds the cart through the same checkout services
 - **WhatsApp order notifications**
-- **Card payments** next to cash (the `payments` table already supports more methods), inventory tracking and item-level refunds
+- **Card payments** next to cash (the `payments` table already supports more methods), fuller inventory tracking (stock counts currently apply to online orders only) and item-level refunds
 
 ## Author
 

@@ -19,12 +19,19 @@ Use the list of changed files to decide which checks below apply.
 
 ## 2. Tests
 
-Run the tests closest to the change first, then the full suite:
+Run the tests closest to the change first:
 
 ```bash
 php artisan test --filter=<TestClassOrMethod>
+```
+
+Then run the full suite if `AGENTS.md` → Testing → Test execution strategy requires it:
+
+```bash
 php artisan test
 ```
+
+Report the tests run and their results, the tests skipped on purpose, and whether the full suite is required before merging.
 
 If business logic changed without a test, report that as a gap and don't call the change done. Testing rules are in `AGENTS.md` → Testing.
 

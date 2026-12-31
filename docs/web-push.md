@@ -3,9 +3,9 @@
 Standard Web Push (RFC 8030 / 8291 / 8292) with VAPID, using `minishlink/web-push`.
 No Firebase. Recipients: active members only.
 
-> Status (Phase 8): subscriptions, opt-in UI, service worker, queued sender, automatic loyalty
-> notifications and admin campaigns. Not deployed yet.
-> Queue processing is described in
+> Implemented: subscriptions, opt-in UI, service worker, queued sender, automatic loyalty and
+> online-order notifications, and admin campaigns. Production configuration has not been inspected.
+> Queued jobs, the worker and Cron are described in
 > [`queue-and-scheduler.md`](queue-and-scheduler.md).
 
 ---
@@ -160,8 +160,9 @@ app(App\Push\PushNotifier::class)->notifyMember($member, new App\Push\PushMessag
   endpoint, keys or payload.
 - Allowed hosts (exact or subdomain): `fcm.googleapis.com` (Chrome, Android, Samsung, Opera),
   `push.services.mozilla.com` (Firefox), `notify.windows.com` (Edge), `push.apple.com` (Safari/iOS).
-- Production needs `QUEUE_CONNECTION=database` and the scheduler Cron before events call this;
-  with `sync` the delivery would run inside the web request.
+- Loyalty and order events already call this. Production should use `QUEUE_CONNECTION=database` with
+  the scheduler Cron; with `sync` the delivery runs inside the web request (see
+  [`queue-and-scheduler.md`](queue-and-scheduler.md)).
 
 ## Automatic loyalty notifications
 
@@ -181,6 +182,13 @@ app(App\Push\PushNotifier::class)->notifyMember($member, new App\Push\PushMessag
 - Language: each subscription stores the UI language it was created in (`push_subscriptions.locale`,
   migration `2026_10_11_000001`). Text is rendered per device language, falling back to `APP_LOCALE`.
 - Clicking any loyalty notification opens `/member/points`. Admin free-text descriptions are not sent.
+
+## Online-order notifications
+
+`App\Shop\OrderPushNotifications`, called by `OrderWorkflow` when a status changes. It tells the
+customer when the order is confirmed, ready (pickup only), out for delivery, or cancelled by staff
+(text keys `push.events.order_*`). Like the loyalty messages it runs after commit and never blocks
+the order. Clicking one opens `/member/orders/{id}`.
 
 ## Admin campaigns
 

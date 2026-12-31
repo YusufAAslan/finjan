@@ -59,7 +59,7 @@ php artisan up
 
 1. Open `/` and `/menu` with `?lang=ar` and `?lang=en`: the pages load, prices show and the language switches.
 2. Sign in as the owner's admin account (the owner types the password) and open `/admin` and `/admin/reports`.
-3. If the queue is in use, run `php artisan schedule:list` and check the `jobs` and `failed_jobs` counts as `docs/queue-and-scheduler.md` shows.
+3. Web push uses the queue. Run `php artisan schedule:list`, then check the Cron entry and the `jobs` and `failed_jobs` counts as `docs/queue-and-scheduler.md` shows.
 4. Check `storage/logs/laravel.log` for new errors since the deploy.
 
 ## 5. Rollback

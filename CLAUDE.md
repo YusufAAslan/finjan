@@ -11,4 +11,5 @@
   - it blocks reading `.env` files and other secrets;
   - it asks before `git push`.
 - Put personal overrides in `.claude/settings.local.json`, which is gitignored.
-- Before you change sales, refunds, loyalty or authorization code, read "Business rules agents must not break" in `AGENTS.md` and use the `sales-change` skill.
+- Before you change sales, refunds or loyalty code, read "Business rules agents must not break" in `AGENTS.md` and use the `sales-change` skill.
+- Before you change authorization code, read "Roles and access" in `AGENTS.md`.

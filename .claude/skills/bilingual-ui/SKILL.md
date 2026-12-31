@@ -20,7 +20,7 @@ Finjan serves every page in `ar` (RTL) and `en`. The layout sets `<html lang dir
 Rules:
 - No user-facing literals in Blade, controllers, services, JavaScript or flash messages. JavaScript gets its strings from `data-*` attributes rendered with `__()`.
 - Use placeholders (`:count`, `:name`) instead of joining strings: word order differs between Arabic and English.
-- Show money the way existing views do: `number_format($amount) }} {{ __('SYP') }}`.
+- Show money the way existing views do: `{{ number_format($amount) }} {{ __('SYP') }}`.
 
 ## RTL and layout
 

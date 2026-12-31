@@ -1,9 +1,8 @@
 # Finjan — Application Architecture
 
 > **Purpose:** Permanent reference for developers and AI agents working on this repository.  
-> **Analysis date:** 2026-08-30  
-> **Branch / commit observed:** `project-struacture` @ `a68d70e` (includes merged PR #13 / sales stack from `reports-page`)  
-> **Note:** This document describes the architecture **as implemented in the repository at the time of analysis**, not an ideal target state. Where behavior is inconsistent or incomplete, that is called out explicitly.
+> **Last reviewed:** 2026-12-31
+> **Note:** This describes the code **as implemented**, not an ideal target state. The production server was not inspected, and not every statement was re-verified. Rules for agents live in [`AGENTS.md`](../AGENTS.md); where the two differ, `AGENTS.md` and the code win.
 
 ---
 
@@ -36,6 +35,8 @@
 - **Member portal** (profile, points, dashboard)
 - **Admin/staff back office** (products, members, checkout, refunds, reports, staff management)
 - **Cash-only POS checkout** for staff
+- **Online ordering** for members (cart, coupons, addresses, pickup or delivery, order workflow), paid in cash on hand-over
+- **Web push** notifications and admin campaigns, and an **AI menu assistant**
 - **Sales reporting** with Excel export
 - **Bilingual UI** (English + Arabic, RTL)
 
@@ -55,8 +56,8 @@
 
 - Repository classes
 - Action / Command handler classes
-- Domain events/listeners (except Laravel’s `Lockout` event in login)
-- Queued jobs (`app/Jobs` does not exist; the scheduled worker is ready — see [`queue-and-scheduler.md`](queue-and-scheduler.md))
+- Custom domain events (the only listener, `MergeGuestCart`, handles Laravel’s `Login` event)
+- An `app/Jobs` folder: the queued jobs live in `app/Push/` (see [`queue-and-scheduler.md`](queue-and-scheduler.md))
 - Laravel Policies or `Gate::` authorization
 - API routes / Sanctum (web-only)
 
@@ -66,7 +67,7 @@
 
 ### Primary style: **Laravel MVC + selective Service Layer**
 
-The application follows standard Laravel MVC for most features. **Business logic for sales, payments, refunds, loyalty, and reports lives in dedicated service classes** under `app/Sales/` and `app/Reports/`.
+The application follows standard Laravel MVC for most features. **Business logic lives in dedicated classes** under `app/Sales/`, `app/Shop/`, `app/Reports/`, `app/Push/` and `app/AI/`.
 
 This is **not** Clean Architecture or Hexagonal Architecture. There are no ports/adapters, no domain layer isolated from Eloquent, and no repository abstractions.
 
@@ -75,10 +76,10 @@ This is **not** Clean Architecture or Hexagonal Architecture. There are no ports
 | Layer | Location | Responsibility |
 |---|---|---|
 | **Routes** | `routes/web.php` | URL → controller mapping, middleware groups |
-| **Middleware** | `app/Http/Middleware/` | Auth role gates, locale |
+| **Middleware** | `app/Http/Middleware/` | Auth role gates, locale, active-account check |
 | **Form Requests** | `app/Http/Requests/` | HTTP input validation; some `authorize()` checks |
 | **Controllers** | `app/Http/Controllers/` | Thin orchestration: load data, call services, return views/redirects |
-| **Services** | `app/Sales/`, `app/Reports/` | Sales/payment/refund/report business workflows |
+| **Services** | `app/Sales/`, `app/Shop/`, `app/Reports/`, `app/Push/`, `app/AI/` | Sales, online ordering, reports, notifications, menu assistant |
 | **Models** | `app/Models/` | Eloquent persistence, relationships, scopes, **some** invariants |
 | **Enums** | `app/Enums/` | Status/method string constants with helper methods |
 | **Views** | `resources/views/` | Blade templates; module-specific inline JS |
@@ -108,7 +109,7 @@ Older/admin CRUD areas (`ProductController`, `MemberController`) validate inside
 ```text
 HTTP Request
   → routes/web.php
-  → Middleware stack: web, SetLocale, auth, staff|admin
+  → Middleware stack: web, auth, staff|admin (see section 8)
   → Form Request (validation + optional authorize)
   → Controller (thin)
   → Service (business workflow)
@@ -164,44 +165,21 @@ GET /admin/reports/data
 
 ## 4. Directory & Layer Map
 
-```text
-app/
-├── Enums/              OrderStatus, PaymentStatus, PaymentMethod
-├── Http/
-│   ├── Controllers/
-│   │   ├── Admin/      Dashboard, Checkout, Refund, Reports, Staff, Member, Product
-│   │   ├── Auth/       AuthController
-│   │   └── Member/     Dashboard, Profile
-│   ├── Middleware/     IsAdmin, IsStaff, IsMember, SetLocale
-│   └── Requests/
-│       ├── Admin/      Checkout, Refund, SalesReport, StoreStaff, UpdateStaff
-│       └── Auth/       Login, Register
-├── Models/             User, Product, Category, Order, OrderItem, Payment, ...
-├── Reports/            ReportPeriod, SalesReportService, SalesReportExport
-├── Sales/              CheckoutService, CashPaymentService, PaymentRefundService,
-│                       LoyaltyPointsService, SalesAmounts
-└── Providers/          AppServiceProvider (route bindings)
+One line per folder. Browse the folder for its classes.
 
-database/
-├── migrations/         Schema including orders, payments, loyalty order_id
-├── factories/          User, Order, Payment
-└── seeders/            DatabaseSeeder + SalesTestSeeder (dev-only)
-
-resources/
-├── scss/app.scss       Global styles (public + admin + sales modules)
-├── js/app.js           Bootstrap, jQuery, shared admin UX
-└── views/
-    ├── layouts/        app, admin, member
-    ├── admin/          checkout, refunds, reports, staff, members, products
-    └── components/     field-error, validation-summary
-
-tests/
-├── AuditTestCase.php   Base for feature tests (RefreshDatabase, InteractsWithSales)
-├── Concerns/           InteractsWithSales
-├── Feature/Admin/      CashCheckout, Refund, SalesReports, Loyalty, Staff, Seeder
-├── Feature/Audit/      Auth, IDOR, integrity
-└── Unit/               SalesAmountsTest
-```
+| Folder | Purpose |
+|---|---|
+| `app/Sales/` | POS checkout, cash payments, refunds, loyalty points, amount formulas, member QR |
+| `app/Shop/` | Cart, pricing, coupons, online checkout and order workflow |
+| `app/Reports/` | Sales reports and Excel export |
+| `app/Push/` | Web push messages and queued delivery |
+| `app/AI/` | Menu assistant |
+| `app/Http/` | Controllers, Form Requests, middleware |
+| `app/Models/`, `app/Enums/` | Eloquent models and status values |
+| `app/Providers/`, `app/Listeners/`, `app/Console/` | Bindings, guest-cart merge on login, artisan commands |
+| `database/` | Migrations, factories, seeders (demo seeders abort in production) |
+| `resources/` | Blade views, SCSS, JavaScript |
+| `tests/` | Feature and unit tests (section 10) |
 
 ---
 
@@ -240,7 +218,7 @@ Only patterns with clear evidence in code are listed.
 
 | | |
 |---|---|
-| **Where** | `OrderStatus`, `PaymentStatus`, `PaymentMethod` |
+| **Where** | `OrderStatus`, `PaymentStatus`, `PaymentMethod`, `OrderChannel`, `FulfillmentType`, `CouponType` |
 | **Why** | Typed status values + static helpers (`salesValues()`, `successfulValues()`) |
 | **Note** | `User.role` is still a plain string (`admin`/`staff`/`member`), not an enum |
 
@@ -256,7 +234,7 @@ Only patterns with clear evidence in code are listed.
 
 | | |
 |---|---|
-| **Where** | `IsAdmin`, `IsStaff`, `IsMember`, `SetLocale` |
+| **Where** | `app/Http/Middleware/` (listed in section 8) |
 | **Why** | Role-based route protection and locale before controllers run |
 
 ### Form Request (Validation + Authorization)
@@ -303,7 +281,7 @@ Only patterns with clear evidence in code are listed.
 | **Why** | Adapt date grouping to sqlite/mysql/pgsql/sqlsrv in tests and production |
 | **Note** | This is conditional logic, not a pluggable Strategy interface |
 
-### **Not present:** Repository, Observer (app-level), Command, Event-driven domain, DTO classes, Policy pattern
+### **Not present:** Repository, Observer (app-level), Command-handler pattern, Event-driven domain, Policy pattern
 
 ---
 
@@ -313,7 +291,7 @@ Only patterns with clear evidence in code are listed.
 
 | Component | Exists because | Owns these rules |
 |---|---|---|
-| **Order** | Sale header and financial snapshot | `total_amount = subtotal - discount`; non-negative amounts; completed sales require payment coverage (model `saving` hook) |
+| **Order** | Sale header and financial snapshot | `total_amount = subtotal - discount + delivery_fee`; non-negative amounts; completed sales require payment coverage (model `saving` hook) |
 | **OrderItem** | Immutable line snapshot at sale time | `line_total = quantity × unit_price`; stores bilingual product/category names |
 | **Payment** | Separates money movement from order header | Amount > 0; refund ≤ amount; successful payments require `paid_at` |
 | **CheckoutService** | Single checkout orchestration entry | Product availability, no duplicate lines, discount < subtotal, atomic order creation + payment |
@@ -379,14 +357,16 @@ sequenceDiagram
 ### Order lifecycle
 
 ```text
-Pending ──CashPaymentService::confirm()──► Completed
-Pending ──(manual/seeder/cancel)──────────► Cancelled
+POS:       Pending ──CashPaymentService::confirm()──► Completed
+Online:    Pending → Confirmed → Preparing → Ready (→ OutForDelivery for delivery)
+           then OrderWorkflow::complete() → CashPaymentService::confirm() ──► Completed
+Any open status ──(cancel)──────────────────► Cancelled (online: stock and coupon released)
 Completed ──partial refund───────────────► Completed (refunded_amount > 0)
 Completed ──full refund──────────────────► Refunded
 Refunded ──(no further refunds)────────────► Refunded
 ```
 
-**Important:** In normal checkout, only `CashPaymentService::confirm()` transitions `Pending → Completed`.
+**Important:** only `CashPaymentService::confirm()` moves an open order to `Completed`.
 
 ### Payment creation
 
@@ -410,14 +390,14 @@ Refunds operate on **Payment**, not individual OrderItems. Item-level refunds ar
 |---|---|
 | **Gross** | Sum of `orders.subtotal` |
 | **Discount** | `orders.discount_amount` |
-| **Total** | `subtotal - discount` → stored as `total_amount` |
+| **Total** | `subtotal - discount + delivery_fee` → stored as `total_amount` |
 | **Refund** | Sum of refunded amounts on order/payment |
 | **Net** | `max(0, total - refund)` |
 
 Product/category revenue in reports uses proportional allocation when an order has partial net remaining:
 
 ```text
-line_revenue = line_total × (total - refunded) / subtotal   (when subtotal > 0 and net > 0)
+line_revenue = line_total × (total - delivery_fee - refunded) / subtotal   (when subtotal > 0 and that goods amount > refunded)
 ```
 
 ### Reportable sale definition
@@ -459,7 +439,11 @@ Filtered by `completed_at` within the selected `ReportPeriod`.
 
 | Column | Purpose |
 |---|---|
-| `employee_id` | FK → `users`, **restrictOnDelete** (employee attribution) |
+| `employee_id` | FK → `users`, **restrictOnDelete**; nullable until a staff member completes an online order |
+| `channel`, `fulfillment_type` | `pos` or `online`; pickup or delivery for online orders |
+| `delivery_fee`, `delivery_address` | Delivery charge and address snapshot |
+| `coupon_id`, `coupon_code` | Applied coupon |
+| `customer_note`, `placed_at`, `cancelled_at`, `cancellation_reason` | Online-order details |
 | `customer_id` | FK → `users`, nullable, **nullOnDelete** (member or walk-in) |
 | `status` | string backed by `OrderStatus` enum |
 | `subtotal`, `discount_amount`, `refunded_amount`, `total_amount` | Financial snapshot |
@@ -502,7 +486,10 @@ FKs: `order_id` cascade; `product_id`/`category_id` null on delete (preserve his
 
 - **`users`** — `role` enum string, `points_balance`, `member_card_number`, `is_active`
 - **`products`**, **`categories`** — bilingual catalog
-- **`rewards`** — membership rewards (not wired into checkout)
+- **`rewards`** — membership rewards shown to members (no redemption flow)
+- **`products.stock_quantity`** — nullable; `NULL` means unlimited
+- **Online ordering** — `carts`, `cart_items`, `addresses`, `coupons`, `coupon_redemptions`, `order_status_histories`
+- **Push** — `push_subscriptions`, `push_campaigns`
 
 ### Migrations added for sales (2026-08-30)
 
@@ -528,17 +515,23 @@ FKs: `order_id` cascade; `product_id`/`category_id` null on delete (preserve his
 
 - Session-based Laravel auth (`Auth::attempt` in `LoginRequest`)
 - Login requires `is_active = true`
-- Deactivated account with valid password gets distinct `auth.inactive` message
+- A deactivated account gets the same `auth.failed` message as wrong credentials (no enumeration); an already signed-in account that is deactivated is logged out by `EnsureUserIsActive`
+- Members verify their email before using `/member` and checkout; password reset is by emailed link
+- Only `X-Forwarded-Proto` is trusted from the proxy, and only the `APP_URL` host is accepted (`bootstrap/app.php`)
 - Rate limiting: 5 attempts/minute per email+IP (`LoginRequest` + route throttle on login/register)
 - Registration creates `role = member` with explicit privileged field assignment (not mass-assigned)
 
-### Authorization mechanisms (no Policies)
+### Middleware and authorization (no Policies)
+
+`bootstrap/app.php` is the source of truth. It appends `SetLocale` (locale) and `EnsureUserIsActive`
+(logs out deactivated accounts) to every web request, and defines the `admin`, `staff` and `member`
+aliases below.
 
 | Mechanism | Used for |
 |---|---|
 | **`auth` middleware** | All protected routes |
 | **`staff` middleware** | Admin area; allows `staff` **and** `admin` |
-| **`admin` middleware** | Reports, staff CRUD, destructive deletes |
+| **`admin` middleware** | Reports, staff CRUD, coupons, push campaigns, destructive deletes |
 | **`member` middleware** | Member portal (`role === member` strictly) |
 | **Form Request `authorize()`** | Refunds (staff/admin), staff forms (admin only) |
 | **Custom route bindings** | `{member}`, `{staff}`, `{order}` scoped queries |
@@ -553,7 +546,10 @@ FKs: `order_id` cascade; `product_id`/`category_id` null on delete (preserve his
 | Admin dashboard | ✗ | ✗ | ✓ | ✓ |
 | Checkout / Refunds | ✗ | ✗ | ✓ | ✓ |
 | Reports | ✗ | ✗ | ✗ | ✓ |
-| Staff management | ✗ | ✗ | ✗ | ✓ |
+| Staff management, coupons, push campaigns | ✗ | ✗ | ✗ | ✓ |
+| Online-order queue | ✗ | ✗ | ✓ | ✓ |
+| Cart | ✓ | ✓ | ✓ | ✓ |
+| Place an order (verified) | ✗ | ✓ | ✗ | ✗ |
 | Member admin (view/edit) | ✗ | ✗ | ✓ | ✓ |
 | Member delete / Product delete | ✗ | ✗ | ✗ | ✓ |
 
@@ -590,13 +586,11 @@ This is appropriate: HTTP layer for forms, service layer for API-safe enforcemen
 
 ### Validation location inconsistencies
 
-| Controller | Validation approach |
-|---|---|
-| Checkout, Refund, Reports, Staff | Form Request ✓ |
-| Product CRUD | Private `validateProduct()` on controller |
-| Member update / points | Inline `$request->validate()` on controller |
+The rule: new validation goes in a Form Request (`AGENTS.md`).
 
-**Recommendation (not current convention):** migrate Product/Member to Form Requests for consistency.
+Known exceptions that still validate in the controller include product and member CRUD, points
+adjustment, the cart, online-order actions, profile, password reset and push subscriptions. Moving
+them is a recommendation, not done.
 
 ---
 
@@ -615,19 +609,17 @@ This is appropriate: HTTP layer for forms, service layer for API-safe enforcemen
 - **`AuditTestCase::makeUser()`** — creates users with explicit role/privileged fields (mirrors production assignment pattern)
 - **`InteractsWithSales`** — `makeProduct()`, `makePendingOrder()`, `makeCompletedOrder()`
 
-### Test coverage map (87 tests, 475 assertions — all passing at analysis time)
+### Test coverage map
 
-| Area | Test file(s) |
+| Area | Location |
 |---|---|
-| Checkout & payment | `CashCheckoutTest` (12) |
-| Refunds | `RefundTest` (8) |
-| Reports & Excel | `SalesReportsTest` (13) |
-| Loyalty | `LoyaltyPointsTest` (4) |
-| Financial helpers | `SalesAmountsTest` (2) |
-| Seeder | `SalesTestSeederTest` (2) |
-| Staff admin | `StaffManagementTest` (5) |
-| Authorization / IDOR | `AuthorizationIdorTest`, auth tests |
-| Integrity flows | `FeatureFlowsAndIntegrityTest` |
+| Checkout, refunds, reports, loyalty, staff, seeder | `tests/Feature/Admin/` |
+| Auth, email and password flows, IDOR, proxies and hosts, integrity | `tests/Feature/Audit/` |
+| Online ordering, coupons, addresses, public pages | `tests/Feature/Shop/` |
+| Web push | `tests/Feature/Push/` |
+| Queue and scheduler | `tests/Feature/Queue/` |
+| Menu assistant | `tests/Feature/MenuAssistantTest.php`, `tests/Unit/AI/` |
+| Financial helpers | `tests/Unit/SalesAmountsTest.php` |
 
 ### Conventions for new tests
 
@@ -636,7 +628,7 @@ This is appropriate: HTTP layer for forms, service layer for API-safe enforcemen
 3. Set explicit **`role`** via `makeUser()`, never mass-assign privileged fields
 4. Test **admin vs staff vs member** access for new routes
 5. For financial features, assert **report totals** not just DB rows
-6. Run `php artisan test` (SQLite in-memory per `phpunit.xml`)
+6. Run the tests as `AGENTS.md` → Testing → Test execution strategy describes (SQLite in-memory per `phpunit.xml`)
 
 ---
 
@@ -662,8 +654,9 @@ All layouts set `lang` and `dir` from `app()->getLocale()` (RTL for Arabic).
 
 | JS location | Purpose |
 |---|---|
+| `resources/js/menu-assistant.js`, `push-notifications.js`, `pwa-install.js` | Feature modules; new JavaScript goes in modules like these |
 | `resources/js/app.js` | Global: alerts, sidebar, delete modal, menu tabs, dashboard counters |
-| Inline `@push('scripts')` in Blade | Module-specific: checkout cart, reports dashboard/chart/export |
+| Inline `<script>` in Blade | Older page-specific code, for example checkout cart and reports dashboard |
 
 There is **no SPA framework**. Reports and checkout use vanilla JS / jQuery in Blade.
 
@@ -678,10 +671,8 @@ There is **no SPA framework**. Reports and checkout use vanilla JS / jQuery in B
 
 ### Blade components
 
-- `resources/views/components/field-error.blade.php`
-- `resources/views/components/validation-summary.blade.php`
-
-Registered as anonymous Blade components (`<x-field-error field="..." />`).
+Anonymous Blade components in `resources/views/components/` cover forms (for example `<x-field-error field="..." />`),
+branding, the PWA prompts and push opt-in. Check the folder before writing a new one.
 
 ### SCSS
 
@@ -708,13 +699,13 @@ Single `app.scss` imports Bootstrap 5 and contains:
 | Source | Used for |
 |---|---|
 | `lang/en.json`, `lang/ar.json` | Short UI strings (`__()` without file prefix) |
-| `lang/{locale}/*.php` | Module strings: `checkout`, `refunds`, `reports`, `staff`, `loyalty`, `validation` |
+| `lang/{locale}/*.php` | Module strings, one file per module (for example `checkout`, `shop`, `push`) |
 | Blade | `__('checkout.title')`, `@lang`, `@yield` titles |
 
 ### RTL
 
 - HTML `dir="rtl"` when locale is `ar`
-- SCSS `[dir="rtl"]` overrides for forms/selects
+- SCSS `html[dir="rtl"]` overrides for direction-specific rules
 - Excel: `SalesReportExport` calls `$sheet->setRightToLeft(true)` for Arabic
 
 ### Adding new translations
@@ -726,7 +717,7 @@ Single `app.scss` imports Bootstrap 5 and contains:
 
 ### Remaining hardcoded Arabic (public site)
 
-`layouts/app.blade.php` brand subtext `فنجان – قهوة الروح` is hardcoded (public marketing, not sales module).
+The brand subtext in `layouts/app.blade.php` (`تفاصيل تصنع الفرق`) and the greeting in `layouts/member.blade.php` (`مرحباً`) are hardcoded Arabic.
 
 ---
 
@@ -748,11 +739,12 @@ Single `app.scss` imports Bootstrap 5 and contains:
 | **Tests** | Extend `AuditTestCase`, use `InteractsWithSales` for sales scenarios |
 | **Translations** | Module PHP files + JSON; support EN and AR |
 | **New payment methods** | Extend `PaymentMethod` enum; create dedicated service (mirror `CashPaymentService`); store method on `Payment` |
+| **Running tests** | Follow `AGENTS.md` → Testing → Test execution strategy |
 | **New reports** | Add method to `SalesReportService`; wire export in `SalesReportExport`; add test in `SalesReportsTest` |
 
 ### Recommended improvements (NOT current rules)
 
-- Extract Form Requests for `ProductController` and `MemberController`
+- Move the remaining inline `$request->validate()` calls to Form Requests
 - Replace nested transactions with a single transaction boundary per use case
 - Introduce `UserRole` enum for consistency with order/payment enums
 - Add Policies if authorization rules grow beyond middleware + bindings
@@ -762,41 +754,33 @@ Single `app.scss` imports Bootstrap 5 and contains:
 
 ## 14. Technical Debt & Risks
 
-### Critical
+What is implemented is described above. This section separates what is **missing** from what is a
+**limitation** of something that exists.
 
-| Item | Location | Why it matters |
-|---|---|---|
-| **Cash-only production path** | `PaymentMethod::Cash` only | No card/digital payments — blocks real POS if cards required |
-| **Branch merged but deploy checklist** | `public/build` gitignored | Missing `npm run build` breaks admin CSS/JS in production |
+### Missing features
 
-### Important
-
-| Item | Location | Why it matters |
-|---|---|---|
-| **Nested transactions** | CheckoutService + CashPaymentService | Harder reasoning; savepoint reliance |
-| **No inventory tracking** | Products have no stock | Overselling possible |
-| **Payment-level refunds only** | PaymentRefundService | Cannot refund individual items |
-| **Validation split** | Controllers vs Form Requests | Inconsistent patterns increase bug risk |
-| **Dashboard not sales-aware** | DashboardController | Admin dashboard stats exclude sales KPIs |
-
-### Minor
-
-| Item | Location | Notes |
-|---|---|---|
-| **`orders.payment_method` removed** | Migration 000002 | Historical; payments table is canonical |
-| **Inline JS in Blade** | checkout, reports | Works but harder to unit test |
-| **Default locale fallback to `ar`** | SetLocale | May surprise EN-first developers |
-| **Commit message vs scope** | Git history | Sales stack commit titled “report pages” |
-
-### Intentional / Deferred
-
-| Item | Rationale |
+| Feature | Notes |
 |---|---|
-| Card gateways / split payments | Schema ready (`payments` table); implementation deferred |
-| Item-level refunds | Documented in `docs/sales-testing.md` |
-| Dashboard query optimization | Out of sales MVP scope |
-| `SalesTestSeeder` in production | Guarded with `abort_if(production)` |
-| Tax lines | Not in schema |
+| Card or digital payments, split payments | `PaymentMethod::Cash` only; the `payments` table allows more |
+| Item-level refunds | Refunds are amounts against a payment |
+| Reward redemption | Rewards are listed; points are deducted by hand |
+| Tax lines | Not in the schema |
+| Sales figures on the admin dashboard | It shows member, product, reward and points counts |
+
+### Known limitations
+
+| Limitation | Where | Why it matters |
+|---|---|---|
+| Stock is counted for online orders only | `OnlineCheckoutService` reserves it, `OrderWorkflow::cancel()` restocks it; the POS `CheckoutService` does neither | Counter sales can leave the online count too high |
+| Refunds do not restock | `PaymentRefundService` | Stock must be corrected by hand |
+| Delivery fees break the report summary | `SalesReportService` | Gross excludes the fee and net includes it, so gross − discounts − refunds differs from net (employee report too), and product, category and top-product shares of net total under 100%. A refund comes wholly out of product revenue, never the fee |
+| Saving a product overwrites stock | `Admin\ProductController::update()` | The form writes back the `stock_quantity` it loaded, so an online order placed or cancelled while it was open is lost, even if only another field changed |
+| Queued push depends on Cron | `app/Push/` | See [`queue-and-scheduler.md`](queue-and-scheduler.md); production not inspected |
+| `public/build` is gitignored | Deploy | Missing `npm run build` breaks CSS and JS |
+| Nested transactions | `CheckoutService` + `CashPaymentService` | Relies on savepoints |
+| Validation split | Controllers and Form Requests | Inconsistent patterns increase bug risk |
+| Inline JavaScript in Blade | checkout, reports and others | Harder to test |
+| Unsupported configured locale falls back to `ar` | `SetLocale` | May surprise English-first developers |
 
 ---
 
@@ -827,7 +811,8 @@ Single `app.scss` imports Bootstrap 5 and contains:
 1. Route          → routes/web.php (correct middleware group)
 2. Controller     → app/Http/Controllers/... (keep thin)
 3. Form Request   → app/Http/Requests/... (preferred for validation + authorize)
-4. Service        → app/Sales/ or app/Reports/ if business logic spans models/DB
+4. Service        → app/Sales/, app/Shop/, app/Reports/, app/Push/, app/AI/ or a new
+                    domain folder if business logic spans models/DB
 5. Model          → only if new entities, relationships, scopes, or invariants
 6. Migration      → database/migrations/ (never rewrite old migrations)
 7. Views          → resources/views/... + SCSS in app.scss if needed
@@ -846,7 +831,7 @@ Single `app.scss` imports Bootstrap 5 and contains:
 7. **Reports are admin-only** — staff cannot access `/admin/reports`.
 8. **Refunds require completed sales** — pending orders must not resolve on refund routes.
 9. **Full refund reverses loyalty; partial does not** — changing this is a business rule change requiring test updates.
-10. **Run tests** with `php artisan test` (SQLite memory DB).
+10. **Run tests** as `AGENTS.md` → Testing → Test execution strategy describes (SQLite memory DB).
 11. **Do not run `SalesTestSeeder` in production** — it aborts, but do not remove the guard.
 12. **Do not rewrite historical migrations** — add new migrations for schema changes.
 13. **Build frontend** after SCSS/JS changes: `npm run build`.
@@ -894,7 +879,8 @@ Single `app.scss` imports Bootstrap 5 and contains:
 - [`docs/sales-testing.md`](sales-testing.md) — development seeder, test accounts, expected report totals
 - [`docs/queue-and-scheduler.md`](queue-and-scheduler.md) — Cron-driven queue worker, invariants, production rollout
 - [`docs/web-push.md`](web-push.md) — VAPID configuration, key handling, `push_subscriptions` data model
+- [`docs/ai-menu-assistant.md`](ai-menu-assistant.md) — the menu assistant
 
 ---
 
-*End of architecture document. Update this file when making structural changes to sales, auth, or routing.*
+*End of architecture document. Update this file and its "Last reviewed" date when making structural changes to sales, auth, or routing.*
