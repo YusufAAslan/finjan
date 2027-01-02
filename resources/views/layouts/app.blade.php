@@ -54,6 +54,12 @@
                     <a class="nav-link {{ request()->routeIs('membership') ? 'active' : '' }}"
                        href="{{ route('membership') }}">{{ __('Coffee Club') }}</a>
                 </li>
+                @if(\App\AI\CupReader::enabled())
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('cup-reading.show') ? 'active' : '' }}"
+                           href="{{ route('cup-reading.show') }}">{{ __('cup.title') }} <span aria-hidden="true">✨</span></a>
+                    </li>
+                @endif
             </ul>
 
             <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">

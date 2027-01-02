@@ -18,6 +18,7 @@ import $ from 'jquery';
 import { initPwaInstall } from './pwa-install';
 import { initPushNotifications } from './push-notifications';
 import { initMenuAssistant } from './menu-assistant';
+import { initCupReading } from './cup-reading';
 
 // Make jQuery available globally (for inline scripts and Blade templates)
 window.$ = window.jQuery = $;
@@ -202,6 +203,7 @@ try {
 initPwaInstall();
 initPushNotifications();
 initMenuAssistant();
+initCupReading();
 
 // Production builds only — avoids stale Vite HMR caches during local development.
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

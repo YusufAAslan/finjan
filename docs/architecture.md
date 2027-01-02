@@ -173,7 +173,7 @@ One line per folder. Browse the folder for its classes.
 | `app/Shop/` | Cart, pricing, coupons, online checkout and order workflow |
 | `app/Reports/` | Sales reports and Excel export |
 | `app/Push/` | Web push messages and queued delivery |
-| `app/AI/` | Menu assistant |
+| `app/AI/` | Menu assistant, cup photo readings |
 | `app/Http/` | Controllers, Form Requests, middleware |
 | `app/Models/`, `app/Enums/` | Eloquent models and status values |
 | `app/Providers/`, `app/Listeners/`, `app/Console/` | Bindings, guest-cart merge on login, artisan commands |
@@ -490,6 +490,7 @@ FKs: `order_id` cascade; `product_id`/`category_id` null on delete (preserve his
 - **`products.stock_quantity`** — nullable; `NULL` means unlimited
 - **Online ordering** — `carts`, `cart_items`, `addresses`, `coupons`, `coupon_redemptions`, `order_status_histories`
 - **Push** — `push_subscriptions`, `push_campaigns`
+- **Cup readings** — `cup_readings`
 
 ### Migrations added for sales (2026-08-30)
 
@@ -619,6 +620,7 @@ them is a recommendation, not done.
 | Web push | `tests/Feature/Push/` |
 | Queue and scheduler | `tests/Feature/Queue/` |
 | Menu assistant | `tests/Feature/MenuAssistantTest.php`, `tests/Unit/AI/` |
+| Cup photo readings | `tests/Feature/CupReadingTest.php` |
 | Financial helpers | `tests/Unit/SalesAmountsTest.php` |
 
 ### Conventions for new tests
@@ -654,7 +656,7 @@ All layouts set `lang` and `dir` from `app()->getLocale()` (RTL for Arabic).
 
 | JS location | Purpose |
 |---|---|
-| `resources/js/menu-assistant.js`, `push-notifications.js`, `pwa-install.js` | Feature modules; new JavaScript goes in modules like these |
+| `resources/js/menu-assistant.js`, `cup-reading.js`, `push-notifications.js`, `pwa-install.js` | Feature modules; new JavaScript goes in modules like these |
 | `resources/js/app.js` | Global: alerts, sidebar, delete modal, menu tabs, dashboard counters |
 | Inline `<script>` in Blade | Older page-specific code, for example checkout cart and reports dashboard |
 
@@ -880,6 +882,7 @@ What is implemented is described above. This section separates what is **missing
 - [`docs/queue-and-scheduler.md`](queue-and-scheduler.md) — Cron-driven queue worker, invariants, production rollout
 - [`docs/web-push.md`](web-push.md) — VAPID configuration, key handling, `push_subscriptions` data model
 - [`docs/ai-menu-assistant.md`](ai-menu-assistant.md) — the menu assistant
+- [`docs/cup-reading.md`](cup-reading.md) — cup photo readings
 
 ---
 
