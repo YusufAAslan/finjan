@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Cache;
@@ -10,7 +11,8 @@ use Illuminate\Support\Str;
 
 class Product extends Model
 {
-    public const CATALOG_CACHE_KEY = 'catalog.public';
+    /** Change the key whenever the cached shape changes, so a deploy never reads old entries. */
+    public const CATALOG_CACHE_KEY = 'catalog.public.rows';
 
     /** Placeholder artwork (public/images/placeholders/{type}.svg), first match wins. */
     private const PLACEHOLDER_KEYWORDS = [
@@ -78,13 +80,33 @@ class Product extends Model
      * Active categories and products for the public pages. Cached for a minute and cleared
      * after every committed change to the catalog or to stock (see forgetCatalog()); stock is
      * always re-checked under a lock when ordering.
+     *
+     * Only plain rows are cached: `cache.serializable_classes` is false, so objects would come
+     * back from a serializing store (file, database) as __PHP_Incomplete_Class.
      */
     public static function catalog(): array
     {
-        return Cache::remember(self::CATALOG_CACHE_KEY, 60, fn () => [
-            'categories' => Category::where('is_active', true)->orderBy('sort_order')->get(),
-            'products' => static::with('category')->active()->orderBy('sort_order')->get(),
+        $rows = Cache::remember(self::CATALOG_CACHE_KEY, 60, fn () => [
+            'categories' => self::plainRows(Category::orderBy('sort_order')),
+            'products' => self::plainRows(static::active()->orderBy('sort_order')),
         ]);
+
+        // Inactive categories are cached too, because their products still show the category name.
+        $categories = Category::hydrate($rows['categories']);
+        $categoriesById = $categories->keyBy('id');
+
+        return [
+            'categories' => $categories->where('is_active', true)->values(),
+            'products' => static::hydrate($rows['products'])->each(
+                fn (self $product) => $product->setRelation('category', $categoriesById->get($product->category_id))
+            ),
+        ];
+    }
+
+    /** @return list<array<string, mixed>> raw column values, without any objects */
+    private static function plainRows(Builder $query): array
+    {
+        return $query->toBase()->get()->map(fn (object $row) => (array) $row)->all();
     }
 
     /**
