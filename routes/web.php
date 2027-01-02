@@ -36,9 +36,10 @@ Route::post('/menu/assistant', MenuAssistantController::class)
      ->middleware('throttle:10,1')->name('menu.assistant');
 Route::get('/membership',[MembershipController::class, 'index'])->name('membership');
 // "The Cup's Secret": anyone can see the page. A reading costs AI credits, so only verified members get one.
+// The named limit keeps its own count: unnamed ones share a single counter per member.
 Route::get('/cup-reading', [CupReadingController::class, 'show'])->name('cup-reading.show');
 Route::post('/cup-reading', [CupReadingController::class, 'store'])
-     ->middleware(['auth', 'member', 'verified', 'throttle:5,1'])->name('cup-reading.store');
+     ->middleware(['auth', 'member', 'verified', 'throttle:5,1,cup-reading'])->name('cup-reading.store');
 
 // ─── Shop: cart (visitors and members) ────────────────────────────────────────
 Route::prefix('cart')->name('cart.')->group(function () {

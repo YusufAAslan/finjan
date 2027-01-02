@@ -250,6 +250,85 @@ class CupReadingTest extends AuditTestCase
         $this->send($member)->assertTooManyRequests();
     }
 
+    public function test_cart_changes_do_not_use_up_the_reading_rate_limit(): void
+    {
+        $this->fakeAnswer();
+        $product = $this->makeProduct();
+        $member = $this->makeUser();
+        $this->actingAs($member);
+        for ($i = 0; $i < 6; $i++) {
+            $this->postJson(route('cart.add'), ['product_id' => $product->id]);
+        }
+
+        $this->send($member)->assertOk();
+    }
+
+    public function test_a_reading_that_finishes_after_midnight_is_shown(): void
+    {
+        $this->travelTo(today()->setTime(23, 59, 55));
+        $this->fakeAnswer();
+        Http::fake(function () {
+            $this->travel(10)->seconds();
+        });
+        $member = $this->makeUser();
+
+        $this->send($member)->assertOk();
+
+        $this->get(route('cup-reading.show', ['lang' => 'en']))->assertSee('There is a chilled bear in the cup.');
+    }
+
+    public function test_repeating_yesterdays_request_shows_the_reading_it_paid_for(): void
+    {
+        $this->travelTo(today()->setTime(23, 59, 50));
+        $this->fakeAnswer();
+        $member = $this->makeUser();
+        $key = (string) Str::uuid();
+        $this->send($member, $key)->assertOk();
+
+        $this->travel(1)->minutes();
+        $this->send($member, $key)->assertOk();
+
+        Http::assertSentCount(1);
+        $this->get(route('cup-reading.show', ['lang' => 'en']))->assertSee('There is a chilled bear in the cup.');
+    }
+
+    public function test_an_abandoned_request_fails_on_retry_instead_of_staying_in_progress(): void
+    {
+        $this->fakeAnswer();
+        $member = $this->makeUser();
+        $abandoned = $this->spend(0.2, $member, ['status' => CupReadingStatus::Pending]);
+        $this->travel(3)->minutes();
+
+        $this->send($member, $abandoned->idempotency_key)->assertServiceUnavailable();
+
+        $this->assertSame(CupReadingStatus::Failed, $abandoned->fresh()->status);
+        $this->assertEqualsWithDelta(0.2, $abandoned->fresh()->credits, 0.00001);
+        $this->send($member)->assertOk();
+    }
+
+    public function test_a_photo_without_a_cup_needs_no_title(): void
+    {
+        $this->fakeAnswer(['is_cup' => false, 'title_ar' => '', 'title_en' => '', 'reading_en' => 'Where is the cup?']);
+
+        $this->send($this->makeUser())->assertUnprocessable()->assertJsonPath('message', 'Where is the cup?');
+
+        $this->assertEqualsWithDelta(0.042, CupReading::sole()->credits, 0.00001);
+    }
+
+    public function test_deleting_the_suggested_product_during_the_call_keeps_the_reading(): void
+    {
+        $product = $this->makeProduct(25000, ['name_en' => 'Mint Tea']);
+        $this->fakeAnswer(['item' => 'Mint Tea']);
+        Http::fake(function () use ($product) {
+            $product->delete();
+        });
+
+        $this->send($this->makeUser())->assertOk();
+
+        $this->assertSame(CupReadingStatus::Done, CupReading::sole()->status);
+        $this->assertNull(CupReading::sole()->product_id);
+    }
+
     // ── Credit limit ─────────────────────────────────────────────────────────
 
     public function test_it_stops_before_total_spending_can_pass_the_credit_limit(): void

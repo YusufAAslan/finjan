@@ -129,7 +129,9 @@ function wrap(ctx, text, width) {
 
 // A 1080 × 1350 picture for stories and chats.
 async function drawCard(result) {
-    await document.fonts.ready;
+    // A canvas does not wait for web fonts, and the page may not have used these weights yet.
+    const sample = result.textContent + result.dataset.label;
+    await Promise.all([400, 700].map((weight) => document.fonts.load(`${weight} 40px Cairo`, sample)));
     const css = getComputedStyle(document.documentElement);
     const color = (name) => css.getPropertyValue(`--fg-${name}`).trim();
     const canvas = document.createElement('canvas');
@@ -148,10 +150,15 @@ async function drawCard(result) {
 
     ctx.textAlign = 'center';
     ctx.direction = document.documentElement.dir;
-    const write = (text, y, size, name, weight = 700) => {
-        ctx.font = `${weight} ${size}px Cairo, sans-serif`;
+    // Shrinks the text until it fits the height, so a long reading never reaches the footer.
+    const write = (text, y, size, name, weight = 700, height = Infinity) => {
+        let lines;
+        for (;; size -= 2) {
+            ctx.font = `${weight} ${size}px Cairo, sans-serif`;
+            lines = wrap(ctx, text, 860);
+            if (lines.length * size * 1.6 <= height || size <= 20) break;
+        }
         ctx.fillStyle = color(name);
-        const lines = wrap(ctx, text, 860);
         lines.forEach((line, i) => ctx.fillText(line, 540, y + i * size * 1.6));
 
         return y + lines.length * size * 1.6;
@@ -159,8 +166,8 @@ async function drawCard(result) {
 
     write('☕', 200, 110, 'gold');
     write(result.dataset.label, 300, 44, 'gold');
-    const y = write(result.querySelector('[data-cup-title]').textContent, 430, 72, 'cream');
-    write(result.querySelector('[data-cup-text]').textContent, y + 20, 42, 'cream', 400);
+    const y = write(result.querySelector('[data-cup-title]').textContent, 430, 72, 'cream', 700, 240);
+    write(result.querySelector('[data-cup-text]').textContent, y + 20, 42, 'cream', 400, 1120 - y);
     write(`${result.dataset.brand} · ${window.location.host}`, 1180, 38, 'gold');
     write(result.dataset.note, 1240, 24, 'cream-dark', 400);
 

@@ -10,6 +10,7 @@ use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
@@ -67,7 +68,7 @@ class CupReader
         $menu = $this->menu();
         try {
             ['answer' => $answer, 'credits' => $credits] = $this->model->read($this->instructions($menu), $jpeg, $this->schema());
-            $reading->update($this->result($answer, $menu) + ['credits' => $credits]);
+            $this->save($reading, $this->result($answer, $menu) + ['credits' => $credits]);
         } catch (AssistantUnavailable $e) {
             Log::warning('Cup reading unavailable', ['reason' => $e->getMessage()]);
             // A 4xx was refused before the model ran. Anything else may have been charged, so it stays reserved.
@@ -84,7 +85,15 @@ class CupReader
         $running = fn (CupReading $reading) => $reading->status === CupReadingStatus::Pending
             && $reading->created_at->gt(now()->subMinutes(2));
 
-        $existing = CupReading::firstWhere(['user_id' => $user->id, 'idempotency_key' => $key])
+        $repeated = CupReading::firstWhere(['user_id' => $user->id, 'idempotency_key' => $key]);
+        if ($repeated?->status === CupReadingStatus::Pending && ! $running($repeated)) {
+            // The server stopped mid-request. The credits stay counted, and the page moves on to a new key.
+            $repeated->update(['status' => CupReadingStatus::Failed]);
+        } elseif ($repeated?->status === CupReadingStatus::Done) {
+            $repeated->touch(); // retried after midnight: show it today, because the member has not seen it yet
+        }
+
+        $existing = $repeated
             ?? $today->firstWhere('status', CupReadingStatus::Done)
             ?? $today->first($running);
 
@@ -101,10 +110,27 @@ class CupReader
         };
     }
 
-    /** @return Collection<int, CupReading> */
+    /**
+     * Counts the day a request finished, so a reading that crosses midnight is still shown.
+     *
+     * @return Collection<int, CupReading>
+     */
     private function todays(User $user): Collection
     {
-        return CupReading::where('user_id', $user->id)->where('created_at', '>=', today())->get();
+        return CupReading::where('user_id', $user->id)->where('updated_at', '>=', today())->get();
+    }
+
+    /**
+     * The suggested product may have been deleted while the model was answering.
+     *
+     * @param  array<string, mixed>  $result
+     */
+    private function save(CupReading $reading, array $result): void
+    {
+        DB::transaction(function () use ($reading, $result): void {
+            $result['product_id'] = Product::whereKey($result['product_id'])->sharedLock()->value('id');
+            $reading->update($result);
+        });
     }
 
     /** Re-encodes the photo, which drops its metadata (such as location) and anything hidden in the file. */
@@ -137,15 +163,17 @@ class CupReader
      */
     private function result(array $answer, Collection $menu): array
     {
+        $isCup = ($answer['is_cup'] ?? null) === true;
+        // Without a cup, only the friendly request for another photo is shown.
+        $limits = ['reading_ar' => 700, 'reading_en' => 700] + ($isCup ? ['title_ar' => 100, 'title_en' => 100] : []);
+
         $text = [];
-        foreach (['title_ar' => 100, 'title_en' => 100, 'reading_ar' => 700, 'reading_en' => 700] as $field => $limit) {
+        foreach ($limits as $field => $limit) {
             if (! is_string($answer[$field] ?? null) || blank($answer[$field])) {
                 throw new AssistantUnavailable('Hostinger AI left out '.$field.'.');
             }
             $text[$field] = Str::limit(trim($answer[$field]), $limit);
         }
-
-        $isCup = ($answer['is_cup'] ?? null) === true;
 
         return $text + [
             'status' => $isCup ? CupReadingStatus::Done : CupReadingStatus::NotACup,
