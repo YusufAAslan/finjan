@@ -17,7 +17,7 @@
         @if($reading)
             <div class="cup-result animate-fadeup" id="cup-result"
                  data-brand="{{ __('Finjan') }}" data-label="{{ __('cup.title') }}" data-note="{{ __('cup.fun_only') }}">
-                <div class="small fw-bold text-blue">{{ $reading->updated_at->isToday() ? __('cup.today') : __('cup.title') }}</div>
+                <div class="small fw-bold text-blue">{{ $isTodays ? __('cup.today') : __('cup.title') }}</div>
                 <h2 class="my-2" data-cup-title>{{ $reading->title }}</h2>
                 <p class="cup-text" data-cup-text>{{ $reading->reading }}</p>
 
@@ -37,10 +37,18 @@
                 @endif
 
                 <button type="button" class="btn btn-brand rounded-pill px-4" data-cup-share>{{ __('cup.share') }}</button>
-                @if($reading->updated_at->isToday())
+                @if($isTodays)
                     <p class="small text-muted mt-3 mb-0">{{ __('cup.tomorrow') }}</p>
                 @endif
             </div>
+        @endif
+
+        @if($reading && ! $isTodays)
+            <hr class="my-4">
+        @endif
+
+        @if($isTodays)
+            {{-- One reading a day: the form comes back tomorrow. --}}
         @elseif($resting)
             <p class="mb-0 fw-bold">{{ __('cup.resting') }}</p>
         @elseif(! auth()->check())

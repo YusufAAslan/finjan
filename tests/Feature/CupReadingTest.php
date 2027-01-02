@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Http\Client\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
@@ -319,7 +320,46 @@ class CupReadingTest extends AuditTestCase
         Http::assertNothingSent();
     }
 
-    public function test_retrying_an_old_key_shows_that_reading_once_without_replacing_todays(): void
+    public function test_a_request_that_finishes_during_the_check_does_not_start_a_second_paid_one(): void
+    {
+        $this->fakeAnswer();
+        $member = $this->makeUser();
+        $first = $this->spend(0.2, $member, ['status' => CupReadingStatus::Pending]);
+        $finished = false;
+        DB::listen(function ($query) use ($first, &$finished): void {
+            if (! $finished && str_contains($query->sql, 'cup_readings')) {
+                $finished = true;
+                $first->update(['status' => CupReadingStatus::Done]);
+            }
+        });
+
+        $this->send($member)->assertOk();
+
+        $this->assertTrue($finished);
+        Http::assertNothingSent();
+    }
+
+    public function test_the_latest_reading_stays_visible_above_todays_form_until_a_new_one_replaces_it(): void
+    {
+        $this->travelTo(today()->setTime(23, 59, 50));
+        $this->fakeAnswer();
+        $member = $this->makeUser();
+        $this->send($member)->assertOk();
+        $this->travel(1)->minutes();
+
+        $this->get(route('cup-reading.show', ['lang' => 'en']))->assertSee('There is a chilled bear in the cup.');
+        $this->get(route('cup-reading.show', ['lang' => 'ar']))
+            ->assertSee('في دب رايق بنص الفنجان.')
+            ->assertSee('id="cup-form"', false);
+
+        $this->send($member)->assertOk();
+        $this->assertSame(2, CupReading::count());
+        $this->get(route('cup-reading.show'))
+            ->assertSee(__('cup.today'))
+            ->assertDontSee('id="cup-form"', false);
+    }
+
+    public function test_retrying_an_old_key_does_not_replace_todays_reading(): void
     {
         $member = $this->makeUser();
         $done = ['status' => CupReadingStatus::Done, 'title_en' => 'T', 'title_ar' => 'T', 'reading_ar' => 'R'];
@@ -328,9 +368,7 @@ class CupReadingTest extends AuditTestCase
 
         $this->send($member, $old->idempotency_key)->assertOk();
 
-        $page = route('cup-reading.show', ['lang' => 'en']);
-        $this->get($page)->assertSee('Old bear');
-        $this->get($page)->assertSee('New bird')->assertDontSee('Old bear');
+        $this->get(route('cup-reading.show', ['lang' => 'en']))->assertSee('New bird')->assertDontSee('Old bear');
     }
 
     public function test_retrying_yesterdays_key_leaves_todays_reading_available(): void

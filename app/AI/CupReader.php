@@ -40,9 +40,13 @@ class CupReader
         return CupReading::sum('credits') + $this->model->maxCredits() > (float) config('services.hostinger_ai.cup_credit_limit');
     }
 
-    public function today(User $user): ?CupReading
+    /** Not limited to today, so a reading that finished just before midnight is never lost. */
+    public function latest(User $user): ?CupReading
     {
-        return $this->todays($user)->firstWhere('status', CupReadingStatus::Done);
+        return CupReading::where('user_id', $user->id)
+            ->where('status', CupReadingStatus::Done)
+            ->latest('updated_at')
+            ->first();
     }
 
     /**
@@ -81,12 +85,13 @@ class CupReader
 
     private function findOrReserve(User $user, string $key): CupReading
     {
-        $today = $this->todays($user);
-        // Not limited to today: a request may still be running after midnight.
+        // Not limited to today: a request may still be running after midnight. Loaded before today's
+        // rows, so a request that finishes between the two queries is seen as done, not missed.
         $running = CupReading::where('user_id', $user->id)
             ->where('status', CupReadingStatus::Pending)
             ->where('created_at', '>', now()->subMinutes(2))
             ->first();
+        $today = $this->todays($user);
 
         $repeated = CupReading::firstWhere(['user_id' => $user->id, 'idempotency_key' => $key]);
         if ($repeated?->status === CupReadingStatus::Pending && ! $repeated->is($running)) {
