@@ -306,6 +306,62 @@ class CupReadingTest extends AuditTestCase
         $this->send($member)->assertOk();
     }
 
+    public function test_a_request_running_across_midnight_blocks_a_second_paid_one(): void
+    {
+        $this->travelTo(today()->setTime(23, 59, 55));
+        $this->fakeAnswer();
+        $member = $this->makeUser();
+        $this->spend(0.2, $member, ['status' => CupReadingStatus::Pending]);
+
+        $this->travel(10)->seconds();
+        $this->send($member)->assertConflict()->assertJsonPath('message', __('cup.in_progress'));
+
+        Http::assertNothingSent();
+    }
+
+    public function test_retrying_an_old_key_shows_that_reading_once_without_replacing_todays(): void
+    {
+        $member = $this->makeUser();
+        $done = ['status' => CupReadingStatus::Done, 'title_en' => 'T', 'title_ar' => 'T', 'reading_ar' => 'R'];
+        $old = $this->spend(0.04, $member, $done + ['reading_en' => 'Old bear', 'created_at' => now()->subDay(), 'updated_at' => now()->subDay()]);
+        $this->spend(0.04, $member, $done + ['reading_en' => 'New bird']);
+
+        $this->send($member, $old->idempotency_key)->assertOk();
+
+        $page = route('cup-reading.show', ['lang' => 'en']);
+        $this->get($page)->assertSee('Old bear');
+        $this->get($page)->assertSee('New bird')->assertDontSee('Old bear');
+    }
+
+    public function test_retrying_yesterdays_key_leaves_todays_reading_available(): void
+    {
+        $this->fakeAnswer();
+        $member = $this->makeUser();
+        $key = (string) Str::uuid();
+        $this->send($member, $key)->assertOk();
+
+        $this->travel(1)->days();
+        $this->send($member, $key)->assertOk();
+        Http::assertSentCount(1);
+
+        $this->send($member)->assertOk();
+        Http::assertSentCount(2);
+    }
+
+    public function test_yesterdays_abandoned_request_does_not_use_one_of_todays_attempts(): void
+    {
+        $this->fakeAnswer();
+        $member = $this->makeUser();
+        $abandoned = $this->spend(0.2, $member, ['status' => CupReadingStatus::Pending]);
+        $this->travel(1)->days();
+        $this->spend(0.05, $member);
+        $this->spend(0.05, $member);
+
+        $this->send($member, $abandoned->idempotency_key)->assertServiceUnavailable();
+
+        $this->send($member)->assertOk();
+    }
+
     public function test_a_photo_without_a_cup_needs_no_title(): void
     {
         $this->fakeAnswer(['is_cup' => false, 'title_ar' => '', 'title_en' => '', 'reading_en' => 'Where is the cup?']);

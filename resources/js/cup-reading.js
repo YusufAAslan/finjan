@@ -130,8 +130,9 @@ function wrap(ctx, text, width) {
 // A 1080 × 1350 picture for stories and chats.
 async function drawCard(result) {
     // A canvas does not wait for web fonts, and the page may not have used these weights yet.
+    // If a font cannot load, the card is still drawn with the system font.
     const sample = result.textContent + result.dataset.label;
-    await Promise.all([400, 700].map((weight) => document.fonts.load(`${weight} 40px Cairo`, sample)));
+    await Promise.allSettled([400, 700].map((weight) => document.fonts.load(`${weight} 40px Cairo`, sample)));
     const css = getComputedStyle(document.documentElement);
     const color = (name) => css.getPropertyValue(`--fg-${name}`).trim();
     const canvas = document.createElement('canvas');

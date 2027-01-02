@@ -82,20 +82,20 @@ class CupReader
     private function findOrReserve(User $user, string $key): CupReading
     {
         $today = $this->todays($user);
-        $running = fn (CupReading $reading) => $reading->status === CupReadingStatus::Pending
-            && $reading->created_at->gt(now()->subMinutes(2));
+        // Not limited to today: a request may still be running after midnight.
+        $running = CupReading::where('user_id', $user->id)
+            ->where('status', CupReadingStatus::Pending)
+            ->where('created_at', '>', now()->subMinutes(2))
+            ->first();
 
         $repeated = CupReading::firstWhere(['user_id' => $user->id, 'idempotency_key' => $key]);
-        if ($repeated?->status === CupReadingStatus::Pending && ! $running($repeated)) {
-            // The server stopped mid-request. The credits stay counted, and the page moves on to a new key.
-            $repeated->update(['status' => CupReadingStatus::Failed]);
-        } elseif ($repeated?->status === CupReadingStatus::Done) {
-            $repeated->touch(); // retried after midnight: show it today, because the member has not seen it yet
+        if ($repeated?->status === CupReadingStatus::Pending && ! $repeated->is($running)) {
+            // The server stopped mid-request. The credits stay counted on the day they were reserved,
+            // and the page moves on to a new key.
+            CupReading::withoutTimestamps(fn () => $repeated->update(['status' => CupReadingStatus::Failed]));
         }
 
-        $existing = $repeated
-            ?? $today->firstWhere('status', CupReadingStatus::Done)
-            ?? $today->first($running);
+        $existing = $repeated ?? $today->firstWhere('status', CupReadingStatus::Done) ?? $running;
 
         return match (true) {
             $existing !== null => $existing,
