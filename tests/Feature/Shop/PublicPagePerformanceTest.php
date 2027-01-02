@@ -79,6 +79,29 @@ class PublicPagePerformanceTest extends ShopTestCase
         $this->assertTrue(Cache::has(Product::CATALOG_CACHE_KEY));
     }
 
+    /** The default test store keeps live objects; production stores serialize them. */
+    public function test_public_pages_still_work_when_the_catalog_comes_back_from_a_serializing_store(): void
+    {
+        config(['cache.stores.array.serialize' => true]);
+        Cache::forgetDriver('array');
+
+        $product = $this->makeProduct(attrs: ['name_en' => 'Latte']);
+        $product->update(['is_featured' => true]);
+        $product->category->update(['is_active' => false]); // hidden as a tab, still named on its product
+
+        $fresh = Product::catalog();
+        $cached = Product::catalog();
+
+        $this->assertEquals($fresh, $cached);
+        $this->assertCount(0, $cached['categories']);
+        $this->assertTrue($cached['products']->sole()->is($product));
+        $this->assertTrue($cached['products']->sole()->relationLoaded('category'));
+        $this->assertTrue($cached['products']->sole()->category->is($product->category));
+
+        $this->get(route('home'))->assertOk()->assertSee('Latte');
+        $this->get(route('menu'))->assertOk()->assertSee('Latte');
+    }
+
     public function test_an_order_that_uses_up_the_stock_shows_sold_out_on_the_menu_right_away(): void
     {
         $product = $this->makeProduct(attrs: ['name_en' => 'Kunafa']);
