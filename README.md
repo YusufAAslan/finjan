@@ -112,6 +112,7 @@ The suite uses in-memory SQLite (`phpunit.xml`), so it needs no database setup.
 - [`docs/sales-testing.md`](docs/sales-testing.md): sales seed data, test accounts and expected report totals
 - [`docs/web-push.md`](docs/web-push.md): push notification setup
 - [`docs/ai-menu-assistant.md`](docs/ai-menu-assistant.md): the AI menu assistant (design, safety, cost, tests)
+- [`docs/cup-reading.md`](docs/cup-reading.md): "The Cup's Secret" photo readings (cost limit, safety, tests)
 - [`docs/queue-and-scheduler.md`](docs/queue-and-scheduler.md): background work without a long-running worker
 
 ## Roadmap

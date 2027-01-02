@@ -29,6 +29,7 @@ CI (`.github/workflows/ci.yml`, GitHub Actions) checks translation parity, build
 | Sales reports and Excel export | `app/Reports/`: `SalesReportService`, `SalesReportExport`, `ReportPeriod` |
 | Web push and campaigns | `app/Push/` ([`docs/web-push.md`](docs/web-push.md)) |
 | AI menu assistant ("Ask Finjan") | `app/AI/`: `MenuAssistant` (prompt and answer checks), `GroqAssistantModel` (the only class that calls Groq through Laravel HTTP) and the `AssistantModel` interface ([`docs/ai-menu-assistant.md`](docs/ai-menu-assistant.md)) |
+| Cup photo readings ("The Cup's Secret") | `app/AI/`: `CupReader` (credit limit, idempotency, prompt) and `HostingerVisionModel` (the only class that calls Hostinger AI Router) ([`docs/cup-reading.md`](docs/cup-reading.md)) |
 | Status values | `app/Enums/` (backed enums with helper methods) |
 | HTTP | `app/Http/Controllers/` (thin), `app/Http/Requests/{Admin,Auth,Shop}/`, `app/Http/Middleware/` |
 | Routes and schedule | `routes/web.php` (all HTTP routes), `routes/console.php` (schedule), middleware aliases in `bootstrap/app.php` |
@@ -41,14 +42,15 @@ Documentation:
 - [`docs/queue-and-scheduler.md`](docs/queue-and-scheduler.md): background work without a worker process.
 - [`docs/web-push.md`](docs/web-push.md): web push.
 - [`docs/ai-menu-assistant.md`](docs/ai-menu-assistant.md): the AI menu assistant, its safety checks and its cost limits.
+- [`docs/cup-reading.md`](docs/cup-reading.md): cup photo readings, their credit limit and abuse protection.
 - [`docs/sales-testing.md`](docs/sales-testing.md): the sales dataset and the report totals it should produce.
 
 ## Roles and access
 
 - `users.role` is `admin`, `staff` or `member`. The middleware aliases `admin`, `staff` and `member` are in `bootstrap/app.php`. **`staff` also admits admins.** `EnsureUserIsActive` runs on every web request.
 - `/admin/*` needs `auth` + `staff`. Its nested `admin` group holds reports, staff management, coupons, push campaigns and every destructive action, such as deleting members or products.
-- `/member/*` and checkout need `auth` + `member` + `verified`.
-- Login, registration, password reset, placing an order, applying a coupon and adding, changing or clearing cart items have `throttle:` limits (removing a coupon has none). Give any new public or costly endpoint one too.
+- `/member/*`, checkout and requesting a cup reading need `auth` + `member` + `verified`.
+- Login, registration, password reset, placing an order, requesting a cup reading, applying a coupon and adding, changing or clearing cart items have `throttle:` limits (removing a coupon has none). Give any new public or costly endpoint one too.
 - The `{member}` and `{order}` route bindings in `AppServiceProvider` protect against IDOR. Changing them is a security change.
 
 ## Business rules agents must not break

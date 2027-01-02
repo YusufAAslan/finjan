@@ -2145,3 +2145,99 @@ html.pwa-installed .pwa-only {
   .menu-assistant-product-name { flex: 1; font-weight: 600; }
   small { color: var(--fg-blue); font-weight: 700; white-space: nowrap; }
 }
+
+// ─── "The Cup's Secret" photo reading (resources/views/cup-reading.blade.php) ──
+.cup-hero {
+  padding: 3.5rem 0;
+  background: radial-gradient(circle at 50% 0, var(--fg-blue-light), var(--fg-dark) 75%);
+  color: var(--fg-cream);
+}
+
+.cup-promo {
+  padding: 2rem 0;
+
+  .container { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1rem 2rem; }
+  .cup-secret-icon { width: 84px; }
+}
+
+.cup-secret-icon {
+  width: 130px;
+  height: auto;
+  overflow: visible;
+
+  .cup-secret-coffee { fill: #3b2217; }
+  .cup-secret-grounds { transform-origin: 56px 62px; }
+  .cup-secret-stars path { transform-box: fill-box; transform-origin: center; animation: cupTwinkle 2.4s ease-in-out infinite; }
+  .cup-secret-stars path:nth-child(2) { animation-delay: .8s; }
+  .cup-secret-stars path:nth-child(3) { animation-delay: 1.6s; }
+}
+
+.cup-card {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+  border-radius: var(--fg-radius-lg);
+  background: #fff;
+  box-shadow: var(--fg-shadow-lg);
+  text-align: center;
+}
+
+.cup-stage {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  margin: 0 auto 1rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--fg-dark);
+
+  img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+
+  // The gold ring that circles the cup during the reading.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -9px;
+    border: 4px solid var(--fg-cream-dark);
+    border-radius: 50%;
+  }
+}
+
+.cup-status { min-height: 3.2em; margin-bottom: .75rem; font-weight: 600; }
+.cup-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
+#cup-photo:focus-visible ~ .cup-actions label { outline: 3px solid var(--fg-gold); outline-offset: 2px; }
+
+.is-reading {
+  .cup-stage::after { border-color: var(--fg-gold) var(--fg-gold) var(--fg-cream-dark); animation: cupSpin 1.4s linear infinite; }
+  .cup-stage img { animation: cupSway 2.6s ease-in-out infinite; }
+  .cup-actions { visibility: hidden; }
+}
+
+.cup-text { font-size: 1.1rem; line-height: 1.9; }
+
+.cup-suggestion {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  margin: 1.25rem 0;
+  padding: .75rem;
+  border-radius: var(--fg-radius);
+  background: var(--fg-cream);
+
+  img { border-radius: .5rem; object-fit: cover; }
+  .cup-suggestion-name { flex: 1; text-align: start; }
+}
+
+@keyframes cupSpin { to { transform: rotate(360deg); } }
+@keyframes cupSway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg) scale(1.03); } }
+@keyframes cupTwinkle { 0%, 100% { opacity: 1; } 50% { opacity: .25; transform: scale(.7); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cup-secret-icon path,
+  .is-reading .cup-stage::after,
+  .is-reading .cup-stage img { animation: none !important; }
+}
+
+// The upload form shows its own cup, so the one in the header would repeat it.
+.cup-hero:has(+ .container #cup-form) .cup-secret-icon { display: none; }

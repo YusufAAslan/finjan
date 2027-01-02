@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\PushCampaignController as AdminPushCampaign;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\CupReadingController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Admin\CouponController as AdminCoupon;
 use App\Http\Controllers\Admin\OnlineOrderController as AdminOnlineOrder;
@@ -34,6 +35,11 @@ Route::get('/menu',      [MenuController::class, 'index'])->name('menu');
 Route::post('/menu/assistant', MenuAssistantController::class)
      ->middleware('throttle:10,1')->name('menu.assistant');
 Route::get('/membership',[MembershipController::class, 'index'])->name('membership');
+// "The Cup's Secret": anyone can see the page. A reading costs AI credits, so only verified members get one.
+// The named limit keeps its own count: unnamed ones share a single counter per member.
+Route::get('/cup-reading', [CupReadingController::class, 'show'])->name('cup-reading.show');
+Route::post('/cup-reading', [CupReadingController::class, 'store'])
+     ->middleware(['auth', 'member', 'verified', 'throttle:5,1,cup-reading'])->name('cup-reading.store');
 
 // ─── Shop: cart (visitors and members) ────────────────────────────────────────
 Route::prefix('cart')->name('cart.')->group(function () {

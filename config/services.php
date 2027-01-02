@@ -59,4 +59,12 @@ return [
         'model' => env('GROQ_MODEL', 'openai/gpt-oss-120b'),
     ],
 
+    // "The Cup's Secret" (app/AI/CupReader), using prepaid Hostinger AI Router credits.
+    'hostinger_ai' => [
+        'key' => env('HOSTINGER_AI_KEY', ''),
+        'model' => env('HOSTINGER_AI_MODEL', 'gpt-6-luna'),
+        // Total credits ever spent on cup readings, not per month. Raise it to continue.
+        'cup_credit_limit' => env('CUP_READING_CREDIT_LIMIT', 50),
+    ],
+
 ];

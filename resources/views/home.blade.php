@@ -553,6 +553,20 @@
 </section>
 @endif
 
+@if(\App\AI\CupReader::enabled())
+    {{-- "The Cup's Secret" photo reading --}}
+    <section class="cup-hero cup-promo">
+        <div class="container">
+            <x-cup-secret-icon />
+            <div>
+                <h2 class="text-gold mb-1">{{ __('cup.title') }}</h2>
+                <p class="mb-0">{{ __('cup.promo') }}</p>
+            </div>
+            <a href="{{ route('cup-reading.show') }}" class="btn btn-gold rounded-pill px-4">{{ __('cup.reveal') }}</a>
+        </div>
+    </section>
+@endif
+
 {{-- ════════════════════════════════════════════════════════════════
      Coffee Club CTA
 ════════════════════════════════════════════════════════════════ --}}
