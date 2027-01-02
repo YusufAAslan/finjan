@@ -99,6 +99,7 @@ function initForm(form) {
             }
             const data = await response.json().catch(() => ({}));
             if (response.status === 429) message = form.dataset.tooMany;
+            else if ([401, 419].includes(response.status)) message = form.dataset.expired; // the session ended
             else if ([409, 422, 503].includes(response.status) && data.message) message = data.message;
             // The server answered, so the next try is a new request. After a lost connection the key
             // stays the same, and the server returns the reading it already paid for.

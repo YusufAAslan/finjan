@@ -559,6 +559,16 @@ class CupReadingTest extends AuditTestCase
         $this->get(route('home'))->assertOk()->assertDontSee(route('cup-reading.show'));
     }
 
+    public function test_the_form_tells_a_member_whose_session_ended_to_refresh_in_both_languages(): void
+    {
+        $this->actingAs($this->makeUser());
+
+        foreach (['ar' => 'تحديث صغير ومنكمّل', 'en' => 'Refresh it'] as $locale => $text) {
+            $this->get(route('cup-reading.show', ['lang' => $locale]))
+                ->assertSeeInOrder(['data-expired="', $text, 'data-error="'], false);
+        }
+    }
+
     public function test_the_home_page_links_to_the_feature_when_it_is_on(): void
     {
         $this->get(route('home'))->assertOk()->assertSee(route('cup-reading.show'));

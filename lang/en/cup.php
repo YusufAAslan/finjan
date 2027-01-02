@@ -26,6 +26,7 @@ return [
     'unavailable' => 'The grounds are feeling shy today. Shall we try again in a little while?',
     'bad_photo' => 'We couldn\'t open that photo. Could you try another one?',
     'too_many' => 'Easy does it! Give it a minute, then try again.',
+    'expired' => 'This page has been open for a while. Refresh it and we\'ll pick up from there!',
     'error' => 'The connection slipped for a second. Shall we try again?',
     'promo' => 'Every cup hides a story. Shall we uncover it?',
 ];

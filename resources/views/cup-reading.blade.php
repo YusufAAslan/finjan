@@ -66,6 +66,7 @@
                   data-change="{{ __('cup.change') }}"
                   data-bad-photo="{{ __('cup.bad_photo') }}"
                   data-too-many="{{ __('cup.too_many') }}"
+                  data-expired="{{ __('cup.expired') }}"
                   data-error="{{ __('cup.error') }}">
                 @csrf
                 <div class="cup-stage">
